@@ -1,0 +1,1496 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\renewcommand{\@appendix}{1}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%
+%%% File: necmettin.sty, version 1.0, December 2015
+%%% =============================================
+%%% Copyright (c) 2015 by Yildiray Keskin  All rights reserved.
+%%% This file is free and can be modified or distributed as long as
+%%% you meet the following conditions:
+%%% (1) This copyright notice is kept intact on all modified copies.
+%%% (2) If you modify this file, you MUST NOT use the original file name.
+%%%
+%%% This file defines macros used for preparing theses for
+%%% Necmettin Erbakan University.  It has been tested with LaTeX2e.
+%%% Usage:
+%%% ======
+%%%
+%%% To use this file with LaTeX2e, make sure your TEXINPUTS environment
+%%% variable contains the directory in which this file is located.
+%%% Include this file as a package in the preamble:
+%%%
+%%% \documentclass[...]{report}
+%%% \usepackage{necmettin}
+%%%
+%%% This style file requires the following packages:
+%%% ifthen, float, tocloft, indentfirst and fancyhdr.
+%%%
+%%%
+%%% A template for a thesis is provided in the file "Sample_Thesis.tex", available
+%%% from the same place where you obtained this file.
+%%%
+%%%
+\typeout{*************************************************************}
+\typeout{** Necmettin Erbakan University Thesis Style File,
+version 1.0, December 2023 } \typeout{** Adopted from Yildiray Keskin }
+\typeout{** Dept. of Mathematics } \typeout{** Selcuk University }
+\typeout{*************************************************************}
+%%%
+\usepackage[a4paper, top=2.5cm, left=2.5cm, right=2.5cm, bottom=2.5cm]{geometry}
+\usepackage{ifthen}
+\usepackage{indentfirst} %indents the first paragraph always
+\usepackage{fancyhdr}    %to print page numbers on right
+\usepackage{times}       %changes the font to times new roman
+\usepackage{graphicx}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%\setlength{\footskip}{1cm}
+%\setlength{\textheight}{247mm} %
+%\setlength{\oddsidemargin}{3.5cm} %
+%\setlength{\evensidemargin}{3.5cm} %
+%\setlength{\textwidth}{150mm} %
+%\setlength{\topmargin}{2.5cm} %
+%\setlength{\headheight}{0in}%
+%\setlength{\headsep}{0in}%
+\setlength{\footnotesep}{2.0cm}%
+
+\newtheorem{theorem}{Teorem}[chapter]
+\newtheorem{lemma}{Lemma}[chapter]
+\newtheorem{proposition}{Önerme}[chapter]
+\newtheorem{definition}{Tan\i m}[chapter]
+\newtheorem{corollary}{Sonuç}[chapter]
+\newtheorem{example}{Örnek}[chapter]
+\newtheorem{remark}{Not}[chapter]
+\newenvironment{proof}[1][Proof]{\begin{trivlist}
+\item[\hskip \labelsep {\bfseries \.Ispat}]}{\end{trivlist}}
+%\newenvironment{definition}[1][Definition]{\begin{trivlist}
+%\item[\hskip \labelsep {\bfseries Tan\i m}]}{\end{trivlist}}
+%\newenvironment{example}[1][Example]{\begin{trivlist}
+%\item[\hskip \labelsep {\bfseries Örnek}]}{\end{trivlist}}
+%\newenvironment{remark}[1][Remark]{\begin{trivlist}
+%\item[\hskip \labelsep {\bfseries Not}]}{\end{trivlist}}
+
+\newcommand{\qed}{\nobreak \ifvmode \relax \else
+      \ifdim\lastskip<1.5em \hskip-\lastskip
+      \hskip1.5em plus0em minus0.5em \fi \nobreak
+      \vrule height0.75em width0.5em depth0.25em\fi}
+
+\begingroup%
+\catcode`\^^M=\active%
+\gdef\Moff{\catcode`\^^M=\active\def^^M{\ignorespaces}}%
+\endgroup
+
+
+
+
+% Keep the standard LaTeX figure/table environments. Redefining these wrappers
+% breaks modern caption/subcaption handling with current TeX Live versions.
+
+\setcounter{secnumdepth}{3} \setcounter{tocdepth}{3}
+\newcommand{\@cftquit}{}
+\newif\if@cfthaschapter
+\newif\if@cftkoma
+  \@cftkomafalse
+\@ifclassloaded{scrartcl}{\@cftkomatrue}{}
+\@ifclassloaded{scrreprt}{\@cftkomatrue}{}
+\@ifclassloaded{scrbook}{\@cftkomatrue}{}
+
+\@ifundefined{chapter}{%
+  \@cfthaschapterfalse
+  \@ifundefined{section}{%
+    \PackageWarning{selcuktoc}%
+      {I don't recognize any sectional divisions so I'll do nothing}
+    \renewcommand{\@cftquit}{\endinput}
+    }{\PRWPackageNoteNoLine{selcuktoc}{The document has section divisions}}
+  }{\@cfthaschaptertrue
+    %\PRWPackageNoteNoLine{selcuktoc}{The document has chapter divisions}
+    }
+\@cftquit
+\newif\if@cfttocbibind
+\AtBeginDocument{%
+  \@ifpackageloaded{tocbibind}{\@cfttocbibindtrue}{\@cfttocbibindfalse}
+  \if@cfttocbibind
+    \@ifpackagelater{tocbibind}{1998/11/16}{}{%
+      \PackageWarning{selcuktoc}{%
+You are using a version of the tocbibind package\MessageBreak that
+is not compatible with selcuktoc.\MessageBreak The results may be
+surprising.\MessageBreak Consider installing the current version
+of tocbibind.}}
+  \fi
+}
+
+\newif\if@cftnctoc\@cftnctocfalse
+\newif\if@cftsubfigopt\@cftsubfigoptfalse
+\@cftnctoctrue
+
+\newcommand{\selcuktocpagestyle}[1]{%
+  \def\@cftpagestyle{\thispagestyle{#1}}}
+\selcuktocpagestyle{plain}
+
+\newcommand{\cftmarktoc}{%
+  \@mkboth{\MakeUppercase\contentsname}{\MakeUppercase\contentsname}}
+\newcommand{\cftmarklof}{%
+  \@mkboth{\MakeUppercase\listfigurename}{\MakeUppercase\listfigurename}}
+\newcommand{\cftmarklot}{%
+  \@mkboth{\MakeUppercase\listtablename}{\MakeUppercase\listtablename}}
+\if@cftkoma
+  \renewcommand{\cftmarktoc}{%
+    \@mkboth{\contentsname}{\contentsname}}
+  \renewcommand{\cftmarklof}{%
+    \@mkboth{\listfigurename}{\listfigurename}}
+  \renewcommand{\cftmarklot}{%
+    \@mkboth{\listtablename}{\listtablename}}
+\fi
+\providecommand{\@cfttocstart}{%
+  \if@cfthaschapter
+    \if@twocolumn
+      \@restonecoltrue\onecolumn
+    \else
+      \@restonecolfalse
+    \fi
+  \fi}
+\providecommand{\@cfttocfinish}{%
+  \if@cfthaschapter
+    \if@restonecol\twocolumn\fi
+  \fi}
+\providecommand{\phantomsection}{}
+
+\newcommand{\@cftdobibtoc}{%
+  \if@dotoctoc
+    \if@bibchapter
+      \phantomsection
+      \addcontentsline{toc}{chapter}{\contentsname}
+    \else
+      \phantomsection
+      \addcontentsline{toc}{\@tocextra}{\contentsname}
+    \fi
+  \fi}
+
+\newlength{\cftparskip}
+\setlength{\cftparskip}{0pt}
+
+\AtBeginDocument{%
+\if@cftnctoc\else
+  \renewcommand{\tableofcontents}{%
+    \@cfttocstart
+    \par
+    \begingroup
+      \parindent\z@ \parskip\cftparskip
+      \@cftmaketoctitle
+      \if@cfttocbibind
+        \@cftdobibtoc
+      \fi
+      \@starttoc{toc}%
+    \endgroup
+    \@cfttocfinish}
+\fi }
+\newcommand{\@cftmaketoctitle}{%
+  \addpenalty\@secpenalty
+  \if@cfthaschapter
+    \vspace{12pt} %12pt
+  \else
+    \vspace{12pt}
+  \fi
+  \@cftpagestyle
+  {\interlinepenalty\@M
+  {\cfttoctitlefont\contentsname}{\cftaftertoctitle}
+  \cftmarktoc
+  \par\nobreak
+  \vskip \cftaftertoctitleskip
+  \@afterheading}}
+\newlength{\cftbeforetoctitleskip}
+\newlength{\cftaftertoctitleskip}
+\if@cfthaschapter
+  \setlength{\cftbeforetoctitleskip}{12pt}
+  \setlength{\cftaftertoctitleskip}{12pt}
+\else
+  \setlength{\cftbeforetoctitleskip}{.5ex \@plus 1ex \@minus .2ex}
+  \setlength{\cftaftertoctitleskip}{.3ex \@plus.2ex}
+\fi \if@cfthaschapter
+  \newcommand{\cfttoctitlefont}{\normalfont\Huge\bfseries}
+  \if@cftkoma\renewcommand{\cfttoctitlefont}{\size@chapter\sectfont}\fi
+\else
+  \newcommand{\cfttoctitlefont}{\normalfont\Large\bfseries}
+  \if@cftkoma\renewcommand{\cfttoctitlefont}{\size@section\sectfont}\fi
+\fi
+\newcommand{\cftaftertoctitle}{}
+\newcommand{\cftsetpnumwidth}[1]{\renewcommand{\@pnumwidth}{#1}}
+\newcommand{\cftsetrmarg}[1]{\renewcommand{\@tocrmarg}{#1}}
+\providecommand{\cftdot}{\small{.}}
+\providecommand{\cftdotfill}[1]{%
+  \leaders\hbox{$\m@th\mkern #1 mu\hbox{\cftdot}\mkern #1 mu$}\hfill}
+\providecommand{\cftdotsep}{1.2}
+\newcommand{\cftnodots}{10000}
+\newcommand{\cftparfillskip}{\parfillskip=0pt plus1fil}
+\renewcommand{\numberline}[1]{%
+  \hb@xt@\@tempdima{\@cftbsnum #1\@cftasnum\hfil}\@cftasnumb}
+\newcommand{\@cftbsnum}{}
+\newcommand{\@cftasnum}{}
+\newcommand{\@cftasnumb}{}
+\newif\if@cftdopart
+\newif\if@cfthaspart
+\@ifundefined{part}{\@cfthaspartfalse}{\@cfthasparttrue}
+\if@cfthaspart
+\renewcommand*{\l@part}[2]{%
+  \@cftdopartfalse
+  \ifnum \c@tocdepth >-2\relax
+    \if@cfthaschapter
+      \@cftdoparttrue
+    \fi
+    \ifnum \c@tocdepth >\m@ne
+      \if@cfthaschapter\else
+        \@cftdoparttrue
+      \fi
+    \fi
+  \fi
+  \if@cftdopart
+    \if@cfthaschapter
+      \addpenalty{-\@highpenalty}%
+    \else
+      \addpenalty\@secpenalty
+    \fi
+    \addvspace{\cftbeforepartskip}%
+    \begingroup
+      {\leftskip \cftpartindent\relax
+       \rightskip \@tocrmarg
+       \parfillskip -\rightskip
+       \parindent \cftpartindent\relax\@afterindenttrue
+       \interlinepenalty\@M
+       \leavevmode
+       \@tempdima \cftpartnumwidth\relax
+       \let\@cftbsnum \cftpartpresnum
+       \let\@cftasnum \cftpartaftersnum
+       \let\@cftasnumb \cftpartaftersnumb
+       \advance\leftskip \@tempdima \null\nobreak\hskip -\leftskip
+       {\cftpartfont \cftpartpresnum #1}%
+       \cftpartfillnum{#2}}
+      \nobreak
+      \if@cfthaschapter
+        \global\@nobreaktrue
+        \everypar{\global\@nobreakfalse\everypar{}}%
+      \else
+        \if@compatibility
+          \global\@nobreaktrue
+          \everypar{\global\@nobreakfalse\everypar{}}%
+        \fi
+      \fi
+    \endgroup
+  \fi}
+\fi \if@cfthaspart
+  \newlength{\cftbeforepartskip}
+    \setlength{\cftbeforepartskip}{2.25em \@plus\p@}
+  \newlength{\cftpartnumwidth}
+    \setlength{\cftpartnumwidth}{0em}
+  \newcommand{\cftpartfont}{\large\bfseries}
+  \newcommand{\cftpartpresnum}{}
+  \newcommand{\cftpartaftersnum}{}
+  \newcommand{\cftpartaftersnumb}{}
+  \newcommand{\cftpartleader}{\large\bfseries\cftdotfill{\cftpartdotsep}}
+  \newcommand{\cftpartdotsep}{\cftnodots}
+  \newcommand{\cftpartpagefont}{\large\bfseries}
+  \newcommand{\cftpartafterpnum}{}
+  \newlength{\cftpartindent}
+    \setlength{\cftpartindent}{0em}
+  \newcommand{\cftpartfillnum}[1]{%
+    {\cftpartleader}%
+    {\hb@xt@\@pnumwidth{\hss {\cftpartpagefont #1}}}\cftpartafterpnum\par}
+  \if@cftkoma
+    \setlength{\cftpartnumwidth}{2em}
+    \renewcommand{\cftpartfont}{\sectfont\large}
+    \renewcommand{\cftpartpagefont}{\sectfont\large}
+  \fi
+\fi
+
+\if@cfthaschapter
+\renewcommand*{\l@chapter}[2]{%
+
+  \ifnum \c@tocdepth >\m@ne
+    \addpenalty{-\@highpenalty}%
+    \vskip \cftbeforechapskip
+    {\leftskip \cftchapindent\relax
+     \rightskip \@tocrmarg
+     \parfillskip -\rightskip
+     \parindent \cftchapindent\relax\@afterindenttrue
+     \interlinepenalty\@M
+     \leavevmode
+     \@tempdima \cftchapnumwidth\relax
+     \let\@cftbsnum \cftchappresnum
+     \let\@cftasnum \cftchapaftersnum
+     \let\@cftasnumb \cftchapaftersnumb
+     \advance\leftskip \@tempdima \null\nobreak\hskip -\leftskip
+    \ifthenelse{\equal{#1}{APPENDICES}}
+    {{\cftchapfont \vskip -4mm \par #1}} {{\cftchapfont #1}\nobreak
+     \cftchapfillnum{#2}}
+     }
+  \fi}
+\fi \if@cfthaschapter
+  \newlength{\cftbeforechapskip}
+    \setlength{\cftbeforechapskip}{0.3cm} %0.2cm
+  \newlength{\cftchapindent}
+    \setlength{\cftchapindent}{0em}
+  \newlength{\cftchapnumwidth}
+    \setlength{\cftchapnumwidth}{1.0em}
+  \newcommand{\cftchapfont}{\bfseries}
+  \newcommand{\cftchappresnum}{}
+  \newcommand{\cftchapaftersnum}{}
+  \newcommand{\cftchapaftersnumb}{\vspace{8pt}}
+  \newcommand{\cftchapleader}{\bfseries\cftdotfill{\cftchapdotsep}}
+  \newcommand{\cftchapdotsep}{\cftnodots}
+  \newcommand{\cftchappagefont}{\bfseries}
+  \newcommand{\cftchapafterpnum}{}
+  \newcommand{\cftchapfillnum}[1]{
+    {\cftchapleader}\nobreak
+    \hb@xt@\@pnumwidth{\hfil\cftchappagefont #1}\cftchapafterpnum\par}
+  \if@cftkoma
+    \renewcommand{\cftchapfont}{\sectfont}
+  \fi
+\fi
+
+\renewcommand*{\l@section}[2]{% Baslık
+  \ifnum \c@tocdepth > \z@
+    \if@cfthaschapter
+      \vskip \cftbeforesecskip 
+    \else
+      \addpenalty\@secpenalty
+      \addvspace{\cftbeforesecskip}
+    \fi
+    {\leftskip \cftsecindent \relax
+     \rightskip \@tocrmarg
+     \parfillskip -\rightskip
+     \parindent \cftsecindent\relax\@afterindenttrue
+     \interlinepenalty\@M
+     \leavevmode
+     \@tempdima \cftsecnumwidth\relax
+     \let\@cftbsnum \cftsecpresnum
+     \let\@cftasnum \cftsecaftersnum
+     \let\@cftasnumb \cftsecaftersnumb
+     \advance\leftskip \@tempdima \null\nobreak\hskip -\leftskip
+     {\cftsecfont \hspace{4mm} #1}\nobreak
+     \cftsecfillnum{#2}}
+  \fi}
+\newlength{\cftbeforesecskip}
+\newlength{\cftsecindent}
+\newlength{\cftsecnumwidth}
+\newcommand{\cftsecpresnum}{}
+\newcommand{\cftsecaftersnum}{}
+\newcommand{\cftsecaftersnumb}{}
+\if@cfthaschapter
+  \setlength{\cftbeforesecskip}{ \z@ \@plus.2\p@} %
+    \setlength{\cftsecindent}{0.1em}
+  \setlength{\cftsecnumwidth}{2.3em}
+   \newcommand{\cftsecfont}{\normalfont}
+  \newcommand{\cftsecleader}{\normalfont\cftdotfill{\cftsecdotsep}}
+  \newcommand{\cftsecdotsep}{\cftdotsep}
+  \newcommand{\cftsecpagefont}{\normalfont}
+\else
+  \setlength{\cftbeforesecskip}{2.0em \@plus\p@}
+  \setlength{\cftsecindent}{0em}
+  \setlength{\cftsecnumwidth}{1.5em}
+  \newcommand{\cftsecfont}{\bfseries}
+  \newcommand{\cftsecleader}{\bfseries\cftdotfill{\cftsecdotsep}}
+  \newcommand{\cftsecdotsep}{\cftnodots}
+  \newcommand{\cftsecpagefont}{\bfseries}
+\fi
+\newcommand{\cftsecafterpnum}{}
+\newcommand{\cftsecfillnum}[1]{%
+  {\cftsecleader}\nobreak
+  \hb@xt@\@pnumwidth{\hfil\cftsecpagefont #1}\cftsecafterpnum\par}
+\renewcommand*{\l@subsection}[2]{%
+  \ifnum \c@tocdepth >\@ne
+    \vskip \cftbeforesubsecskip
+    {\leftskip \cftsubsecindent\relax
+     \rightskip \@tocrmarg
+     \parfillskip -\rightskip
+     \parindent \cftsubsecindent\relax\@afterindenttrue
+     \interlinepenalty\@M
+     \leavevmode
+     \@tempdima \cftsubsecnumwidth\relax
+     \let\@cftbsnum \cftsubsecpresnum
+     \let\@cftasnum \cftsubsecaftersnum
+     \let\@cftasnumb \cftsubsecaftersnumb
+     \advance\leftskip \@tempdima \null\nobreak\hskip -\leftskip
+     {\cftsubsecfont \hspace{7mm} #1}\nobreak
+     \cftsubsecfillnum{#2}}
+  \fi}
+\newlength{\cftbeforesubsecskip}
+  \setlength{\cftbeforesubsecskip}{\z@ \@plus.2\p@} 
+\newlength{\cftsubsecindent}
+\newlength{\cftsubsecnumwidth}
+\if@cfthaschapter
+  \setlength{\cftsubsecindent}{0.6em}
+  \setlength{\cftsubsecnumwidth}{3.2em}
+\else
+  \setlength{\cftsubsecindent}{1.5em}
+  \setlength{\cftsubsecnumwidth}{2.3em}
+\fi
+\newcommand{\cftsubsecfont}{\normalfont}
+\newcommand{\cftsubsecpresnum}{}
+\newcommand{\cftsubsecaftersnum}{}
+\newcommand{\cftsubsecaftersnumb}{}
+\newcommand{\cftsubsecleader}{\normalfont\cftdotfill{\cftsubsecdotsep}}
+\newcommand{\cftsubsecdotsep}{\cftdotsep}
+\newcommand{\cftsubsecpagefont}{\normalfont}
+\newcommand{\cftsubsecafterpnum}{}
+\newcommand{\cftsubsecfillnum}[1]{%
+  {\cftsubsecleader}\nobreak
+  \hb@xt@\@pnumwidth{\hfil\cftsubsecpagefont #1}\cftsubsecafterpnum\par}
+
+\renewcommand*{\l@subsubsection}[2]{%
+  \ifnum \c@tocdepth >\tw@
+    \vskip \cftbeforesubsubsecskip
+    {\leftskip \cftsubsubsecindent\relax
+     \rightskip \@tocrmarg
+     \parfillskip -\rightskip
+     \parindent \cftsubsubsecindent\relax\@afterindenttrue
+     \interlinepenalty\@M
+     \leavevmode
+     \@tempdima \cftsubsubsecnumwidth\relax
+     \let\@cftbsnum \cftsubsubsecpresnum
+     \let\@cftasnum \cftsubsubsecaftersnum
+     \let\@cftasnumb \cftsubsubsecaftersnumb
+     \advance\leftskip \@tempdima \null\nobreak\hskip -\leftskip
+     {\cftsubsubsecfont \hspace{0mm} #1}\nobreak
+     \cftsubsubsecfillnum{#2}}
+  \fi}
+\newlength{\cftbeforesubsubsecskip}
+  \setlength{\cftbeforesubsubsecskip}{\z@ \@plus.2\p@}
+\newlength{\cftsubsubsecindent}
+\newlength{\cftsubsubsecnumwidth}
+\if@cfthaschapter
+  \setlength{\cftsubsubsecindent}{3.0em}
+  \setlength{\cftsubsubsecnumwidth}{4.1em}
+\else
+  \setlength{\cftsubsubsecindent}{3.8em}
+  \setlength{\cftsubsubsecnumwidth}{3.2em}
+\fi
+\newcommand{\cftsubsubsecfont}{\normalfont}
+\newcommand{\cftsubsubsecpresnum}{}
+\newcommand{\cftsubsubsecaftersnum}{}
+\newcommand{\cftsubsubsecaftersnumb}{}
+\newcommand{\cftsubsubsecleader}{\normalfont\cftdotfill{\cftsubsubsecdotsep}}
+\newcommand{\cftsubsubsecdotsep}{\cftdotsep}
+\newcommand{\cftsubsubsecpagefont}{\normalfont}
+\newcommand{\cftsubsubsecafterpnum}{}
+\newcommand{\cftsubsubsecfillnum}[1]{%
+  {\cftsubsubsecleader}\nobreak
+  \hb@xt@\@pnumwidth{\hfil\cftsubsubsecpagefont #1}\cftsubsubsecafterpnum\par}
+
+
+\newlength{\cftbeforeloftitleskip}
+\newlength{\cftafterloftitleskip}
+\if@cfthaschapter
+  \setlength{\cftbeforeloftitleskip}{50pt}
+  \setlength{\cftafterloftitleskip}{40pt}
+\else
+  \setlength{\cftbeforeloftitleskip}{3.5ex \@plus 1ex \@minus .2ex}
+  \setlength{\cftafterloftitleskip}{2.3ex \@plus.2ex}
+\fi \if@cfthaschapter
+  \newcommand{\cftloftitlefont}{\normalfont\Huge\bfseries}
+  \if@cftkoma\renewcommand{\cftloftitlefont}{\size@chapter\sectfont}\fi
+\else
+  \newcommand{\cftloftitlefont}{\normalfont\Large\bfseries}
+  \if@cftkoma\renewcommand{\cftloftitlefont}{\size@section\sectfont}\fi
+\fi
+\newcommand{\cftafterloftitle}{}
+
+\renewcommand*{\l@figure}[2]{%
+  \ifnum \c@lofdepth >\z@
+    \vskip \cftbeforefigskip
+    {\leftskip \cftfigindent\relax
+     \rightskip \@tocrmarg
+     \parfillskip -\rightskip
+     \parindent \cftfigindent\relax\@afterindenttrue
+     \interlinepenalty\@M
+     \leavevmode
+     \@tempdima \cftfignumwidth\relax
+     \let\@cftbsnum \cftfigpresnum
+     \let\@cftasnum \cftfigaftersnum
+     \let\@cftasnumb \cftfigaftersnumb
+     \advance\leftskip \@tempdima \null\nobreak\hskip -\leftskip
+     {\cftfigfont #1 }\nobreak
+     \cftfigfillnum{#2}}
+   \fi
+  }
+\newlength{\cftbeforefigskip}
+  \setlength{\cftbeforefigskip}{\z@ \@plus.2\p@} 
+\newlength{\cftfigindent}
+  \setlength{\cftfigindent}{2.5em}
+\newlength{\cftfignumwidth}
+  \setlength{\cftfignumwidth}{2.3em}
+\newcommand{\cftfigfont}{\normalfont}
+\newcommand{\cftfigpresnum}{}
+\newcommand{\cftfigaftersnum}{}
+\newcommand{\cftfigaftersnumb}{}
+\newcommand{\cftfigleader}{\normalfont\cftdotfill{\cftfigdotsep}}
+\newcommand{\cftfigdotsep}{\cftdotsep}
+\newcommand{\cftfigpagefont}{\normalfont}
+\newcommand{\cftfigafterpnum}{}
+\newcommand{\cftfigfillnum}[1]{%
+  {\cftfigleader}\nobreak
+  \hb@xt@\@pnumwidth{\hfil\cftfigpagefont #1}\cftfigafterpnum\par}
+
+\if@cftsubfigopt\else
+  \newcounter{lofdepth}\setcounter{lofdepth}{1}
+  \newcounter{lotdepth}\setcounter{lotdepth}{1}
+\fi
+
+\newcommand{\@cftdobiblot}{%
+  \if@dotoclot
+    \if@bibchapter
+      \phantomsection
+      \addcontentsline{toc}{chapter}{\listtablename}
+    \else
+      \phantomsection
+      \addcontentsline{toc}{\@tocextra}{\listtablename}
+    \fi
+  \fi}
+
+\AtBeginDocument{ \if@cftnctoc\else
+\renewcommand{\listoftables}{%
+  \@cfttocstart
+  \par
+  \begingroup
+    \parindent\z@ \parskip\cftparskip
+    \@cftmakelottitle
+    \if@cfttocbibind
+      \@cftdobiblot
+    \fi
+    \@starttoc{lot}%
+  \endgroup
+  \@cfttocfinish}
+\fi }
+
+\newcommand{\@cftmakelottitle}{%
+  \addpenalty\@secpenalty
+  \if@cfthaschapter
+    \vspace*{\cftbeforelottitleskip}
+  \else
+    \vspace{\cftbeforelottitleskip}
+  \fi
+  \@cftpagestyle
+  {\interlinepenalty\@M
+  {\cftlottitlefont\listtablename}{\cftafterlottitle}
+  \cftmarklot
+  \par\nobreak
+  \vskip \cftafterlottitleskip
+  \@afterheading}}
+
+\newlength{\cftbeforelottitleskip}
+\newlength{\cftafterlottitleskip}
+\if@cfthaschapter
+  \setlength{\cftbeforelottitleskip}{50pt}
+  \setlength{\cftafterlottitleskip}{40pt}
+\else
+  \setlength{\cftbeforelottitleskip}{3.5ex \@plus 1ex \@minus .2ex}
+  \setlength{\cftafterlottitleskip}{2.3ex \@plus.2ex}
+\fi \if@cfthaschapter
+  \newcommand{\cftlottitlefont}{\normalfont\Huge\bfseries}
+  \if@cftkoma\renewcommand{\cftlottitlefont}{\size@chapter\sectfont}\fi
+\else
+  \newcommand{\cftlottitlefont}{\normalfont\Large\bfseries}
+  \if@cftkoma\renewcommand{\cftlottitlefont}{\size@section\sectfont}\fi
+\fi
+\newcommand{\cftafterlottitle}{}
+
+\renewcommand*{\l@table}[2]{%
+  \ifnum\c@lotdepth >\z@
+    \vskip \cftbeforetabskip
+    {\leftskip \cfttabindent\relax
+     \rightskip \@tocrmarg
+     \parfillskip -\rightskip
+     \parindent \cfttabindent
+     \relax
+     \@afterindenttrue
+     \interlinepenalty\@M
+     \leavevmode
+     \@tempdima \cfttabnumwidth\relax
+     \let\@cftbsnum \cfttabpresnum
+     \let\@cftasnum \cfttabaftersnum
+     \let\@cftasnumb \cfttabaftersnumb
+     \advance\leftskip \@tempdima \null\nobreak\hskip -\leftskip
+     {\cfttabfont #1 }\nobreak
+     \cfttabfillnum{#2}}
+   \fi
+  }
+\newlength{\cftbeforetabskip}
+  \setlength{\cftbeforetabskip}{\z@ \@plus.2\p@}
+\newlength{\cfttabindent}
+  \setlength{\cfttabindent}{2.5em}
+\newlength{\cfttabnumwidth}
+  \setlength{\cfttabnumwidth}{2.3em}
+\newcommand{\cfttabfont}{\normalfont}
+\newcommand{\cfttabpresnum}{}
+\newcommand{\cfttabaftersnum}{}
+\newcommand{\cfttabaftersnumb}{}
+\newcommand{\cfttableader}{\normalfont\cftdotfill{\cfttabdotsep}}
+\newcommand{\cfttabdotsep}{\cftdotsep}
+\newcommand{\cfttabpagefont}{\normalfont}
+\newcommand{\cfttabafterpnum}{}
+\newcommand{\cfttabfillnum}[1]{%
+  {\cfttableader}\nobreak
+  \hb@xt@\@pnumwidth{\hfil\cfttabpagefont #1}\cfttabafterpnum\par}
+
+\renewcommand{\cftchapfont}{\normalfont }
+\renewcommand{\cftsecfont}{\normalfont }
+\renewcommand{\cftsecpagefont}{\normalfont }
+\renewcommand{\cftchappagefont}{\normalfont }
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftchapleader}{\cftdotfill{\cftdotsep}}
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+
+\setlength{\parindent}{1.25cm}
+
+\renewcommand{\appendixname}{EK}
+\renewcommand{\contentsname}{\.IÇ\.INDEK\.ILER}
+\renewcommand{\listtablename}{Ç\.IZELGELER L\.ISTES\.I}
+\renewcommand{\listfigurename}{\c{S}EK\.ILLER L\.ISTES\.I}
+\renewcommand{\chaptername}{}
+\renewcommand{\indexname}{INDEX}
+
+\renewcommand\thechapter {\@arabic\c@chapter}
+\renewcommand\thesection {\thechapter.\@arabic\c@section}
+\renewcommand\thesubsection   {\thesection.\@arabic\c@subsection}
+\renewcommand\thesubsubsection{\thesubsection.\@arabic\c@subsubsection}
+
+%\newcounter{figure}[chapter]
+\renewcommand \thefigure
+     {\ifnum \c@chapter>\z@ \thechapter.\fi \@arabic\c@figure}
+\renewcommand \thetable
+     {\ifnum \c@chapter>\z@ \thechapter.\fi \@arabic\c@table}
+
+%% This is to change figure and table captions
+%%
+\setlength{\abovecaptionskip}{6pt} %%
+\setlength{\belowcaptionskip}{6pt} %%
+\newcommand{\captionfonts}{\normalfont}
+%\makeatletter  % Allow the use of @ in command names
+\long\def\@makecaption#1#2{%
+  \vskip\abovecaptionskip
+  \sbox\@tempboxa{{\captionfonts #1~#2}}%
+  \ifdim \wd\@tempboxa >\hsize
+    {\captionfonts #1~\parbox[t]{12.5cm}{#2}}
+  \else
+    \hbox to\hsize{\hfil\box\@tempboxa\hfil}%
+  \fi
+  \vskip\belowcaptionskip}
+%\makeatother   % Cancel the effect of \makeatletter
+
+%%%
+%%% Set up default values.
+
+
+
+
+
+%%%
+\newcommand{\@universityname}{Selçuk Üniversitesi}
+\newcommand{\@publicationno}{Publication No.\ \line(1,0){40} \\[10mm]}
+\newcommand{\thesisauthor}{Name}
+\newcommand{\thesisdepartment}{Department}
+
+\newcommand{\thesismonth}{May}
+\newcommand{\thesisyear}{2000}
+\newcommand{\thesisdefense}{01.01.2000}
+\newcommand{\thesistitle}{Title}
+\newcommand{\thesistitleturkish}{TEZ BA\c{S}LI\u{G}I}
+\newcommand{\thesistitletypesize}{\large}
+
+\newcommand{\thesissupervisor}{Supervisor's Name}
+\newcommand{\thesiscosupervisor}{} % Initially must be empty
+\newcommand{\thesisheadofdepartment}{Department Head's Title and Name}
+\newcommand{\thesisdean}{Graduate School Dean's Title and Name}
+\newcommand{\thesisdegree}{Doctor of Philosophy}
+\newcommand{\thesisauthoraddress}{}
+
+
+
+
+%%%
+%%% Set up other commands.
+%%%
+\newcommand{\@defaultbaselinestretch}{1.5}
+\newcommand{\@base}[1]{\renewcommand{\baselinestretch}{#1}}
+\newcommand{\singlespace}{\renewcommand{\@defaultbaselinestretch}{1.1}}
+\newcommand{\oneandhalfspace}{\renewcommand{\@defaultbaselinestretch}{1.5}}
+\newcommand{\doublespace}{\renewcommand{\@defaultbaselinestretch}{1.7}}
+\newcommand{\@thesistitle}{\MakeUppercase{\thesistitle}}
+\newcommand{\@thesistitleturkish}{\thesistitleturkish}
+\newcommand{\@thesistype}{\textbf{\thesistypetypesize \thesistype}}
+\newcommand{\@thesisdegree}{\textbf{\thesisdegreetypesize \MakeUppercase{\thesisdegree}}}
+
+
+%%%
+%%% Indent the first paragraph after a sectioning command.
+%%%
+%%% \let\@afterindentfalse\@afterindenttrue
+%%% \@afterindenttrue
+
+%%%
+%%% Set up default page numbering and line spacing.
+%%%
+\newcommand{\@textpagenumbering}{arabic}
+\newcommand{\@preamblepagenumbering}{roman}
+\newcommand{\@textpagestyle}{fancy}
+\newcommand{\@preamblepagestyle}{fancy}
+\pagenumbering{\@preamblepagenumbering}
+\@base{\@defaultbaselinestretch}
+
+\pagestyle{fancy}
+\fancyhf{} % clear all header and footer fields
+\renewcommand{\headrulewidth}{0pt} % remove lines as well
+\renewcommand{\footrulewidth}{0pt}
+\fancyfootoffset[RE,RO]{4mm}%
+\fancyfoot[CE,CO]{\thepage}
+
+
+\newcommand{\@chaptertype}{\chaptername}
+\newcommand{\@appendix}{0}
+\newcommand{\@apxpage}{0}
+\newcommand{\@phd}{0}
+
+%%%
+%%% Command to generate title page.
+%%%
+\newcommand{\thesistitlepage}{
+    \thispagestyle{empty}
+    \begin{spacing}{1.5}
+    %\strut \vfill
+    		\begin{center}                                                                   
+    			\begin{minipage}{1\textwidth}
+    			
+    			\includegraphics[trim=100 450 70 30,clip, width=\textwidth]{latex-template/logo.pdf} 
+    			 
+    			    			 
+    			\end{minipage}
+
+    			
+    			
+    			
+    			
+    			
+    			
+    			
+    			%\begin{minipage}{0.20\textwidth} \begin{flushleft}
+    			%		\includegraphics[scale = 0.11]{T1}
+    			%	\end{flushleft}
+    				
+    			%\end{minipage}
+    			%\begin{minipage}{0.20\textwidth} \begin{flushright}
+    			%		\includegraphics[scale = 0.129]{T2}
+    			%	\end{flushright}
+    				
+    			%\end{minipage}
+    			
+    			%\begin{minipage}{0.45\textwidth} \begin{center}
+               % \fontsize{12}{21.6}\normalfont
+    			%\textbf{T.C.\\ NECMETT\.IN ERBAKAN \"{U}N\.IVERS\.ITES\.I \\ FEN B\.IL\.IMLER\.I ENST\.IT\"{U}S\"{U}}\\[0.5cm] 
+    			%  \fontsize{12}{16.8}\normalfont
+    			%	\end{center}
+    			%\end{minipage}
+    			%%%
+    			\vspace*{0.3cm}                                %%%
+    			%%% 
+    		%\fontsize{12}{21.6}\normalfont
+    		%	\textbf{T.C.\\ NECMETT\.IN ERBAKAN \"{U}N\.IVERS\.ITES\.I \\ FEN B\.IL\.IMLER\.I ENST\.IT\"{U}S\"{U}}\\[3.5cm] 
+    		%	  \fontsize{14}{16.8}\normalfont
+    			%%%
+    			%%%
+    			\vspace*{2cm}                                                                       %%%
+    			%%%
+    			
+    			%%%
+    			%%%
+    			
+    			\begin{center}                                                \textbf{                                  %%%
+    					{\MakeUppercase	\thesistitleturkish }\\ \vspace*{0.5cm}
+    				\thesisauthor \\ \vspace*{0.5cm}
+    				\thesisdegree \, TEZ\.I \\
+    					\thesisdepartment \,Anabilim Dal\i \\
+    				}
+    			\end{center}
+    			%%%
+    			\vspace*{2cm}
+    			
+    			\begin{center}                                                   \textbf{                                
+    					\thesismonth\,-\,\thesisyear\\
+    					KONYA\\                                                      Her Hakk\i  \, Sakl\i d\i r
+    				} %%%
+    			\end{center}
+    
+     \end{center}
+    
+    
+  
+    \vfill \strut
+    \end{spacing}
+    \normalfont
+   % \newpage
+    }
+
+
+%%%
+%%% Environment to generate abstract page.
+%%%
+\newenvironment{thesisabstract}
+    {\addcontentsline{toc}{chapter}{ABSTRACT}
+     \vspace*{-0.8cm}
+     \begin{center}
+       \setlength{\unitlength}{1mm}
+       \fontsize{12}{19.2} \textbf{ABSTRACT} \\
+
+     \end{center}
+     \normalfont \rm \fontsize{12}{13.2} \hspace{1.27cm}}
+    { \newpage}
+%%%
+%%% Environment to generate tez kabul page.
+%%%
+\newenvironment{tezkabul}
+{%\addcontentsline{toc}{chapter}{TEZ KABUL VE ONAYI}
+	\vspace*{-1.0cm}
+	\begin{center}
+		\setlength{\unitlength}{1mm}
+		\fontsize{12}{19.2} \textbf{TEZ KABUL VE ONAYI} \\
+
+	\end{center}
+	\normalfont \rm \fontsize{12}{13.2} \hspace{1.27cm}}
+{ \newpage}    
+
+%%%
+%%% Environment to generate bildirim page.
+%%%
+\newenvironment{bildirim}
+{%\addcontentsline{toc}{chapter}{TEZ B?LD?R?M?}
+	\vspace*{-0.8cm}
+	\begin{center}
+		\setlength{\unitlength}{1mm}
+		\fontsize{12}{19.2} \textbf{TEZ B\.ILD\.IR\.IM\.I} \\
+
+	\end{center}
+	\normalfont \rm \fontsize{12}{13.2} \hspace{1.27cm}}
+{ \newpage} 
+%%%
+%%% Environment to generate Özet page.
+%%%
+\newenvironment{thesisozet}
+    {\addcontentsline{toc}{chapter}{ÖZET}
+     \vspace*{-0.8cm}
+     \begin{center}
+       \setlength{\unitlength}{1mm}
+       \fontsize{12}{19.2} \textbf{ÖZET} \\
+
+     \end{center}
+     \normalfont \rm \fontsize{12}{13.2} \hspace{1.27cm}}
+    { \newpage}
+    %%%
+    %%% Environment to generate Önsöz page.
+    %%%
+    \newenvironment{onsoz}
+    {\addcontentsline{toc}{chapter}{ÖNSÖZ}
+    	\vspace*{-0.8cm}
+    	\begin{center}
+    		\setlength{\unitlength}{1mm}
+    		\fontsize{12}{19.2} \textbf{ÖNSÖZ} \\
+
+    	\end{center}
+    	\normalfont \rm \fontsize{12}{13.2} \hspace{1.27cm}}
+    { \newpage}
+%%%
+%%% Environment to generate TESEKKÜR page.
+%%%
+\newenvironment{tesekkur}
+{\addcontentsline{toc}{chapter}{TE\c{S}EKKÜR}
+	\vspace*{-0.8cm}
+	\begin{center}
+		\setlength{\unitlength}{1mm}
+		\fontsize{12}{19.2} \textbf{TE\c{S}EKKÜR} \\
+
+	\end{center}
+	\normalfont \rm \fontsize{12}{13.2} \hspace{1.27cm}}
+{ \newpage} 
+
+%%%
+%%% Environment to generate simge page.
+%%%
+\newenvironment{simge}
+{\addcontentsline{toc}{chapter}{S\.IMGELER VE KISALTMALAR}
+	\vspace*{-0.8cm}
+	\begin{center}
+		\setlength{\unitlength}{1mm}
+		\fontsize{12}{19.2} \textbf{S\.IMGELER VE KISALTMALAR} \\
+	\end{center}
+	\normalfont \rm \fontsize{12}{13.2} \hspace{1.27cm}}
+{ \newpage}
+
+%%%
+%%% Environment to generate oz page.
+%%%
+\newenvironment{ozgecmis}
+{\addcontentsline{toc}{chapter}{ÖZGEÇM\.I\c{S}}
+	\vspace*{-0.8cm}
+	\newpage
+	\begin{center}
+		\setlength{\unitlength}{1mm}
+		\fontsize{12}{19.2} \textbf{ÖZGEÇM\.I\c{S}} \\
+
+	\end{center}
+	\normalfont \rm \fontsize{12}{13.2} \hspace{1.27cm}}
+{ \newpage}
+
+%%%
+%%%
+%%%
+
+
+\newcommand{\@chapteralignment}{\raggedright}
+\renewcommand{\chapter}{\clearpage
+   \ifnum\@appendix=1
+     \renewcommand{\@chaptertype}{\appendixname}
+
+   \else
+     \renewcommand{\@chaptertype}{\chaptername}
+   \fi
+   \thispagestyle{fancy}%
+   \global\@topnum\z@
+   \@afterindenttrue
+   \secdef\@chapter\@schapter
+   }
+
+\renewcommand\appendix{\par
+  \newpage
+  \setcounter{chapter}{0}%
+  \setcounter{section}{0}%
+  \setcounter{subsection}{0}
+  %\addcontentsline{toc}{chapter}{APPENDICES}
+  \renewcommand{\@chapapp}{\appendixname}%
+  \renewcommand{\thechapter}{\Alph{chapter}}
+  \renewcommand{\@appendix}{1}
+ \newcount\apxpage
+  \apxpage=\value{page}
+  }
+
+\newcommand\appendices{\par
+  \newpage
+  \setcounter{chapter}{0}%
+  \setcounter{section}{0}%
+  \setcounter{subsection}{0}
+  \addcontentsline{toc}{chapter}{APPENDICES}
+  \renewcommand{\@chapapp}{\appendixname}%
+  \renewcommand{\thechapter}{\Alph{chapter}}
+  \renewcommand{\@appendix}{1}
+  %\setcounter{page}{1}
+ \newcount\apxpage
+  \apxpage=\value{page}
+  }
+
+%%%
+%%% Define chapter heading placement commands.
+%%%
+\newcommand{\leftchapter}{
+    \renewcommand{\@chapteralignment}{\raggedright}}
+\newcommand{\centerchapter}{
+    \renewcommand{\@chapteralignment}{\centering}}
+\newcommand{\rightchapter}{
+    \renewcommand{\@chapteralignment}{\raggedleft}}
+
+
+
+%%%
+%%% Command from report.cls, (c) LaTeX3 Project.
+%%%
+\def\@chapter[#1]#2{\ifnum \c@secnumdepth >\m@ne
+                      \refstepcounter{chapter}%
+                      \typeout{\@chapapp\space\thechapter.}%
+                      \addcontentsline{toc}{chapter}%
+                      {\@chaptertype{} \protect\numberline{\thechapter.}\MakeUppercase{#1}}%
+                      \else
+                      \addcontentsline{toc}{chapter}{\@chaptertype{} \MakeUppercase{#1}}
+                      \fi
+                    \ifnum\value{chapter}=1
+                      \ifnum\@appendix=0
+                        \pagestyle{\@textpagestyle}
+                        \pagenumbering{\@textpagenumbering}
+                      \fi
+                    \fi
+                    \mbox{}\hspace{-1.6cm}\chaptermark{#1}%
+                    \vspace*{0mm}
+                    %\addtocontents{lof}{\protect\addvspace{10\p@}}%
+                    %\addtocontents{lot}{\protect\addvspace{10\p@}}%
+                      \vspace{-2.8cm} %-2.5cm
+                      \@makechapterhead{#2}%
+                      \@afterheading
+                      \vspace{-0.65cm} %-0.3mm
+                    }
+
+\def\section{\@afterindentfalse \secdef\@section\@ssection}
+\def\@section[#1]#2{
+ \ifnum \c@secnumdepth >\z@
+  \refstepcounter{section}
+  \ifnum\@appendix=0 \addcontentsline{toc}{section}{\protect
+  \numberline{\thesection.}#1} \fi
+ \else
+  \ifnum\@appendix=0 \addcontentsline{toc}{section}{#1}\fi\fi
+
+\sectionmark{#1}
+ \vskip 0.1 cm
+ \@makesectionhead{#2} \@afterheading \vskip 0.1 cm}
+
+\def\@makesectionhead#1{\vskip 3.5ex plus 1ex minus .2ex {\normalsize
+ \@hangfrom{\ifnum \c@secnumdepth >\z@ \bf \thesection.\hskip .7em\fi}%
+ {\raggedright \interlinepenalty \@M \bf #1\par}} \nobreak \vskip 2.3ex
+ plus .2ex}
+
+
+\renewcommand\tablename{Çizelge}
+\renewcommand\figurename{\c{S}ekil}
+
+\def\subsection{\@afterindentfalse \secdef\@subsection\@ssection}
+\def\@subsection[#1]#2{\ifnum \c@secnumdepth >\z@
+  \refstepcounter{subsection}
+  \addcontentsline{toc}{subsection}{\protect \numberline{\thesubsection.}#1}
+ \else
+  \addcontentsline{toc}{subsection}{#1}\fi
+\subsectionmark{#1}
+\vskip 0.1 cm
+ \@makesubsectionhead{#2} \@afterheading \vskip 0.1 cm}
+
+\def\@makesubsectionhead#1{\vskip 3.5ex plus 1ex minus .2ex {\normalsize
+ \@hangfrom{\ifnum \c@secnumdepth >\z@ \bf \thesubsection.\hskip .7em\fi}%
+ {\raggedright \interlinepenalty \@M \bf #1\par}} \nobreak \vskip 2.3ex
+ plus .2ex}
+
+\def\subsubsection{\@afterindentfalse \secdef\@subsubsection\@ssection}
+\def\@subsubsection[#1]#2{\ifnum \c@secnumdepth >\z@
+  \refstepcounter{subsubsection}
+  \addcontentsline{toc}{subsubsection}{\protect \numberline{\thesubsubsection.}#1}
+ \else
+  \addcontentsline{toc}{subsubsection}{#1}\fi
+\subsectionmark{#1}
+\vskip 0.1 cm \@makesubsubsectionhead{#2} \@afterheading \vskip
+0.1 cm}
+
+\def\@makesubsubsectionhead#1{\vskip 3.5ex plus 1ex minus .2ex {\normalsize
+ \@hangfrom{\ifnum \c@secnumdepth >\z@ \bf \thesubsubsection.\hskip .7em\fi}%
+ {\raggedright \interlinepenalty \@M \bf #1\par}} \nobreak \vskip 2.3ex
+ plus .2ex}
+
+\def\fnum@figure{\small\bf\figurename{} \thefigure.}
+\def\fnum@table{\small\bf\tablename{} \thetable.}
+
+\long\def\@caption#1[#2]#3{%
+  \par
+  \edef\test{\csname ext@#1\endcsname}%
+  \def\@tempa{lof}%
+  \def\@tempb{lot}%
+  \ifx\test\@tempa%
+    \ifnum\@appendix=0
+     \addcontentsline{lof}{#1}%
+       {\protect\numberline{\figurename\space\thefigure.}%
+        \indent{~#2}}%
+    \fi
+  \else\ifx\test\@tempb%
+    \ifnum\@appendix=0
+     \addcontentsline{lot}{#1}%
+       {\protect\numberline{\tablename\space\thetable.}%
+        \indent{~#2}}%
+    \fi
+  \else%
+     \addcontentsline{\csname ext@#1\endcsname}{#1}%
+       {\protect\numberline{\csname the#1\endcsname}{\ignorespaces #2}}%
+  \fi\fi%
+  \begingroup
+    \@parboxrestore
+    \if@minipage
+      \@setminipage
+    \fi
+    \normalsize
+    \@makecaption{\csname fnum@#1\endcsname}{\ignorespaces #3}\par
+  \endgroup}
+
+
+%%%
+%%% Command from report.cls, (c) LaTeX3 Project.
+%%%
+\def\@makechapterhead#1{%
+  \vspace*{50\p@}%
+  {\parindent \z@ \@chapteralignment \reset@font
+    \ifnum \c@secnumdepth >\m@ne
+   %   \fontsize{16pt}{19.2pt}\rm \bf \@chapapp{} \thechapter
+      \par
+      \vskip 20\p@
+    \fi
+    \fontsize{12pt}{13.2pt} \rm \bf \thechapter. \MakeUppercase{#1}\par
+    \nobreak
+    \vskip 40\p@
+  }}
+\def\@makeschapterhead#1{%
+  \vspace*{50\p@}%
+  {\parindent \z@ \@chapteralignment
+    \reset@font
+    \fontsize{12pt}{13.2pt} \bfseries \MakeUppercase{#1}\par
+    \nobreak
+    \vskip 40\p@
+  }}
+
+
+
+%%%
+%%% Command from report.cls, (c) LaTeX3 Project.
+%%%
+
+\renewcommand\listoftables{%
+    \if@twocolumn
+      \@restonecoltrue\onecolumn
+    \else
+      \@restonecolfalse
+    \fi
+    \begin{center}
+    	\vspace*{0mm}
+    	\fontsize{12}{13.2}\textbf{\listtablename}\\
+  %  	\mbox{}\\
+  %  	\mbox{}\\
+    \end{center}
+  %  \chapter*{\vspace{-2.3cm}\fontsize{16}{19.2} \listtablename
+   %   \@mkboth{\fontsize{16}{19.2}\uppercase{\listtablename}}{\fontsize{16}{19.2}\uppercase{\listtablename}}}%
+    \addcontentsline{toc}{chapter}{\listtablename}
+    \begin{spacing}{1.5}
+     \begin{center}
+     \noindent \underline{\textbf{Çizelge}} \hfill \underline{\textbf{Sayfa}}\\[0mm]
+    \end{center}
+    \vspace{-5mm}
+    \@starttoc{lot}%
+    \end{spacing}
+    \if@restonecol\twocolumn\fi
+    \newpage}
+
+\renewcommand\listoffigures{%
+    \if@twocolumn
+      \@restonecoltrue\onecolumn
+    \else
+      \@restonecolfalse
+    \fi
+    \begin{center}
+    \vspace*{0mm}
+    \fontsize{12}{19.2}\textbf{\listfigurename}\\
+    \mbox{}\\
+
+    \end{center}
+    \vspace{-1.5cm}
+    %\chapter*{\vspace{-2.3cm}\fontsize{16}{19.2} \listfigurename
+     % \@mkboth{\fontsize{16}{19.2}\uppercase{\listfigurename}}%
+      %        {\fontsize{16}{19.2}\uppercase{\listfigurename}}%
+       %       }
+        %      \vspace{0mm}
+    \addcontentsline{toc}{chapter}{\listfigurename}
+     %\underline{Þekil} \hfill \underline{Sayfa}
+     \begin{spacing}{1.5}
+     \begin{center}
+     \noindent \underline{\textbf{\c{S}ekil}} \hfill \underline{\textbf{Sayfa}}\\[0mm]
+    \end{center}
+    \vspace{-3mm}
+    \@starttoc{lof}%
+    \end{spacing}
+    \if@restonecol\twocolumn\fi
+    \newpage}
+\renewcommand\tableofcontents{%
+    \if@twocolumn
+      \@restonecoltrue\onecolumn
+    \else
+      \@restonecolfalse
+    \fi
+    \begin{center}
+    \vspace*{-0.4cm}
+    \fontsize{12}{19.2}\textbf{\contentsname}\\
+    \mbox{}\\
+    \vspace{-8mm}
+    \end{center}
+   % \chapter*{\fontsize{16}{19.2}\contentsname
+    %    \@mkboth{\fontsize{16}{19.2}\uppercase{\contentsname}}{\fontsize{16}{19.2}\uppercase{\contentsname}}}%
+
+    \@starttoc{toc}%
+
+    \if@restonecol\twocolumn\fi
+   \newpage }
+
+%%%
+%%% Command to print draft version of the thesis.
+%%%
+\newcommand{\thesisdraft}{
+    \setlength{\topmargin}{0in}
+    \setlength{\headheight}{0.2in}
+    \setlength{\headsep}{0.25in} %0.25
+    \renewcommand{\@textpagestyle}{myheadings}
+    \def\ps@myheadings{%
+     \let\@oddhead\@empty\let\@evenfoot\@empty
+     \def\@oddhead{\textsl{Draft of \timestamp}\hfil\thesisauthor}%
+     \let\@mkboth\@gobbletwo
+     \let\chaptermark\@gobble
+     \let\sectionmark\@gobble}
+    }
+
+%%%
+%%% Code to compute current timestamp.  Some parts by Martin Minow.
+%%%
+\newcount\hour \newcount\minute
+\hour=\time  \divide \hour by 60
+\minute=\time
+\loop \ifnum \minute > 59 \advance \minute by -60 \repeat
+\def\thesistime{\ifnum \hour<13 \number\hour:%
+                      \ifnum \minute<10 0\fi
+                      \number\minute
+                      \ifnum \hour<12 \ am\else \ pm\fi
+         \else \advance \hour by -12 \number\hour:%
+                      \ifnum \minute<10 0\fi
+                      \number\minute \ pm\fi}
+
+\def\thesisdate{\ifcase\month\or
+January\or February\or March\or April\or May\or June\or
+July\or August\or September\or October\or November\or December\fi
+\space\number\day, \number\year}
+
+\newcount\dow
+\newcount\leap
+\newcount\x
+\newcount\y
+
+%leap = year + (month - 14)/12
+\leap=\month \advance\leap by -14 \divide\leap by 12
+  \advance\leap by \year
+
+%dow = (13 * (month + 10 - (month + 10)/13*12) - 1)/5
+\dow=\month \advance\dow by 10
+  \y=\dow \divide\y by 13 \multiply\y by 12
+  \advance\dow by -\y \multiply\dow by 13 \advance\dow by -1 \divide\dow by 5
+
+%dow += day + 77 + 5 * (leap % 100)/4
+\advance\dow by \day \advance\dow by 77
+  \x=\leap \y=\x \divide\y by 100 \multiply\y by 100 \advance\x by -\y
+  \multiply\x by 5 \divide\x by 4 \advance\dow by \x
+
+%dow += leap / 400
+\x=\leap \divide\x by 400 \advance\dow by \x
+
+%dow -= leap / 100 * 2;
+%dow = (dow % 7)
+\x=\leap \divide\x by 100 \multiply\x by 2 \advance\dow by -\x
+  \x=\dow \divide\x by 7 \multiply\x by 7 \advance\dow by -\x
+
+\def\thesisdayofweek{\ifcase\dow
+Sunday\or Monday\or Tuesday\or
+Wednesday\or Thursday\or Friday\or Saturday\fi}
+
+\def\timestamp{\thesistime, \thesisdayofweek, \thesisdate}
+
+%%%
+%%% Commands for spacing.  Some parts from spacing.sty by Stephen Page.
+%%%
+\ifx\undefined\selectfont
+\def\@setsize#1#2#3#4{\@nomath#1
+   \let\@currsize#1\baselineskip
+   #2\baselineskip\baselinestretch\baselineskip
+   \parskip\baselinestretch\parskip
+   \setbox\strutbox\hbox{\vrule height.7\baselineskip
+      depth.3\baselineskip width\z@}
+   \normalbaselineskip\baselineskip#3#4}
+\else
+\def\@newbaseline{%
+    \ifx\undefined\setnew@baselineskip
+      \baselineskip\f@baselineskip\relax
+    \else
+      \setnew@baselineskip
+    \fi
+    \baselineskip\baselinestretch\baselineskip
+    \setbox\strutbox\hbox{\vrule\@height.7\baselineskip
+    \@depth.3\baselineskip \@width\z@}%
+    \normalbaselineskip\baselineskip}
+\fi
+%%%
+%%% Reset baselinestretch within footnotes and floats. Originally stolen
+%%% from Stanford thesis style.
+%%%
+% Keep the kernel's current \@xfloat implementation. The old thesis-template
+% override predates modern LaTeX color handling and breaks figure/table closing.
+\long\def\@footnotetext#1{\insert\footins{\def\baselinestretch{1}\footnotesize
+    \interlinepenalty\interfootnotelinepenalty
+    \splittopskip\footnotesep
+    \splitmaxdepth \dp\strutbox \floatingpenalty \@MM
+    \hsize\columnwidth \@parboxrestore
+   \edef\@currentlabel{\csname p@footnote\endcsname\@thefnmark}\@makefntext
+    {\rule{\z@}{\footnotesep}\ignorespaces
+      #1\strut}}}
+%%%
+%%% Stolen from MIT.
+%%%
+\def\spacing#1{\par%
+ \begingroup
+ \def\baselinestretch{#1}
+ \ifx\undefined\selectfont
+ \ifx\@currsize\normalsize\@normalsize\else\@currsize\fi
+ \else
+ \@newbaseline
+ \fi}
+\def\endspacing{\par
+ \vskip \parskip
+ \vskip \baselineskip
+ \endgroup
+ \vskip -\parskip
+ \vskip -\baselineskip}
+
+% Indent second and subsequent lines of bibliographic entries. Stolen
+% from openbib.sty: \newblock is set to {}.
+
+
+
+\def\thebibliography#1{
+	\newpage
+	 \begin{flushleft}
+	 	\vspace*{-0.4cm}
+	 	\fontsize{12}{19.2}\textbf{\bibname}\\
+	 	\mbox{}\\
+	 	\vspace{-8mm}
+	 \end{flushleft}
+% \chapter*{\vspace{-25mm}\bibname\@mkboth
+%   {\uppercase{\refname}}{\uppercase{\bibname}}}
+\addcontentsline{toc}{chapter}{\bibname}
+   \list
+   {[\arabic{enumi}]}{\settowidth\labelwidth{[#1]}
+   \singlespace
+   \setlength{\itemsep}{0.6cm}
+   \leftmargin\labelwidth
+   \advance\leftmargin -2mm %4mm
+   %\advance\leftmargin\bibindent
+   %\itemindent -\bibindent
+   \listparindent \itemindent
+   \parsep \z@
+   \usecounter{enumi}}
+   \def\newblock{}
+   \sloppy
+   \sfcode`\.=1000\relax
+   }
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+
+% \section{Implementation}
+%
+% Announce the name and version of the package, which requires
+% \LaTeXe.
+%    \begin{macrocode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{everypage}%
+  [2007/06/20 1.1 Hooks to run on every page]
+%    \end{macrocode}
+%
+% \begin{macro}{\sc@everypage@hook}\begin{macro}{\sc@everypage@hook}
+% Define internal macros to hold the hooks and initialize them to
+% contain nothing.
+%    \begin{macrocode}
+\newcommand{\sc@everypage@hook}{}
+\newcommand{\sc@thispage@hook}{}
+%    \end{macrocode}
+% \end{macro}\end{macro}
+%
+% \begin{macro}{\AddEverypageHook}\begin{macro}{\AddThispageHook}
+% Define the commands used to add the hooks.
+%    \begin{macrocode}
+\newcommand*{\AddEverypageHook}[1]{%
+  \g@addto@macro\sc@everypage@hook{#1}}
+\newcommand*{\AddThispageHook}[1]{%
+  \g@addto@macro\sc@thispage@hook{#1}}
+%    \end{macrocode}
+% \end{macro}\end{macro}
+%
+% \begin{macro}{\sc@ep@init}
+% The internal initialization code of the package. The package works
+% by redefining the normal |\@outputpage| routine that takes care of
+% outputting pages, so that the modified version first calls a special
+% preamble, and then calls the original |\@outputpage| code and
+% finally a postamble.
+%    \begin{macrocode}
+\newcommand*{\sc@ep@init}{%
+  \let\sc@op@saved\@outputpage
+  \def\@outputpage{%
+                     % \ifnum\@appendix=1
+                     %   \ifnum\apxpage<\value{page}
+                     %   \pagenumbering{\@preamblepagenumbering}
+                     %   \fi
+                     % \fi
+    \sc@op@preamble
+    \sc@op@saved
+    \sc@op@postamble}}
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}{\sc@op@preamble}
+% The outputpage preamble contains instructions to redefine the
+% |\@begindvi| macro that is called at every page output by the
+% original |\@outputpage| code.
+% Specifically: first the original |\@begindvi| is saved; then the
+% hooks are called; then the hooks for the current page
+% are cleared; eventually, the saved |\@begindvi| is called.
+%    \begin{macrocode}
+\newcommand*{\sc@op@preamble}{%
+  \let\sc@begindvi\@begindvi
+  \def\@begindvi{%
+    \sc@everypage@hook
+    \sc@thispage@hook
+    \gdef\sc@thispage@hook{}
+    \sc@begindvi}}
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}{\sc@op@postamble}
+% The outputpage postamble simply restores the |\@begindvi| command to
+% the saved value.
+%    \begin{macrocode}
+\newcommand*{\sc@op@postamble}{%
+  \let\@begindvi\sc@begindvi}
+%    \end{macrocode}
+% Note that in exceptional cases this might not be the intended
+% behaviour. For instance, consider situations where
+% the |\@begindvi| is hacked by some other package to modify
+% itself. By restoring the saved value, one might lose the
+% modifications. This potential issue is currently under
+% investigation.
+% \end{macro}
+%
+% As the very last thing, the |\AtBeginDocument| macro is called to
+% insert the \Lpack{everypage} initialization routine in the queue of
+% commands to be executed when the actual document begins. In this
+% way, the \Lpack{everypage} initialization code is run \emph{after}
+% other packages are loaded.
+%    \begin{macrocode}
+\AtBeginDocument{\sc@ep@init}
+\endinput
+%    \end{macrocode}
+%
+% \Finale
+% \PrintIndex
+%
+%% \CharacterTable
+%%  {Upper-case    \A\B\C\D\E\F\G\H\I\J\K\L\M\N\O\P\Q\R\S\T\U\V\W\X\Y\Z
+%%   Lower-case    \a\b\c\d\e\f\g\h\i\j\k\l\m\n\o\p\q\r\s\t\u\v\w\x\y\z
+%%   Digits        \0\1\2\3\4\5\6\7\8\9
+%%   Exclamation   \!     Double quote  \"     Hash (number) \#
+%%   Dollar        \$     Percent       \%     Ampersand     \&
+%%   Acute accent  \'     Left paren    \(     Right paren   \)
+%%   Asterisk      \*     Plus          \+     Comma         \,
+%%   Minus         \-     Point         \.     Solidus       \/
+%%   Colon         \:     Semicolon     \;     Less than     \<
+%%   Equals        \=     Greater than  \>     Question mark \?
+%%   Commercial at \@     Left bracket  \[     Backslash     \\
+%%   Right bracket \]     Circumflex    \^     Underscore    \_
+%%   Grave accent  \`     Left brace    \{     Vertical bar  \|
+%%   Right brace   \}     Tilde         \~}
+\endinput
+
+%%% Local Variables:
+%%% mode: doctex
+%%% TeX-master: t
+%%% End:

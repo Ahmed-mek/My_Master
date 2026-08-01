@@ -1,0 +1,584 @@
+    %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+    %%%
+    %%% File: Sample-Thesis.tex, version 1.0, December 2015
+    %%% =============================================
+    %%% Copyright (c) 2015 by Yıldıray Keskin  All rights reserved.
+    %%% This file is free and can be modified or distributed as long as
+    %%% you meet the following conditions:
+    %%% (1) This copyright notice is kept intact on all modified copies.
+    %%% (2) If you modify this file, you MUST NOT use the original file name.
+    %%%
+    %%% This file contains a template that can be used with the package
+    %%% iyte.sty and LaTeX2e to produce a thesis that meets the requirements
+    %%% of Necmettin Erbakan University.
+    %%%
+    %%% All of the commands defined by necmettin.sty have default values (see
+    %%% the file necmettin.sty for these values).  Thus, theoretically, you
+    %%% don't need to define values for any of them; you can run this file
+    %%% through LaTeX2e and produce an acceptable thesis, without any text.
+    %%% However, you probably want to set at least some of the macros (like
+    %%% \thesisauthor).  In that case, replace "..." with appropriate values,
+    %%% and uncomment the line (by removing the leading %'s).
+    %%%
+    %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+    
+    %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+    
+    \documentclass[12pt]{report}    %% main class file
+    
+    \usepackage[utf8]{inputenc}   %% necessary for Turkish characters appeared in Özet
+    
+    %% Some useful packages, u can remove them or add more
+    \usepackage{amssymb,amsmath,epsfig,rawfonts}
+    \usepackage{theorem,latexsym}
+    \usepackage{amsmath,amssymb,natbib}
+\usepackage{multicol}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage[T1]{fontenc}
+\usepackage[none]{hyphenat}\tolerance=1 \emergencystretch=\maxdimen \hyphenpenalty=10000 \hbadness=10000
+%\usepackage{makeidx}    %% use this pack to add an index page
+%\makeindex              %% to make an index
+%\usepackage[numbers]{natbib}
+\usepackage{necmettin}               %% Style file for NEU
+    
+    
+    \geometry{   % sayfa duzeni
+    	paper=a4paper, % Change to letterpaper for US letter
+    	inner=2.4cm, % Inner margin
+    	outer=2.7cm, % Outer margin
+    	bindingoffset=1cm, % Binding offset
+    	top=2.0cm, % Top margin
+    	bottom=2.5cm, % Bottom margin
+    	%showframe,% show how the type block is set on the page
+    }
+    
+    
+    \renewcommand{\baselinestretch}{1.5}
+    %\thesisdraft                      %% Uncommenting this prints timestamp on the pages
+    
+    %----------------------------------------------------------------------------------------
+    %	TEZ BİLGİLERİ
+    %----------------------------------------------------------------------------------------
+\renewcommand{\thesisauthor}{Ad SOYAD}    %% Your name.
+\renewcommand{\thesisdepartment}{Elektrik ve Elektronik Mühendisliği}    %% Your department name.
+\renewcommand{\thesismonth}{Şubat}     %% Your month of graduation.
+\renewcommand{\thesisyear}{2024}      %% Your year of graduation.
+\renewcommand{\thesisdefense}{16/02/2024}      %% Your defense date.
+\renewcommand{\thesisdegree}{YÜKSEK LİSANS}  
+% The title of your thesis; use mixed-case.
+\renewcommand{\thesistitle}{Tez adı İngilizce}     
+%% Turkish title of your thesis. Please use all capitals, latex cannot make upper case automatically due to Turkish character problem
+\renewcommand{\thesistitleturkish}{Tez adı}
+\renewcommand{\thesissupervisor}{Prof. Dr. Danışman SOYAD}
+\renewcommand{\thesisdean}{Prof. Dr. Üye SOYAD}
+\renewcommand{\thesisauthoraddress}{KONYA}
+                                         %% Your permanent address; use "\\" for
+                                         %% linebreaks.
+                                         
+    \renewcommand{\bibname}{KAYNAKLAR} %% You can say REFERENCES, LIST OF REFERENCES etc.
+    %----------------------------------------------------------------------------------------
+    %	TEZ icerisindeki Bilgiler
+    %----------------------------------------------------------------------------------------
+    \theoremstyle{definition}
+    
+    %%%%%%%%%%%%%%%%%%%%%%%%
+    \usepackage{lipsum}
+    % it's just to generate some text in this sample document.
+    % you can safely remove it.
+    
+    \begin{document}
+    
+    \thesistitlepage                     %% Generate the title page.
+    %%%
+    %%% Generate Tez Kabul page.
+    %%%
+    \begin{tezkabul}
+    \thesisauthor \, taraf\i ndan haz\i rlanan "{\it \thesistitleturkish}" adlı  tez çal\i şması  \thesisdefense \, ta\-ri\-hin\-de aşa\u{g}\i daki jüri taraf\i ndan oy birli\u{g}i / oy çoklu\u{g}u ile Necmettin Erbakan Üniversitesi Fen Bilimleri Enstitüsü \thesisdepartment \, Anabilim Dal\i 'nda \thesisdegree \,TEZ\.I olarak kabul edilmiştir.
+    
+    \vspace*{2.5cm} 
+    
+\noindent\textbf{Jüri Üyeleri} \hfill  \textbf{\.Imza \hspace{0.7cm}} \bigskip \\
+\noindent\textbf{Başkan}\\
+\textbf{Prof. Dr. Başkan SOYAD} \hfill  \textbf{\rule{0.2\textwidth}{.4pt}} \medskip \\
+\noindent\textbf{Dan\i şman } \\
+\noindent\textbf{\thesissupervisor} \hfill \hfill \textbf{\rule{0.2\textwidth}{.4pt}} \medskip \\
+\noindent\textbf{Üye} \\
+\noindent\textbf{Prof. Dr. Üye SOYAD} \hfill \hfill \textbf{\rule{0.2\textwidth}{.4pt}} 
+    
+    %   Eğer doktora tezi ise aşağıdaki satırlar aktifleştirilir
+    
+    %\medskip \\
+    %\noindent\textbf{Üye} \\
+    %\noindent\textbf{Prof. Dr. Üye} \hfill \hfill \textbf{\rule{0.2\textwidth}{.4pt}} %\medskip \\
+    %\noindent\textbf{Üye} \\
+    %\noindent\textbf{Yard. Doç. Dr. Üye} \hfill \hfill \textbf{\rule{0.2\textwidth}{.4pt}} \medskip \\
+    
+    \vspace*{1cm} 
+    
+    Fen Bilimleri Enstitüsü Yönetim Kurulu'nun ..../ .../20.. gün ve ........ sayılı kararıyla onaylanmıştır. 
+    
+    \begin{flushright} 
+    	\thesisdean \\
+    	FBE Müdürü
+    
+    \end{flushright} 	
+
+    \vspace*{3.5cm}
+    
+    Bu tez çal\i şmas\i  ?????. taraf\i ndan ????. nolu proje ile desteklenmiştir. 
+    
+    \end{tezkabul}        
+    %%%
+    %%% Generate Bildirim page.
+    %%%
+    \begin{bildirim}
+    Bu tezdeki bütün bilgilerin etik davran\i ş ve akademik kurallar çerçevesinde elde edildi\u{g}ini ve tez yaz\i m kurallar\i na uygun olarak haz\i rlanan bu çal\i şmada bana ait olmayan her türlü ifade ve bilginin kayna\u{g}\i na eksiksiz at\i f yapıldığını bildiririm.
+    
+    \bigskip
+    \bigskip
+    \begin{center}
+    	\bfseries\MakeUppercase DECLARATION PAGE
+    \end{center}
+    I hereby declare that all information in this document has been obtained and presented in accordance with academic rules and ethical conduct. I also declare that, as required by these rules and conduct, I have fully cited and referenced all material and results that are not original to this work.
+    \bigskip
+    \begin{flushright} 
+    	\textbf{\rule{0.2\textwidth}{.4pt}} \\
+    	\thesisauthor \\
+    	Tarih: 16/02/2024
+    	
+    \end{flushright}
+    
+    \end{bildirim}
+    %%%
+    %%% Generate Özet page.
+    %%%
+    \begin{thesisozet} 
+    
+    \begin{center}
+    	\textbf{\MakeUppercase \thesisdegree \,TEZ\.I} \bigskip\\
+    	\textbf{\MakeUppercase \thesistitleturkish} \bigskip \bigskip\\
+    	\textbf{\thesisauthor} \bigskip \\
+    	\textbf{Necmettin Erbakan \"{U}niversitesi Fen Bilimleri Enstit\"{u}s\"{u}}\\
+    	\textbf{\thesisdepartment \,Anabilim Dal\i } \bigskip \\
+    	\textbf{Dan\i\c{s}man:} \textbf{\thesissupervisor} \bigskip\\
+    	\textbf{\thesisyear, 0 Sayfa } \bigskip\\ 
+    	\bigskip
+    	\textbf{Jüri} \\
+    	\textbf{\thesissupervisor} \\
+    	\textbf{Prof. Dr. Başkan SOYAD } \\
+    	\textbf{Prof. Dr. Jüri Üyesi SOYAD } \\
+    %	\textbf{Prof. Dr. Üye} \\
+    %	\textbf{Prof. Dr. Üye} \\ 
+    \end{center} \par
+    
+    \bigskip \bigskip
+    \small
+  
+    Özet metnini yazmaya buradan başlayınız.
+ 
+    
+   
+    
+    
+    \small \textbf{Anahtar Kelimeler:} 4-8 adet anahtar kelime yaz\i n\i z. Alfabetik s\i rada ve10 punto olmal\i 
+    
+    \end{thesisozet} 
+    %%%https://www.overleaf.com/project/6475c874b31329445d502073
+    %%% Generate Abstract page.
+    %%%
+    \begin{thesisabstract}
+    \begin{center}	
+    	\textbf{\MakeUppercase MS THESIS} \bigskip \\
+    	\textbf{\MakeUppercase \thesistitle}\bigskip \bigskip\\
+    	\textbf{\thesisauthor} \bigskip\\
+    	\textbf{THE GRADUATE SCHOOL OF  NATURAL AND APPLIED SCIENCE OF NECMETTİN ERBAKAN UNIVERSITY}\\
+    	\textbf{THE DEGREE OF  MASTER OF SCIENCE / ELECTRICAL AND ELECTRONIC ENGINEERING} \bigskip\\
+    	\textbf{Advisor: Prof. Dr. Danışman} \bigskip\\
+    	\textbf{2024, 0 Pages}\bigskip\\
+    	\bigskip
+    	\textbf{Jury} \\
+    	\textbf{Prof. Dr. Danışman SOYAD } \\
+    	\textbf{Assoc. Prof. Dr. Başkan SOYAD } \\ % Doçent için 
+    	\textbf{Asst. Prof. Dr. Jüri Üyesi SOYAD } \\ % Dr.Öğretim üyesi için 
+    	%\textbf{Üye} \\
+    	%\textbf{Üye} \\ 
+    \end{center} \par
+    \bigskip
+    \bigskip
+    \small 
+    
+  İngilizce özet metnini yazmaya buradan başlayınız.
+    
+    
+    
+    
+    \small \textbf{Keywords:} 4-8 adet anahtar kelime yaz\i n\i z. Alfabetik s\i rada ve10 punto olmal\i  
+    \end{thesisabstract} 
+    %%%
+    %%% Generate Önsöz page.
+    %%%
+    \begin{onsoz} 
+Önsöz metnini yaz\i m k\i lavuzuna uygun olarak yazmaya buradan başlay\i n\i z. \\
+  
+    \begin{flushright} 
+    	\thesisauthor \\
+    	KONYA-\thesisyear
+    \end{flushright}
+    \end{onsoz}
+    %%%
+    %%% Generate Teşekkür page.
+    %%%
+
+    
+    \renewcommand{\cftchapfont}{\bfseries} 
+    \tableofcontents                   %% Generate table of contents.
+    
+    \listoffigures                     %% Uncomment this to generate list
+                                       %% of figures.
+    \listoftables                      %% Uncomment this to generate list
+                                       %% of tables.
+    %%%
+    %%% Generate Simgeler ve K\i saltmalar page.
+    %%%
+    \begin{simge} 
+
+    \setlength{\parindent}{0pt}
+    \textbf{Simgeler}
+
+Simgeleri yazmaya buradan başlay\i n\i z ve yaz\i m k\i lavuzunda belirtildi\u{g}i şekilde düzenleyiniz. Simgelerin bitiminden sonra, k\i saltmalar başl\i \u{g}\i ndan önce bir sat\i r boşluk b\i rak\i n\i z.
+    
+
+    \
+    
+    \textbf{K\i saltmalar}
+    
+
+K\i saltmalar\i  yazmaya buradan başlay\i n\i z ve yaz\i m k\i lavuzunda belirtildi\u{g}i şekilde düzenleyiniz.
+
+
+
+  
+
+  
+
+    
+    \end{simge}
+    %%%
+    %%% Generate Tez page.
+    %%%
+    \fancyhf{}
+    \fancyhead[R]{\thepage}
+    
+ \chapter{GİRİŞ}\label{giris}
+	
+	Giriş bölümünü buradan yazmaya başlayabilirsiniz. Aşağıda hem giriş bölümüne ait bilgiler, hem alt başlıkların kullanımına ait bilgiler hem de numaralandırmaya ait örnekler yer almaktadır. 
+	
+	Giriş bölümünüz, araştırmakta olduğunuz konuda bir bilgi açığı olduğunu ve makalenizin bu bilgi açığını gidermeye çalışan bir yazı olduğunu göstermelidir. Herkesin üzerinde çalıştığı, cevabı belli konularda yazılmış bir makale ile kimse ilgilenmez. Bu sebepten dolayı Giriş bölümünüzde seçmiş olduğunuz konuda bilgi açığı olduğunu, bu sebepten dolayı ilgili makaleyi yazmaya karar verdiğinizi belirtmelisiniz.
+	
+	Giriş bölümünde seçmiş olduğunuz konuda bir bilgi boşluğu olduğunu saptamalı ve ardından bu boşluğu doldurma niyetinde olduğunuzu ve nedenini açıklamanız gerekir.
+	
+	Tezinizin Şekil \ref{anatomy}'de görüldüğü gibi bir kum saati olduğunu düşünün. Girişiniz, halihazırda sahip olduğumuz bilginin kumunu tutar (en üst ampul) ve boyun boyunca kum dalgalandıkça (araştırma), yeni bir bilgi tabanı oluşturur (alttaki ampul). Böylece teziniz, kum saatinin en tepesinden en altına kadar giderken, yol boyunca enformografik sorulara cevap verir. Bu yolculuğun bir parçası olarak Giriş, ilk üç soruyu özetle yanıtlayan başlangıç noktasıdır.
+	
+	Burada şekiller listesinde şekil isminin caption komutunun devamında köşeli parantez içindeki ifadeler olduğunu, şekil altındaki yazının da küme parantezi içindeki yazı olduğuna dikkat edin.  Uzun açıklamalı şekiller için şekiller listesinde kötü görünümü engellemek için ya da açıklamada referans olan şekilerde referansları şekiller listesine eklememek için bu yöntemi kullanabilirsiniz.  
+
+\vspace*{0.5cm} % yazı ile resim arasındaki mesafe bu şekilde ayarlanabilir.
+ 
+	\begin{figure}[h]
+		\centering
+		\includegraphics[scale=.2]{figures/Anatomy.png}
+		\caption{\textmd{Bir Tezin Anatomisi}}
+		\label{anatomy}
+	\end{figure}
+	
+	Yukarıdan görüleceği gibi, Girişiniz genişçe başlayacak ve hipotezinize ulaşana kadar daraltacaktır. Şimdi, bu fikirlerin akışını inceleyelim.
+	
+	\section{Girişe Başlama İpuçları}\label{ipuclari}
+	
+	\begin{enumerate}
+		\item Giriş Bölümünüze hipotezinizi, savunduğunuz düşünceyi yazarak başlayabilirsiniz.
+		
+		\item Giriş bölümüne başlarken konuyu daha en başından dallandırıp budaklandırmayın. Cümleler kısa, net ve basit tutulmalıdır.
+		
+		\begin{itemize}
+			
+			\item  Bu konuyu neden seçtiğinizi belirtin.
+			
+			\item Konu seçiminizde (eğer var ise) ondan şundan etkilendiğinizi asla belirtmeyin.
+			
+			\item Burada önemli olan değerlendiricinin sizi seçtiğiniz konuda bilinçli, savunduğunuz savda kararlı bulmasıdır.
+		\end{itemize}
+		
+		\item Giriş Bölümünde seçmiş olduğunuz konuda sizin tam tersinizi savunan makaleler olduğunu ve bunların isimlerini de belirtebilirsiniz. Bu araştırmanıza derinlik, objektiflik ve bilimsellik katacaktır. Dikkat etmeniz gereken bilimsel olacağım derken çok dağılmamanız ve kendi savınızı her zaman baskın çıkaracak vurgular yapmanızdır.
+		
+		\item Giriş Bölümünde başka kaynaklardan alıntı yapıyorsanız muhakkak bunları kaynakçada belirtmelisiniz. Aksi taktirde yazınız daha baştan yayın şansını yitirir. Eğer hazırladığınız bir tez ise içeriği ne kadar iyi olursa olsun kopyaladığınız bir şeyi yazınızın okunmamasına neden olur.
+		
+		\item Eğer makalenizi bir dergiye yollayacaksanız, derginin web sitesinden ne tarz yazım kuralları olduğunu inceleyin. Her derginin kendine özgü kuralları vardır. Örneğin kimisi uzun girişten hoşlanırken, kimi girişin sadece birkaç satır tutulmasından yanadır.
+		\end {enumerate}
+		
+		\section{Teziniz Nasıl Bir Boşluğu Dolduruyor?}\label{bosluk}
+		
+		\begin {enumerate}
+		\item Savınızı ortaya attıktan sonra girişte bulunması gereken konu budur. Yapmış olduğunuz çalışmaya dair bir boşluk var ve siz makalenizle bu boşluğu gidermeye çalışıyorsunuz. Bunu belirtin.
+		
+		\item Sizin çalışmanızdan sonra seçmiş olduğunuz konuda neler yapılabileceğinizi yazın. Sonuçta, araştırmayı paylaşmanın amacı, diğer araştırmacılara yeni sorgular geliştirmelerini ve belli bir konunun kavranmasını sağlamaktır. Mevcut verileri inceleyip, yeni uygulamalar bulup, yeni çıkarımlar yaparak çevrenize belki de şu ana kadar hiç çalışılmamış bir konuda ışık tutun.
+		\end {enumerate}
+		
+		\subsection{Peki bu boşluk nasıl doldurulur?}\label{boslukdoldur}
+		\begin {enumerate}
+		\item Amaç / hipotezinizi açıkça belirtin. Şaşırtıcı bir şekilde, birçok insan aslında bunu yapmayı unutuyor! Eğer her şey başarısız olursa, basit bir “Bu çalışmanın amacı, X’i incelemek / incelemekti” demek yeterli olacaktır.
+		
+		\item Mevcut bilgi tabanımızda gözlemlediğiniz bir probleme (boşluğa) çözüm öneriyorsunuz. Bu nedenle Girişiniz okurlarınızı bu sorunun çözülmesi gerektiğine ikna etmelidir.
+		
+		\begin {enumerate}
+		\item Özellikle, belirli bir kitlenin bu tezi okuduğunu akılda tutarak yazıyoruz, projenizin okuyucuların çıkarlarına uygun olduğunu belirttiğinizden emin olun.
+		
+		\item Başka bir deyişle, bu boşluğu doldurursak okuyucular hangi yararlı bilgileri edinebilir? Bu sorunun cevabı, okuyucularınıza vaat ettiğiniz sözdür ve Tartışma bölümünüzün sonucunda, bulgularınızın son halini teyit edeceksiniz ve okuyucularınızın projenizin katkıda bulunduğu bilgi ile daha neler yapabildiklerini daha ayrıntılı bir şekilde inceleyeceksiniz.
+		\end {enumerate}
+		
+		\item Herhangi bir sonuç çıkarmayın veya çalışmanızdan herhangi bir veri koymayın. Bu yönler araştırmanızın diğer bölümlerine aittir.
+		
+		\item Benzer şekilde, Girişinizde belirli teknikler hakkında konuşma YAPMAYIN çünkü okuyucularınızın çoğuyla ilgili bilgi sahibi olmalıdırlar. Çalışmanızda yeni bir teknik istihdam ettiyseniz ve bu sürecin geliştirilmesi çalışmalarınızın merkezinde yer alıyorsa, elbette kısa bir genel bakışa yer verin.
+		\end {enumerate}
+		
+		\subsubsection{Dördüncü dereceden altbaşlık}\label{bir_etiket}
+		
+		Başlıklar alt dereceye doğru indikçe sectin kelimesinin soluna bir "sub" daha eklenir ve ilgili metin bu şekilde altına yazılır
+		
+		\chapter{KAYNAK ARAŞTIRMASI}\label{sec:literature}
+		Kaynak araştırması bölümünü yazmaya buradan başlayınız.
+		
+		
+		\chapter{MATERYAL VE YÖNTEM}\label{sec:material}
+		Materyal ve metot bölümünü yazmaya buradan başlayınız. Materyal ve Metot başlığı kullanmıyorsanız diğer kullandığınız başlığı buraya yazınız. Örnek kitap referans \citep{ref2} örnek konferans referans \citep{ref3} ve örnek makale referans \citep{ref1}, gibi eklenir. Toplu referans verince böyle olur \citep{ref1, ref2, ref3}.
+		%
+
+Koyu yazmak için \textbf{} kullanılır ve küme parantezi içine koyu yazılması gereken ifadeler yazılır.  İtalik yazmak için \emph{} kullanılır ve köşe parantezi içine italik yazılması gereken ifadeler yazılır.  Yazıda superscript yazmak için \textsuperscript{} subscript yazmak için \textsubscript{} kullanılır.  Denklem içinde ise superscript için $^{}$ subscript icin $_{}$ kullanılır.   
+
+
+
+Listeleme örnekleri  Noktalı
+\begin{itemize}
+\item 1. madde
+\item 2. madde
+\item 3. madde
+\item 4. madde   Madde sayıları azaltılıp çoğaltılabilir.  
+\end{itemize}
+
+Listeleme örnekleri  Numaralı
+\begin{enumerate}
+\item 1. madde
+\item 2. madde
+\item 3. madde
+\item 4. madde   Madde sayıları azaltılıp çoğaltılabilir. 
+\end{enumerate}
+
+
+Listeleme örnekleri.  Özel. $\backslash item[]$ komutunda köşeli parantez içinde istenilen işaret kullanılabilir.  
+\begin{description}
+ \item[a)]  1. Madde
+ \item[ii.]  2. Madde  
+\end{description}
+		
+		Yukarıdaki madde işaretlerinin verilişine bir örnekte Bölüm \ref{ipuclari} de verilmişti
+
+Yazı içinde kullanılmak üzere bazı özel işaretler.  Eğer denklem yazıyorsanız dolar işaretlerine gerek kalmıyor.  
+
+beta:  $\beta$ 
+
+alfa:  $\alpha$
+
+fi:  $\phi$
+
+teta:  $\theta$
+
+Büyük Omega, Ohm işareti:  $\Omega$
+
+Mikro: $\mu$
+
+Karekök: $\surd$
+
+Derece işareti: $^{\circ}$
+
+Artı - Eksi: $\pm$
+
+
+Denklem yazmak için iki tane dolar işaretini kullanbilirsiniz.  Arasına matematiksel ifadeleri yazabilirsiniz.    
+
+$E=m.c$
+
+Ama denklem ortamının kullanılması daha sağlıklıdır.  
+
+
+
+		
+		Denklemlere ait örnekler aşağıdaki gibi kullanılabilir. 
+		% Örnek 1
+		\ldots Einstein’ın meşhur formülü
+		\begin{equation}
+		e = m \cdot c^2 \; ,
+		\end{equation}
+		pek çok kişinin bildiği ama pek az kişinin anladığı
+		bir fizik formülüdür.
+		% Örnek 2
+		\ldots buradan Kirchhoff’un akım kanunları elde edilir:
+		\begin{equation}
+		\sum_{k=1}^{n} I_k = 0 \; .
+		\end{equation}
+		Kirchhoff’un voltaj kanunlarına gelince \ldots
+		% Örnek 3
+		\ldots nin pekçok uygulaması vardır.
+		\begin{equation}
+		I_D = I_F - I_R
+		\end{equation}
+		denklemi \ldots
+		
+		%
+		\begin{equation}\label{eu_eqn}
+		e^{\pi i} + 1 = 0
+		\end{equation}
+		%
+		\section{Üçüncü Bölüm İkinci Derece Başlık}
+		Buraya yazabilirsiniz
+		\subsection{Üçüncü bölüm üçüncü derece başlık}\label{ucuncuderece}
+		
+		Birinci bölüm üçüncü derece ile ilgili açıklamalar.
+		
+		Şekil ve çizelgelerin gösterimine dair aşağıdaki örnekleri inceleyiniz.
+		
+		Eğer Şekil tek ise;\\
+		
+		\begin{figure}[h]
+			\centering
+			\includegraphics[scale=.6]{figures/fbe}
+			
+            \caption[Örnek Tekli Şekil.]{\textmd{Örnek Tekli Şekil \citep{ref1}}.}
+
+            % \caption 
+            % [] =>içerisine,  Şekiller listesinde görülmesini istediğimiz şekil metni yazılır
+
+            % {} =>içerisine,  Şekilin  altında görülmesini istediğimiz şekil metni yazılır
+
+            % Bu sayede yaptığımız atıf resmin altında gözükür ancak Şekliller listesinde görülmez.
+   
+			\label{tekli}
+			
+		\end{figure}
+		
+		\begin{figure}[h]
+			\centering
+			 \includegraphics[angle=-90, trim=100 100 70 160,clip, width=4cm]{figures/resim.pdf}
+			\caption{\textmd{Örnek pdf formatından tekli şekil.}}
+			\label{tekli2}
+			
+		\end{figure}
+
+
+		Şekil \ref{tekli} de tekli bir resim görülmektedir. Bu resim Necmettin Erbakan Üniversitesinin hususi logosudur.  Şekil \ref{tekli2} de pdf olarak verilen bir resim gösterilmiştir.  
+		
+		
+		Eğer Şekil birden fazla ise;\\
+		
+		Birden fazla şeklin yanyana gösterilmesine ait örnekler Bölüm \ref{sonuclar} de gösterilmiştir.
+		
+		Aşağıda da farklı çizelge örnekleri gösterilmiştir.\\
+		
+		\begin{table}[h]
+			\centering
+			\caption{\textmd{Çizelge Adı-1}}
+			\label{etiket1}
+			\begin{tabular}{|l|l|l|l|l|}
+				\hline
+				& A & B  & C  & D  \\ \hline
+				1 & 1 & 2  & 3  & 4  \\ \hline
+				2 & 5 & 6  & 7  & 8  \\ \hline
+				3 & 9 & 10 & 11 & 12 \\ \hline
+			\end{tabular}
+		\end{table}
+		
+		Çizelge \ref{etiket1} de normal bir çizelge örnegi mevcuttur. \& işareti ile yanyana koyulan ters eğik çizgiler,  sütun ve satır ayırıcı olarak kullanılmaktadır. "hline" komutu ise yatay çizgi çizmek içindir. köşeli parantez içinde yer alan "h" harfi çizelgenin başka yere kaymadan "buraya" yerleşmesini sağlamak içindir.
+		
+	
+		
+		Çizelge örnekleri için https://www.tablesgenerator.com/ sitesine bakabilirsiniz.
+		
+		
+		\subsubsection{Birinci bölüm dördüncü derece başlık}\label{subsubsec:dorduncuderece}
+		
+		Birinci bölüm dördüncü derece ile ilgili açıklamalar.
+		
+		\section{Başlık}\label{baslik}
+		Bölüm bilgilerini buraya yazabilirsiniz \\
+		
+		
+		\chapter{ARAŞTIRMA SONUÇLARI VE TARTIŞMA}\label{sec:research}
+		
+		Araştırma sonuçları ve tartışma bölümünü yazmaya buradan başlayınız.
+		
+		\section{Dördüncü Bölüm İkinci Derece Başlık}\label{sec:ikinciderece}
+		
+		Birinci bölüm ikinci derece ile ilgili açıklamalar.
+		
+		\subsection{Dördüncü bölüm üçüncü derece başlık}\label{subsec:ucuncuderece}
+		
+		\textbf{Birinci bölüm üçüncü derece ile ilgili açıklamalar.}
+		
+		\begin{table}[h]
+			\centering
+			\caption{\textmd{Çizelge Açıklamalar}}
+			\label{my-label}
+			\begin{tabular}{|l|l|l|l|l|}
+				\hline
+				& A & B  & C  & D  \\ \hline
+				1 & 1 & 2  & 3  & 4  \\ \hline
+				2 & 5 & 6  & 7  & 8  \\ \hline
+				3 & 9 & 10 & 11 & 12 \\ \hline
+			\end{tabular}
+		\end{table}
+		
+		\subsubsection{Dördüncü bölüm dördüncü derece başlık}\label{subsubsec:dorduncuderece-arastirma}
+		
+		Birinci bölüm dördüncü derece ile ilgili açıklamalar.
+		
+		
+		\chapter{SONUÇ VE ÖNERİLER}\label{sonuclar}
+		
+		Sonuç ve Öneriler bölümünü yazmaya buradan başlayınız.
+		
+		\begin{figure}[h]
+			\centering
+			\begin{minipage}{0.3\textwidth}
+				\centering
+				\includegraphics[width=0.9\linewidth, height=5cm]{figures/fbe.png} 
+				\textmd{Caption1}
+			\end{minipage}
+			\begin{minipage}{0.3\textwidth}
+				\centering
+				\includegraphics[width=0.9\linewidth, height=5cm]{figures/nec}
+				\textmd{Caption 2}
+			\end{minipage}
+			
+			\caption{\textmd{Birden Fazla Resim Gösterimi}}
+			\label{birdenfazla}
+		\end{figure}
+		
+		\section{Sonuçlar}\label{sec:sonuclar}
+		
+		Sonuçlar
+		
+		\section{Öneriler}\label{sec:oneriler}
+		
+		Öneriler
+      
+
+    		
+  
+    \bibliographystyle{apaturk}
+    \bibliography{sample_biblio}
+ 
+    
+
+   
+    \end{document}                       %% Done.
+    
+    
