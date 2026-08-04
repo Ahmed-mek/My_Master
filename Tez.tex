@@ -25,13 +25,20 @@
     %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
     
     \documentclass[12pt]{report}    %% main class file
+
+
+    % Keep the template support files in their own directory while allowing
+    % Tez.tex to be compiled directly from the project root.
+    \makeatletter
+    \def\input@path{{latex-template/}}
+    \makeatother
     
     \usepackage[utf8]{inputenc}   %% necessary for Turkish characters appeared in Özet
     
     %% Some useful packages, u can remove them or add more
     \usepackage{amssymb,amsmath,epsfig,rawfonts}
     \usepackage{theorem,latexsym}
-    \usepackage{amsmath,amssymb,natbib}
+    \usepackage{natbib}
 \usepackage{multicol}
 \usepackage{multirow}
 \usepackage{float}
@@ -41,6 +48,7 @@
 %\makeindex              %% to make an index
 %\usepackage[numbers]{natbib}
 \usepackage{necmettin}               %% Style file for NEU
+\graphicspath{{figures/}{latex-template/}}
     
     
     \geometry{   % sayfa duzeni
@@ -55,33 +63,32 @@
     
     
     \renewcommand{\baselinestretch}{1.5}
+    \setlength{\headheight}{14.5pt}
     %\thesisdraft                      %% Uncommenting this prints timestamp on the pages
     
     %----------------------------------------------------------------------------------------
     %	TEZ BİLGİLERİ
     %----------------------------------------------------------------------------------------
-\renewcommand{\thesisauthor}{Ad SOYAD}    %% Your name.
+\renewcommand{\thesisauthor}{Ahmed Mostafa Fathy AHMED}    %% Your name.
 \renewcommand{\thesisdepartment}{Elektrik ve Elektronik Mühendisliği}    %% Your department name.
 \renewcommand{\thesismonth}{Şubat}     %% Your month of graduation.
 \renewcommand{\thesisyear}{2024}      %% Your year of graduation.
 \renewcommand{\thesisdefense}{16/02/2024}      %% Your defense date.
 \renewcommand{\thesisdegree}{YÜKSEK LİSANS}  
 % The title of your thesis; use mixed-case.
-\renewcommand{\thesistitle}{Tez adı İngilizce}     
+\renewcommand{\thesistitle}{Indoor Unmanned Vehicle Localization for Drift Reduction using Multi-IMU Sensor Fusion.}     
 %% Turkish title of your thesis. Please use all capitals, latex cannot make upper case automatically due to Turkish character problem
-\renewcommand{\thesistitleturkish}{Tez adı}
-\renewcommand{\thesissupervisor}{Prof. Dr. Danışman SOYAD}
+\renewcommand{\thesistitleturkish}{Çoklu IMU Sensör Füzyonu Kullanarak İç Mekan İnsansız Araç Konumlandırması ile Sürüklenmeyi Azaltma}
+\renewcommand{\thesissupervisor}{Prof. Dr. Danışman GÖKÇE}
 \renewcommand{\thesisdean}{Prof. Dr. Üye SOYAD}
 \renewcommand{\thesisauthoraddress}{KONYA}
                                          %% Your permanent address; use "\\" for
                                          %% linebreaks.
                                          
-    \renewcommand{\bibname}{KAYNAKLAR} %% You can say REFERENCES, LIST OF REFERENCES etc.
+    \renewcommand{\bibname}{REFERENCES} %% You can say REFERENCES, LIST OF REFERENCES etc.
     %----------------------------------------------------------------------------------------
     %	TEZ icerisindeki Bilgiler
     %----------------------------------------------------------------------------------------
-    \theoremstyle{definition}
-    
     %%%%%%%%%%%%%%%%%%%%%%%%
     \usepackage{lipsum}
     % it's just to generate some text in this sample document.
@@ -249,8 +256,6 @@
 Simgeleri yazmaya buradan başlay\i n\i z ve yaz\i m k\i lavuzunda belirtildi\u{g}i şekilde düzenleyiniz. Simgelerin bitiminden sonra, k\i saltmalar başl\i \u{g}\i ndan önce bir sat\i r boşluk b\i rak\i n\i z.
     
 
-    \
-    
     \textbf{K\i saltmalar}
     
 
@@ -573,8 +578,8 @@ Ama denklem ortamının kullanılması daha sağlıklıdır.
 
     		
   
-    \bibliographystyle{apaturk}
-    \bibliography{sample_biblio}
+    \bibliographystyle{latex-template/apaturk}
+    \bibliography{latex-template/sample_biblio}
  
     
 
