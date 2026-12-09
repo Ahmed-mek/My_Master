@@ -1,0 +1,90 @@
+% Standalone English experimental results section for NavKF Physical Calibration Experiment P04
+% Include cleanly inside My_Master/Tez.tex Chapter 4.
+
+\section{Physical Calibration Experiment \texttt{P04}, Frozen Validation, and Four-Point Analysis}\label{sec:res_p04}
+
+Following \texttt{P03}, the mobile robot ($T_1$ \texttt{0528009071802376 / 2376}) was translated manually by $-0.80\;\mathrm{m}$ along $-X$ from surveyed \texttt{P03} $= (1.80, 2.80, 0.08)\;\mathrm{m}$ to midline \texttt{P04} $= (1.00, 2.80, 0.08)\;\mathrm{m}$ beneath the unchanged horizontal wall anchors $\mathbf{a}_1 = (0.00, 0.00, 2.22)\;\mathrm{m}$ (\texttt{AncID:1}) and $\mathbf{a}_2 = (2.00, 0.00, 2.22)\;\mathrm{m}$ (\texttt{AncID:0}). Because coordinates at \texttt{P04} derive from a measured displacement from surveyed \texttt{P03} without direct tape slant measurements, \texttt{P04} is classified explicitly as \texttt{DISPLACEMENT\_DERIVED\_REF\_FROM\_P03}. On this symmetry midline ($X = 1.00\;\mathrm{m}$, $\Delta z = -2.14\;\mathrm{m}$), both anchors share equal horizontal range $r_h = 2.9732\;\mathrm{m}$, slant range $d_{\mathrm{ref}} = 3.6633\;\mathrm{m}$, elevation $\mathrm{el} = -35.74^{\circ}$, and symmetric azimuths $\mathrm{az}_1 = +19.65^{\circ}$, $\mathrm{az}_2 = -19.65^{\circ}$ ($\cos\beta_1 = +0.2730$, $\cos\beta_2 = -0.2730$, ideal $\lambda/2$ PDoA $= \pm 49.14^{\circ}$).
+
+\subsection{\texttt{P04} Capture Integrity and Symmetric-Geometry Asymmetric RF Availability}
+
+During the $310\;\mathrm{s}$ capture (\texttt{HORIZONTAL\_INSTALLATION\_P04}), concurrent IMU streaming remained healthy on hardened \texttt{ride\_0016} ($31,132$ v3 frames at $100.429\;\mathrm{Hz}$, $0$ CRC/sequence errors, $24/24$ IMUs valid, STM32 HSI drift $+4266.39\;\mathrm{ppm}$ / $6.14\;\mathrm{ms}$ RMSE vs.\ Pico XTAL $-4.22\;\mathrm{ppm}$ / $0.78\;\mathrm{ms}$ RMSE). On UWB, Pico UART and USB CDC suffered zero packet losses or $R$-counter gaps ($0$ invalid frames, $0$ \texttt{tag\_seq\_gaps}, $0$ \texttt{usb\_seq\_gaps}, $0$ \texttt{rx\_drops}). Nevertheless, even though \texttt{P04} is geometrically equidistant ($3.6633\;\mathrm{m}$) from both anchors, emitted rates diverged sharply (\figurename~\ref{fig:p04_geom_rates} and \figurename~\ref{fig:p04_ts_range}): \texttt{A2} delivered $12,305$ valid frames at \textbf{$39.695\;\mathrm{Hz}$} (\textbf{$99.24\%$} of the $40\;\mathrm{Hz}$ superframe, median $\Delta t = 25.00\;\mathrm{ms}$, max gap $49.98\;\mathrm{ms}$, range median $4.000\;\mathrm{m}$, $\sigma = 0.138\;\mathrm{m}$, $\mathrm{MAD} = 0.040\;\mathrm{m}$), whereas \texttt{A1} dropped to $430$ frames at \textbf{$1.388\;\mathrm{Hz}$} (\textbf{$3.47\%$} cycle yield, median $\Delta t = 489.03\;\mathrm{ms}$, max gap $4535.88\;\mathrm{ms}$, range median $3.855\;\mathrm{m}$, $\sigma = 0.295\;\mathrm{m}$, $\mathrm{MAD} = 0.075\;\mathrm{m}$, $33.26\%$ $> 3\times\mathrm{MAD}$ outliers). Cross-anchor residuals within $250\;\mathrm{ms}$ pairs remained uncorrelated ($r_d = -0.076$, $r_{\phi} = +0.031$), confirming asymmetric \texttt{A1} RF attenuation rather than Tag stoppage or serial drops.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.49\textwidth]{figures/fig_p04_01_geometry.png}\hfill
+	\includegraphics[width=0.49\textwidth]{figures/fig_p04_02_rates.png}
+	\caption[P04 displacement-derived geometry and multi-experiment update rates.]{\textmd{Left: Horizontal wall geometry across \texttt{P01}--\texttt{P04}, $-0.80\;\mathrm{m}$ displacement from \texttt{P03} to midline \texttt{P04}, steep-elevation next probes \texttt{P05}/\texttt{P06}, and reserved hold-out points \texttt{V01\_HOLD}/\texttt{V02\_HOLD}. Right: Effective anchor update rates across vertical ($900\;\mathrm{s}$) and horizontal \texttt{P01}--\texttt{P04} captures, highlighting asymmetric \texttt{A1} loss ($1.39\;\mathrm{Hz}$) vs.\ \texttt{A2} ($39.70\;\mathrm{Hz}$) at symmetric \texttt{P04}.}}
+	\label{fig:p04_geom_rates}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.49\textwidth]{figures/fig_p04_03_timeseries.png}\hfill
+	\includegraphics[width=0.49\textwidth]{figures/fig_p04_04_range_res.png}
+	\caption[P04 slant-range/PDoA time series and frozen vs.\ 4-point range residuals.]{\textmd{Left: Slant-range and PDoA time series at \texttt{P04} ($310\;\mathrm{s}$) showing dense $39.7\;\mathrm{Hz}$ \texttt{A2} streaming alongside sparse $1.39\;\mathrm{Hz}$ \texttt{A1} bursts. Right: Slant-range median biases and residuals comparing unfitted raw ranges against frozen 3-point \texttt{R1} and 4-point \texttt{R1}/\texttt{R2} fits.}}
+	\label{fig:p04_ts_range}
+\end{figure}
+
+\subsection{Mandatory Out-of-Sample Frozen Validation at Unseen \texttt{P04}}
+
+Strictly before fitting any parameter on \texttt{P04}, the frozen 3-point \texttt{R1} range biases ($+0.2277\;\mathrm{m}$ \texttt{A1}, $+0.2743\;\mathrm{m}$ \texttt{A2}) and frozen \texttt{P02/P03} $Y=2.80\;\mathrm{m}$ circular phase models (\texttt{A1}: $s=+1, K=155.0^{\circ}, \phi_0=+46.475^{\circ}$ exact / $+46.47^{\circ}$ rounded; \texttt{A2}: $s=+1, K=153.5^{\circ}, \phi_0=+1.221^{\circ}$ exact / $+1.17^{\circ}$ rounded) were tested unchanged on \texttt{P04}:
+\begin{itemize}
+	\item \textbf{Frozen Range Generalization:} Predicted raw medians ($3.8910\;\mathrm{m}$ \texttt{A1}, $3.9376\;\mathrm{m}$ \texttt{A2}) matched observed medians ($3.8550\;\mathrm{m}$, $4.0000\;\mathrm{m}$) within \textbf{$-0.0360\;\mathrm{m}$} and \textbf{$+0.0624\;\mathrm{m}$}, reducing \texttt{A2} frame MAE from $0.3406\;\mathrm{m}$ to \textbf{$0.0875\;\mathrm{m}$} (RMSE $0.3469 \rightarrow 0.1451\;\mathrm{m}$).
+	\item \textbf{Frozen \texttt{Y = 2.80 m} Phase Generalization:} Observed circular means ($+91.56^{\circ}$ on \texttt{A1}, $-43.62^{\circ}$ on \texttt{A2}) matched frozen predictions ($+88.78^{\circ}$ / $-40.73^{\circ}$ prompt; $+88.79^{\circ}$ / $-40.68^{\circ}$ exact, rounding diff $+0.005^{\circ}$ / $+0.051^{\circ}$) within \textbf{$+2.78^{\circ}$} (\texttt{A1}, $93.72\%$ within $\pm 15^{\circ}$, $100\%$ within $\pm 30^{\circ}$) and \textbf{$-2.89^{\circ}$} (\texttt{A2}, $68.23\%$ within $\pm 15^{\circ}$, $99.15\%$ within $\pm 30^{\circ}$), slashing \texttt{A1} RMSE from $43.11^{\circ}$ (ideal $\lambda/2$) to \textbf{$8.14^{\circ}$} (\figurename~\ref{fig:p04_phase}).
+	\item \textbf{Out-of-Sample Position Accuracy (\tablename~\ref{tab:uwb_p04_eval}, \figurename~\ref{fig:p04_pos}):} Frozen \texttt{Method D Robust Joint WLS} achieved \textbf{$0.1547\;\mathrm{m}$ RMSE} ($0.1355\;\mathrm{m}$ MAE, $0.2642\;\mathrm{m}$ $R_{95}$), \texttt{Method E} decoupled UWB KF over gated WLS reached \textbf{$0.1297\;\mathrm{m}$ RMSE} ($0.2284\;\mathrm{m}$ $R_{95}$), and single-anchor \texttt{Method B (A2)} sustained \textbf{$0.4020\;\mathrm{m}$ RMSE} across all \textbf{$12,305$ frames at $39.69\;\mathrm{Hz}$} despite \texttt{A1}'s $1.39\;\mathrm{Hz}$ dropout.
+\end{itemize}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.49\textwidth]{figures/fig_p04_05_frozen_phase.png}\hfill
+	\includegraphics[width=0.49\textwidth]{figures/fig_p04_06_phase_res.png}
+	\caption[Frozen Y=2.80 m phase generalization to P04 and circular residual distributions.]{\textmd{Left: Out-of-sample PDoA generalization on unseen midline \texttt{P04} alongside \texttt{P02}--\texttt{P04} fits and steep-elevation \texttt{P01} departures. Right: Circular phase residual densities relative to ideal $\lambda/2$ vs.\ frozen \texttt{Y=2.80} parameters ($+2.78^{\circ}$ / $-2.89^{\circ}$ mean error).}}
+	\label{fig:p04_phase}
+\end{figure}
+
+\subsection{Four-Point Range Fit, Three-Point \texttt{Y = 2.80 m} Phase Fit, Skew Sweep, and LOLO Validation}
+
+Combining \texttt{P01}--\texttt{P04} ($M=4$, equal location weighting) yields constant additive range offsets $b_1 = +0.2187 \pm 0.0477\;\mathrm{m}$ ($0.0826\;\mathrm{m}$ loc RMSE) and $b_2 = +0.2899 \pm 0.0164\;\mathrm{m}$ ($0.0284\;\mathrm{m}$ loc RMSE), with affine \texttt{R2} slopes indistinguishable from unity ($1.0129 \pm 0.1309$ and $0.9842 \pm 0.0398$). Across 4-fold LOLO (\figurename~\ref{fig:p04_skew_lolo}), \texttt{R1} held-out median errors remain bounded ($\le 0.175\;\mathrm{m}$ \texttt{A1}, $\le 0.062\;\mathrm{m}$ \texttt{A2}), whereas affine \texttt{R2} fails when \texttt{P01} is held out ($-0.642\;\mathrm{m}$ median, $0.979\;\mathrm{m}$ frame RMSE on \texttt{A1}).
+
+On the $Y = 2.80\;\mathrm{m}$ slice (\texttt{P02}--\texttt{P04}), 3-point circular fits achieve \textbf{$1.305^{\circ}$ RMSE} on \texttt{A1} ($s=+1, K=155.5 \pm 8.02^{\circ}, \phi_0=+47.268 \pm 2.47^{\circ}$) and \textbf{$1.386^{\circ}$ RMSE} on \texttt{A2} ($s=+1, K=154.0 \pm 8.52^{\circ}, \phi_0=+0.372 \pm 2.62^{\circ}$), outperforming fixed $K=180^{\circ}$ ($4.21^{\circ}$ / $4.49^{\circ}$) by $>3\times$. Three-fold LOLO within $Y=2.80\;\mathrm{m}$ predicts unseen anchor phases within $2.77^{\circ}$--$6.49^{\circ}$ and delivers out-of-sample \texttt{Method D Robust WLS} RMSEs of $0.262\;\mathrm{m}$ (\texttt{Hold P02}), $0.332\;\mathrm{m}$ (\texttt{Hold P03}), and $0.156\;\mathrm{m}$ (\texttt{Hold P04}). Meanwhile, greedy chronological pairing reveals the same FIFO staleness trap: $250\;\mathrm{ms}$ tolerance matches stale \texttt{A2} frames ($226.10\;\mathrm{ms}$ median skew), whereas $25\;\mathrm{ms}$ maintains $100\%$ pair yield with $0.096\;\mathrm{ms}$ median UART skew (reflecting USB/UART cadence rather than proven RF synchronicity). Crucially, \texttt{P01} ($\mathrm{el} = -51.9^{\circ} / -53.3^{\circ}$) remains unexplained by the $Y=2.80\;\mathrm{m}$ fit ($-65.19^{\circ}$ \texttt{A1}, $+165.91^{\circ}$ \texttt{A2}), so global calibration stays \texttt{UNCALIBRATED} and \texttt{V01\_HOLD}/\texttt{V02\_HOLD} remain untouched pending steep-elevation diagnostics starting at \textbf{\texttt{P05} $= (0.35, 1.50, 0.08)\;\mathrm{m}$}.
+
+\begin{table}[H]
+	\centering
+	\caption[P04 out-of-sample frozen vs.\ 4-point estimator benchmarks.]{\textmd{Localization accuracy and availability at displacement-derived \texttt{P04} $(1.00, 2.80)\;\mathrm{m}$ under $250\;\mathrm{ms}$ pairing unless noted ($R_{95}$ defined as 95th percentile of $\|\hat{\mathbf{p}}_i - \mathbf{p}_{\mathrm{ref}}\|_2$).}}
+	\label{tab:uwb_p04_eval}
+	\scriptsize
+	\setlength{\tabcolsep}{4pt}
+	\resizebox{\textwidth}{!}{%
+	\begin{tabular}{@{}llrrrrrr@{}}
+		\toprule
+		\textbf{Estimator Variant} & \textbf{Validation Class} & \textbf{Fixes (\%)} & \textbf{Rate (Hz)} & \textbf{MAE (m)} & \textbf{RMSE (m)} & \textbf{$R_{95}$ Err (m)} & \textbf{Rep $R_{50}/R_{95}$ (m)} \\
+		\midrule
+		Method C: Raw / Raw Robust & Unfitted & 100\% / 67.0\% & 1.39 / 0.93 & 0.685 / 0.461 & 0.800 / 0.474 & 1.494 / 0.671 & 0.127 / 0.497 (rob) \\
+		Method C: Frozen \texttt{P01} / \texttt{P01} Rob & Frozen \texttt{P01} & 99.8\% / 67.0\% & 1.38 / 0.93 & 0.472 / 0.195 & 0.671 / 0.239 & 1.482 / 0.456 & 0.122 / 0.467 (rob) \\
+		Method C: Frozen 3-Pt \texttt{R1} / Rob & Frozen 3-Pt \texttt{R1} & 99.8\% / 67.0\% & 1.38 / 0.93 & 0.493 / 0.219 & 0.688 / 0.263 & 1.452 / 0.498 & 0.122 / 0.467 (rob) \\
+		Method E: UWB KF (3-Pt \texttt{R1}) & Frozen 3-Pt \texttt{R1} & 288 (67.0\%) & 0.928 & 0.195 & 0.230 & 0.416 & 0.102 / 0.321 \\
+		Method B (\texttt{A1} / \texttt{A2}, \texttt{R1}+\texttt{Y2.80}) & Frozen Out-of-Sample & 100\% / \textbf{100\%} & 1.39 / \textbf{39.69} & 0.357 / 0.341 & 0.463 / \textbf{0.402} & 0.962 / 0.701 & 0.282 / 0.736 (A2) \\
+		Method D: Joint WLS (Ungated) & Frozen 3-Pt+\texttt{Y2.80} & 430 (100\%) & 1.385 & 0.238 & 0.305 & 0.657 & 0.164 / 0.628 \\
+		Method D: Joint Rob WLS & Frozen 3-Pt+\texttt{Y2.80} & 288 (67.0\%) & 0.928 & \textbf{0.136} & \textbf{0.155} & \textbf{0.264} & 0.114 / 0.257 \\
+		Method E: KF over Frozen WLS & Frozen 3-Pt+\texttt{Y2.80} & 288 (67.0\%) & 0.928 & \textbf{0.111} & \textbf{0.130} & \textbf{0.228} & 0.082 / 0.212 \\
+		\midrule
+		Method D: Joint Rob WLS (4-Pt) & In-Sample 4-Pt+\texttt{Y2.80} & 288 (67.0\%) & 0.928 & 0.131 & 0.150 & 0.258 & 0.114 / 0.256 \\
+		\bottomrule
+	\end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.45\textwidth]{figures/fig_p04_07_scatter.png}\hfill
+	\includegraphics[width=0.53\textwidth]{figures/fig_p04_08_rmse_avail.png}
+	\caption[P04 2D scatter and RMSE vs.\ fix availability across estimators.]{\textmd{Left: Out-of-sample 2D position clouds at midline \texttt{P04} $(1.00, 2.80)\;\mathrm{m}$, showing single-anchor \texttt{Method B A2} ($39.7\;\mathrm{Hz}$) and frozen \texttt{Joint Robust WLS} tightening around the reference. Right: Accuracy ($RMSE$, $R_{95}$) vs.\ fix availability across unfitted, frozen out-of-sample, and 4-point in-sample estimators.}}
+	\label{fig:p04_pos}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.49\textwidth]{figures/fig_p04_09_skew.png}\hfill
+	\includegraphics[width=0.49\textwidth]{figures/fig_p04_10_lolo.png}
+	\caption[Pairing-skew sensitivity across P01--P04 and LOLO cross-validation.]{\textmd{Left: Chronological pairing yield ($10$--$250\;\mathrm{ms}$) across \texttt{P01}--\texttt{P04} and the \texttt{P04} FIFO staleness trap ($226.1\;\mathrm{ms}$ vs.\ $0.096\;\mathrm{ms}$ median UART skew). Right: 4-fold LOLO median range error (\texttt{R1} vs.\ affine \texttt{R2} failure at \texttt{Hold P01}) and 3-fold $Y=2.80\;\mathrm{m}$ LOLO phase and Joint WLS RMSEs.}}
+	\label{fig:p04_skew_lolo}
+\end{figure}

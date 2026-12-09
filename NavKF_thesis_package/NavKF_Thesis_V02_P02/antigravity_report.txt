@@ -1,0 +1,167 @@
+Ran validate ride_0014 and restart navkf-field.service
+Checked task Validate ride_0014 and restart navkf-field.service
+Ran capture 310s simultaneous P02 UWB+IMU dataset on Pi
+Ran back up deployed field_recorder.py from Pi and diff with repo
+Analyzed ride_replay.py:L1-90
+Analyzed setup_pi.sh:L1-76
+Checked task Capture 310s simultaneous P02 UWB+IMU dataset on Pi
+Edited navkf-uwb-receiver.service
+Edited field_recorder.py
+Created test_field_recorder.py
+Ran run field_recorder simulated TCP stall and recovery tests · Exited with code 1
+Checked task Capture 310s simultaneous P02 UWB+IMU dataset on Pi
+Edited test_field_recorder.py
+Ran re-run field_recorder tests with viewer sync
+Checked task Capture 310s simultaneous P02 UWB+IMU dataset on Pi
+Edited uwb_horizontal_audit.py
+Checked task Capture 310s simultaneous P02 UWB+IMU dataset on Pi
+Created uwb_calibration_p02.py
+Checked task Capture 310s simultaneous P02 UWB+IMU dataset on Pi
+Ran check service/registry references and py_compile new scripts
+Checked task Capture 310s simultaneous P02 UWB+IMU dataset on Pi
+Ran inspect existing calibration directory contents
+Edited test_field_recorder.py
+Ran run all 4 field_recorder unit tests
+Checked task Capture 310s simultaneous P02 UWB+IMU dataset on Pi
+Edited uwb_calibration_p02.py
+Checked task Capture 310s simultaneous P02 UWB+IMU dataset on Pi
+Ran compile check P02 analysis script
+
+`ride_0014` validation (`26,867` frames, `0` CRC/seq errors, `0`-byte `part_002.bin` preserved) and `navkf-field.service` recovery (`ride_0015`, `100.4 Hz` on `127.0.0.1:5103`) succeeded. I have also prepared and offline-verified `field_recorder.py` half-open TCP recovery (`4/4` mock server tests PASS), the systemd user ordering-cycle fix, and the P02 analysis/plotting script. Waiting for the 310 s synchronized `P02` capture (`task-2312`) on the Raspberry Pi to finish before pulling data and running the full analysis.
+
+Ran copy P02 dataset and capture Pi environment metadata
+Ran fix systemd user ordering cycle and start :8090 dashboard service
+Checked task Fix systemd user ordering cycle and start :8090 dashboard service
+Checked task Copy P02 dataset and capture Pi environment metadata
+Checked task Fix systemd user ordering cycle and start :8090 dashboard service
+Checked task Copy P02 dataset and capture Pi environment metadata
+
+Waiting for the systemd user-service verification (`task-2356`) and the `P02` dataset transfer (`task-2355`) from the Raspberry Pi to finish.
+
+Ran finalize ride_0015, deploy hardened field_recorder.py, and verify ride_0016
+Checked task Copy P02 dataset and capture Pi environment metadata
+Analyzed uwb_status_start.json:L1-85
+Analyzed uwb_status_end.json:L1-85
+Checked task Finalize ride_0015, deploy hardened field_recorder.py, and verify ride_0016
+
+Finalized and validated `ride_0015` (`41,748` frames, `0` CRC errors, `0` sequence gaps, exact `478 B` alignment). Fixed the systemd user-unit ordering cycle in `navkf-uwb-receiver.service` (`systemd-analyze --user verify` clean) and brought `:8090/uwb` back online. Waiting for the hardened `field_recorder.py` deployment/restart (`task-2366`) and the `P02` dataset copy (`task-2355`) to complete before running the P02 analysis and plotting scripts.
+
+Checked task Copy P02 dataset and capture Pi environment metadata
+Ran verify systemd user critical-chain and live :8090 UWB API
+
+Hardened `field_recorder.py` is deployed on the Raspberry Pi (`ride_0016` running cleanly at `100.5 Hz` with `TCP_KEEPIDLE=2` / read-idle watchdog and `events.jsonl` active), and `systemd-analyze --user critical-chain` confirms zero dependency cycles (`navkf-uwb-dashboard8090.service -> navkf-uwb-receiver.service -> basic.target`). Waiting for the `P02` dataset copy (`task-2355`) and `:8090` API check (`task-2377`) to complete.
+
+Checked task Copy P02 dataset and capture Pi environment metadata
+Analyzed dataset_meta.json:L1-28
+Analyzed environmental_conditions.json
+Checked task Copy P02 dataset and capture Pi environment metadata
+Ran run complete P02 analysis and PNG+PDF plot generation
+Analyzed environmental_conditions.json:L1-100
+Checked task Run complete P02 analysis and PNG+PDF plot generation
+Analyzed horizontal_p02_analysis.json:L1-100
+Analyzed horizontal_p02_analysis.json:L351-450
+Analyzed horizontal_p02_analysis.json:L451-550
+Analyzed p02_01_geometry_and_rates.png
+Analyzed p02_02_range_timeseries_and_errors.png
+Analyzed p02_03_pdoa_circular_and_response.png
+Analyzed horizontal_p02_analysis.json:L551-650
+Analyzed horizontal_p02_analysis.json:L651-750
+Analyzed horizontal_p02_analysis.json:L751-850
+Analyzed p02_04_position_scatter_frozen_vs_raw.png
+Analyzed p02_05_rmse_and_availability.png
+Analyzed horizontal_p02_analysis.json:L851-950
+Analyzed horizontal_p02_analysis.json:L951-1050
+Analyzed horizontal_p02_analysis.json:L1051-1150
+Analyzed horizontal_p02_analysis.json:L1151-1249
+Edited uwb_calibration_p02.py
+Ran regenerate polished P02 PNG and PDF figures
+Created calibration_points.json
+Edited eth_imu_dashboard.py
+Checked task Regenerate polished P02 PNG and PDF figures
+Analyzed p02_01_geometry_and_rates.png
+Analyzed p02_03_pdoa_circular_and_response.png
+Analyzed p02_04_position_scatter_frozen_vs_raw.png
+Edited uwb_calibration_p02.py
+Created UWB_CALIBRATION_P02.md
+Created UWB_CALIBRATION_P02.tex
+Ran regenerate P02 plots and copy to My_Master/figures
+Analyzed UWB_SCIENTIFIC_VALIDATION.md:L95-113
+Analyzed UWB_CALIBRATION_GUIDE.md:L1-82
+Analyzed p02_01_geometry_and_rates.png
+Edited UWB_CALIBRATION_GUIDE.md
+Edited UWB_SCIENTIFIC_VALIDATION.md
+Edited PROGRESS.md
+Edited KNOWN_ISSUES.md
+Edited NEXT_STEPS.md
+Edited SESSION_LOG.md
+Analyzed uwb_calibration.json:L1-83
+Analyzed calibration_points.json:L1-78
+Ran search dashboard calibration references · Exited with code 127
+Ran search calibration config references
+Analyzed eth_imu_dashboard.py:L90-165
+Analyzed localization.mjs:L1230-1310
+Ran check test expectations on calibration JSON
+Ran check provisionalRef usage in UI
+Analyzed localization.mjs:L380-415
+Analyzed localization.mjs:L1070-1105
+Edited uwb_calibration.json
+Ran deploy dashboard update and sync calibration JSON
+Analyzed UWB_CALIBRATION_P02.tex:L1-100
+Analyzed Tez.tex:L685-755
+Analyzed Tez.tex:L756-833
+Ran inspect My_Master workspace structure
+Edited Tez.tex
+Ran compile Master thesis PDF and check logs
+Ran verify zero body LaTeX warnings/overfulls
+Ran verify Tez.pdf pagination and log cleanliness
+Analyzed UWB_CALIBRATION_P02.md:L1-85
+Ran run full verification suite and Pi health check
+
+Synced the updated P02 configuration to the live dashboard and compiled the updated Master's thesis PDF cleanly; the final verification suite (`graphify update .`, Python/Node unit tests, and live Pi service check) is running in the background and I will report as soon as it finishes.
+
+Ran check active field recording path on Pi
+Ran verify ride_0016 live recording logs on Pi · Exited with code 1
+Ran check git working tree summary
+
+**Everything requested for `P02`, automatic TCP stall recovery, systemd user-service hardening, dashboard config synchronization, and thesis compilation is complete.** The system is healthy on the Pi (`ride_0016` streaming at `100.4 Hz`, UWB live on `:8090/uwb`), and **the robot is ready to be moved to `P03` = `(1.80, 2.80, 0.08) m`**.
+
+---
+
+### 1. IMU Recorder Recovery & Systemd Hardening
+- **`ride_0014` preserved & validated:** `26,867` CRC-valid frames (`12,842,426 B`, `seq 0..26866`, `t_us = 20.10..288.76 s`, `0` CRC/sequence gaps, `24/24` IMUs) recorded before the STM32 rebooted cleanly during relocation, plus the `0`-byte `part_002.bin` preserved in [ride_0014_validation.json](file:///media/ahmedmikatonikpc/MyExternal/Github_Project/NavKF/logs/uwb/calibration/HORIZONTAL_INSTALLATION_P02/ride_0014_validation.json).
+- **`P02` captured on `ride_0015`:** Restarted `navkf-field.service` with your approved command and recorded `P02` cleanly on `ride_0015` (`41,748` CRC-valid frames, `19,955,544 B`, `0` gaps in [ride_0015_validation.json](file:///media/ahmedmikatonikpc/MyExternal/Github_Project/NavKF/logs/uwb/calibration/HORIZONTAL_INSTALLATION_P02/ride_0015_validation.json)).
+- **Half-open TCP recovery deployed ([field_recorder.py](file:///media/ahmedmikatonikpc/MyExternal/Github_Project/NavKF/tools/pi/field_recorder.py)):** Backed up the prior Pi recorder to [field_recorder_before_tcp_fix_20261209.py](file:///media/ahmedmikatonikpc/MyExternal/Github_Project/NavKF/logs/backups/field_recorder_before_tcp_fix_20261209.py), added monotonic read-idle watchdog (`--idle-timeout 3.5 s`), kernel TCP keepalives (`TCP_KEEPIDLE=2`, `TCP_KEEPINTVL=1`, `TCP_KEEPCNT=3`, `TCP_USER_TIMEOUT=4000`), bounded retry backoff (`0.25–5.0 s`), parser reset, STM32 reboot session segmentation (`ride_NNNN` rollover without false `seq_gaps`), disconnected gap tracking in `events.jsonl`, and graceful `SIGTERM` `os.fsync()`.
+  - Mock TCP tests in [test_field_recorder.py](file:///media/ahmedmikatonikpc/MyExternal/Github_Project/NavKF/tools/test_field_recorder.py) passed `4/4`.
+  - Deployed to Pi and active on **`ride_0016`**: observed `57,946` frames, `100.4 Hz`, `0` `crc_err`, `0` `seq_gaps`, `0` `disconnect_seq_gaps`, `last_frame_age_s: 0.0`.
+- **User systemd cycle resolved ([navkf-uwb-receiver.service](file:///media/ahmedmikatonikpc/MyExternal/Github_Project/NavKF/tools/pi/navkf-uwb-receiver.service)):** Removed `After=default.target`, synced user units (`Linger=yes`), verified clean via `systemd-analyze --user verify` and `critical-chain` without interrupting root `:8080`. All 5 Pi services (`openocd-navkf`, `navkf-field`, `navkf-dashboard`, `navkf-uwb-receiver`, `navkf-uwb-dashboard8090`) are `active`.
+- **Dashboard synced ([uwb_calibration.json](file:///media/ahmedmikatonikpc/MyExternal/Github_Project/NavKF/logs/uwb/uwb_calibration.json), [calibration_points.json](file:///media/ahmedmikatonikpc/MyExternal/Github_Project/NavKF/logs/uwb/calibration/calibration_points.json)):** Updated `:8090/uwb` via [eth_imu_dashboard.py](file:///media/ahmedmikatonikpc/MyExternal/Github_Project/NavKF/tools/eth_imu_dashboard.py) with `P02` active (`provisional_reference: HORIZONTAL_INSTALLATION_P02`) and `P01`/`P02`/`P03` registry while keeping `calibrated: false`, `apply_provisional_range_bias: false`, and all 4 pending calibration states.
+
+---
+
+### 2. `P02` Results & Cross-Location Validation Summary
+Full details, equations, plots, and tables are in [UWB_CALIBRATION_P02.md](file:///media/ahmedmikatonikpc/MyExternal/Github_Project/NavKF/docs/UWB_CALIBRATION_P02.md) and [horizontal_p02_analysis.json](file:///media/ahmedmikatonikpc/MyExternal/Github_Project/NavKF/logs/uwb/calibration/HORIZONTAL_INSTALLATION_P02/horizontal_p02_analysis.json):
+
+- **Reference Geometry (`SURVEYED_CARTESIAN_DERIVED_REF`):** Surveyed `(0.20, 2.80, 0.08) m` beneath `A1 (0.00, 0.00, 2.22) m` (`AncID:1`) and `A2 (2.00, 0.00, 2.22) m` (`AncID:0`), yielding derived slant ranges `3.5298 m` (`A1`) and `3.9572 m` (`A2`), $\cos\beta = (+0.0567, -0.4549)$, and theoretical uncalibrated $\lambda/2$ PDoA `(+10.20°, -81.88°)`.
+- **Stream Integrity (`310 s` simultaneous):**
+  - **UWB (`23,956` valid, `0` invalid):** `A1` `11,970` frames (**`38.614 Hz`**, `dt med = 25.03 ms`, `0` non-wrap `R` gaps, `96.53%` inferred RF cycle availability); `A2` `11,986` frames (**`38.667 Hz`**, `dt med = 25.03 ms`, `0` non-wrap `R` gaps, `96.67%` inferred RF cycle availability).
+  - **Concurrent IMU (`127.0.0.1:5103`):** `31,141` v3 frames (**`100.457 Hz`**), `0` CRC errors, `0` sequence gaps, `24/24` IMUs online/valid (`0xFFFFFF`), STM32 HSI drift `+4519.308 ppm` (`3.219 ms` RMSE), Pico XTAL drift `+12.642 ppm` (`2.619 ms` RMSE).
+- **`P01 -> P02` Frozen Cross-Location Validation (`11,965` pairs, `<= 0.25 s`):**
+  - **Constant range bias generalized under MAD gating:** Frozen `P01` biases (`+0.210 m` `A1`, `+0.280 m` `A2`) predicted `A2`'s `P02` median within **`+2.8 mm`** (`4.2400` vs. `4.2372 m` predicted), and `A1` shifted by `+14.0 cm` (`3.8800` vs. `3.7398 m`). **`Method C` Robust + Frozen `P01` Bias** reduced `P02` RMSE from `0.9277 m` (raw) and `0.4708 m` (robust raw) to **`0.3155 m`** (`R95 = 0.5591 m`, `63.94%` fixes), and independent UWB-only temporal filtering (**`Method E`**, `q=0.05`, decoupled from `NavESKF`) achieved **`0.2536 m` RMSE** (`R95 = 0.3518 m`).
+  - **Single-point phase did NOT generalize:** `A2` PDoA switched to **`-68.57°` (`cstd = 10.18°`)** vs. `P01`'s `+112.49°` (roughly aligned within `+13.31°` of theoretical `-81.88°`), so applying `P01`'s frozen `+175.364°` offset caused **Method D Joint WLS to diverge (`2.160 m` RMSE)**.
+  - **Why 2-point calibration is NOT finalized:** With only `P01` and `P02`, affine range fit has `0 DoF`, and `fit_multipoint_phase_calibration()` rejects `A2` (`INSUFFICIENT_GEOMETRY`, $\cos\beta$ span `0.106 < 0.15`). `2-Pt` refitted Robust WLS (`0.1514 m` RMSE) is preserved strictly as descriptive in-sample evidence.
+
+---
+
+### 3. Master's Thesis & Verification Status
+- **Master's thesis updated & compiled ([Tez.tex](file:///media/ahmedmikatonikpc/MyExternal/Github_Project/My_Master/Tez.tex) -> [Tez.pdf](file:///media/ahmedmikatonikpc/MyExternal/Github_Project/My_Master/build/Tez.pdf)):** Embedded Section 4.9 (`sec:res_p02`, `Çizelge 4.9–4.10`, `Şekil 4.13–4.16`), updated the subsystem verification matrix (`tab:verification_matrix`) and Chapter 5 conclusions/future work, copied all 5 `fig_p02_*.png` plots into `My_Master/figures/`, and compiled via `latexmk` to **`52` pages** (`4,876,911 bytes`) with **zero LaTeX errors, zero undefined references/citations, and zero body `Overfull \hbox` warnings**.
+- **Code & doc sync:** Ran `graphify update .` (`24,904` nodes, `55,576` edges), confirmed `git diff tools/nav_eskf.py` is empty and `git diff --check` passes cleanly.
+- **Final test runs (after all edits):**
+  - `python3 -m unittest discover -s tools -p 'test_uwb*.py' -v`: **`25/25` OK**
+  - `python3 -m unittest -v tools/test_field_recorder.py`: **`4/4` OK**
+  - `node --check tools/assets/uwb/geometry.mjs tools/assets/uwb/localization.mjs` + `node --test tools/test_uwb_geometry.mjs tools/test_uwb_horizontal.mjs`: **all suites & `3/3` horizontal tests pass**
+  - `python3 tools/test_nav.py --unit-only`: **all ESKF/nav checks PASS**
+
+---
+
+### Next Action for You
+Whenever you are ready, please **manually move the robot to `P03 = (1.80, 2.80, 0.08) m`**, verify/measure its actual surveyed coordinates `(X, Y, Z)` (and optional tape slant distances), and confirm here so we can record `HORIZONTAL_INSTALLATION_P03`, unlock multi-point `A2` phase identifiability ($\cos\beta$ span `0.106 -> 0.398`), and continue toward Dataset A/B/C validation.

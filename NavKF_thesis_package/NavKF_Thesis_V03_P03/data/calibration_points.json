@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "updated_utc": "2026-12-09T14:55:00Z",
+  "installation_state": "HORIZONTAL_ACTIVE_UNCALIBRATED",
+  "calibration_states": [
+    "GEOMETRY_PROVISIONAL",
+    "RANGE_CALIBRATION_PENDING",
+    "PHASE_CALIBRATION_PENDING",
+    "INDEPENDENT_VALIDATION_PENDING"
+  ],
+  "anchors": {
+    "A1": {"physical_name": "A1_PHYSICAL", "hw_anc_id": 1, "app_anchor_id": 0, "x_m": 0.00, "y_m": 0.00, "z_m": 2.22},
+    "A2": {"physical_name": "A2_PHYSICAL", "hw_anc_id": 0, "app_anchor_id": 1, "x_m": 2.00, "y_m": 0.00, "z_m": 2.22}
+  },
+  "tag": {"physical_name": "T1_PHYSICAL", "a64": "0528009071802376", "a16": "2376", "nominal_z_m": 0.08},
+  "archived_configurations": [
+    {
+      "label": "ARCHIVED_VERTICAL_2P20M_2P16M",
+      "file": "logs/uwb/calibration/archived_vertical_2p20m_2p16m.json",
+      "status": "OBSOLETE_FOR_LIVE_LOCALIZATION"
+    }
+  ],
+  "points": [
+    {
+      "id": "P01",
+      "label": "HORIZONTAL_INSTALLATION_P01",
+      "status": "RECORDED_PROVISIONAL",
+      "reference_classification": "TAPE_DERIVED_PROVISIONAL_REFERENCE",
+      "surveyed_cartesian": false,
+      "direct_tape_slant_measured": true,
+      "x_m": 1.067375,
+      "y_m": 1.2959593394,
+      "z_m": 0.08,
+      "ref_d_a1_m": 2.72,
+      "ref_d_a2_m": 2.67,
+      "dataset_dir": "logs/uwb/calibration/HORIZONTAL_INSTALLATION_P01",
+      "analysis_json": "logs/uwb/calibration/HORIZONTAL_INSTALLATION_P01/horizontal_p01_analysis.json",
+      "imu_frames": 31130,
+      "uwb_frames": 15188,
+      "a1_summary": {"valid_frames": 7634, "rate_hz": 24.630, "median_d_m": 2.9300, "std_m": 0.3199, "mad_m": 0.1600, "bias_m": 0.2100, "pdoa_cmean_deg": 43.1035, "pdoa_cstd_deg": 8.1416},
+      "a2_summary": {"valid_frames": 7554, "rate_hz": 24.375, "median_d_m": 2.9500, "std_m": 0.2338, "mad_m": 0.0600, "bias_m": 0.2800, "pdoa_cmean_deg": 112.4902, "pdoa_cstd_deg": 20.8834}
+    },
+    {
+      "id": "P02",
+      "label": "HORIZONTAL_INSTALLATION_P02",
+      "status": "RECORDED_SURVEYED",
+      "reference_classification": "SURVEYED_CARTESIAN_DERIVED_REF",
+      "surveyed_cartesian": true,
+      "direct_tape_slant_measured": false,
+      "x_m": 0.20,
+      "y_m": 2.80,
+      "z_m": 0.08,
+      "ref_d_a1_m": 3.5298158592,
+      "ref_d_a2_m": 3.9572212473,
+      "dataset_dir": "logs/uwb/calibration/HORIZONTAL_INSTALLATION_P02",
+      "analysis_json": "logs/uwb/calibration/HORIZONTAL_INSTALLATION_P02/horizontal_p02_analysis.json",
+      "imu_frames": 31141,
+      "uwb_frames": 23956,
+      "a1_summary": {"valid_frames": 11970, "rate_hz": 38.614, "median_d_m": 3.8800, "std_m": 0.1391, "mad_m": 0.0400, "bias_m": 0.3502, "pdoa_cmean_deg": 55.2536, "pdoa_cstd_deg": 9.0898},
+      "a2_summary": {"valid_frames": 11986, "rate_hz": 38.667, "median_d_m": 4.2400, "std_m": 0.3765, "mad_m": 0.0800, "bias_m": 0.2828, "pdoa_cmean_deg": -68.5661, "pdoa_cstd_deg": 10.1754}
+    },
+    {
+      "id": "P03",
+      "label": "HORIZONTAL_INSTALLATION_P03",
+      "status": "RECORDED_SURVEYED",
+      "reference_classification": "SURVEYED_CARTESIAN_DERIVED_REF",
+      "surveyed_cartesian": true,
+      "direct_tape_slant_measured": false,
+      "x_m": 1.80,
+      "y_m": 2.80,
+      "z_m": 0.08,
+      "ref_d_a1_m": 3.9572212473,
+      "ref_d_a2_m": 3.5298158592,
+      "dataset_dir": "logs/uwb/calibration/HORIZONTAL_INSTALLATION_P03",
+      "analysis_json": "logs/uwb/calibration/HORIZONTAL_INSTALLATION_P03/horizontal_p03_analysis.json",
+      "frozen_validation_json": "logs/uwb/calibration/HORIZONTAL_INSTALLATION_P03/frozen_models_p03_validation.json",
+      "multipoint_analysis_json": "logs/uwb/calibration/HORIZONTAL_INSTALLATION_P03/multipoint_calibration_analysis.json",
+      "imu_frames": 31128,
+      "uwb_frames": 4262,
+      "a1_summary": {"valid_frames": 2443, "rate_hz": 7.887, "median_d_m": 4.0800, "std_m": 0.4222, "mad_m": 0.1700, "bias_m": 0.1228, "pdoa_cmean_deg": 116.9825, "pdoa_cstd_deg": 17.2779},
+      "a2_summary": {"valid_frames": 1819, "rate_hz": 5.869, "median_d_m": 3.7900, "std_m": 0.1329, "mad_m": 0.0400, "bias_m": 0.2602, "pdoa_cmean_deg": -7.5102, "pdoa_cstd_deg": 16.6203}
+    },
+    {
+      "id": "P04",
+      "label": "HORIZONTAL_INSTALLATION_P04",
+      "status": "PROPOSED_NEXT_IMMEDIATE_CALIBRATION",
+      "reference_classification": "PROPOSED_CARTESIAN_TARGET",
+      "surveyed_cartesian": false,
+      "x_m": 1.00,
+      "y_m": 2.80,
+      "z_m": 0.08,
+      "expected_d_a1_m": 3.6632772213,
+      "expected_d_a2_m": 3.6632772213,
+      "expected_cos_b_a1": 0.27297961,
+      "expected_cos_b_a2": -0.27297961,
+      "notes": "Centered Y=2.80 m midpoint between P02 and P03; tests K~154 deg phase linearity, A1 bias non-monotonicity, and center-room RF rate."
+    },
+    {
+      "id": "P05",
+      "status": "PROPOSED_DIAGNOSTIC_NEAR_A1",
+      "x_m": 0.35, "y_m": 1.50, "z_m": 0.08,
+      "notes": "Steep elevation (-53.8 deg A1) near A1 to check whether P01 PDoA branch anomaly tracks steep elevation."
+    },
+    {
+      "id": "P06",
+      "status": "PROPOSED_DIAGNOSTIC_NEAR_A2",
+      "x_m": 1.65, "y_m": 1.50, "z_m": 0.08,
+      "notes": "Symmetric steep elevation (-53.8 deg A2) near A2 to reproduce A2 ~180 deg P01 branch jump."
+    },
+    {
+      "id": "V01_HOLD",
+      "status": "RESERVED_INDEPENDENT_VALIDATION_DATASET_B",
+      "x_m": 0.60, "y_m": 2.20, "z_m": 0.08,
+      "notes": "Strictly reserved untouched hold-out validation point (never used for calibration fitting)."
+    },
+    {
+      "id": "V02_HOLD",
+      "status": "RESERVED_INDEPENDENT_VALIDATION_DATASET_B",
+      "x_m": 1.40, "y_m": 3.40, "z_m": 0.08,
+      "notes": "Strictly reserved untouched far-range hold-out validation point (never used for calibration fitting)."
+    }
+  ],
+  "multipoint_summary_p01_p02_p03": {
+    "recommended_range_model": "R1_CONSTANT_BIAS_EQUAL_LOCATION",
+    "r1_bias_m": {"A1": 0.2277, "A1_se": 0.0662, "A2": 0.2743, "A2_se": 0.0071},
+    "y2p80_pdoa_fit_p02_p03": {
+      "A1": {"s": 1, "K_deg": 155.0, "d_eff_cm": 1.99, "phi0_deg": 46.47},
+      "A2": {"s": 1, "K_deg": 153.5, "d_eff_cm": 1.97, "phi0_deg": 1.17}
+    },
+    "p01_steep_elevation_anomaly": {"A1_err_vs_y2p80_deg": -64.2, "A2_err_vs_y2p80_deg": 164.89}
+  }
+}

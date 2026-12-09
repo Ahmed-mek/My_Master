@@ -1,0 +1,2819 @@
+{
+  "schema_version": 1,
+  "experiment_label": "HORIZONTAL_INSTALLATION_P04_4PT",
+  "calibration_finalized": false,
+  "reserved_validation_untouched": [
+    "V01_HOLD (0.60, 2.20, 0.08)",
+    "V02_HOLD (1.40, 3.40, 0.08)"
+  ],
+  "reason_not_finalized": "1) P01 steep-elevation (-51.9/-53.3 deg) phase departure (-65.2 deg A1, +165.9 deg / ~180 deg A2 vs Y=2.80 plane) remains unexplained pending P05=(0.35, 1.50, 0.08) m; 2) Asymmetric RF attenuation on A1 (1.39 Hz, 3.47% cycle yield) at symmetric P04=(1.00, 2.80) limits dual-anchor synchronous rate; 3) Dataset B hold-out validation points V01_HOLD and V02_HOLD are still untouched.",
+  "range_models_4pt": {
+    "A1": {
+      "location_points": [
+        {
+          "id": "P01",
+          "x_m": 1.067375,
+          "y_m": 1.2959593394,
+          "z_m": 0.08,
+          "n_raw": 7634,
+          "tau_int": 1.0,
+          "n_eff": 7634.0,
+          "d_ref_m": 2.72,
+          "d_med_m": 2.93,
+          "d_mean_m": 2.8143,
+          "d_mad_m": 0.16,
+          "d_std_m": 0.3199,
+          "se_naive_m": 0.00366,
+          "se_neff_m": 0.00366,
+          "rejected_inliers_pct": 12.72,
+          "bias_med_m": 0.21,
+          "ux": 0.3924172794116829,
+          "uy": 0.4764556394851948,
+          "uz": -0.786764705882189,
+          "az_deg": 39.4755,
+          "el_deg": -51.8842,
+          "pdoa_cmean_deg": 43.1035,
+          "pdoa_cstd_deg": 8.1416,
+          "ideal_pdoa_deg": 70.6351
+        },
+        {
+          "id": "P02",
+          "x_m": 0.2,
+          "y_m": 2.8,
+          "z_m": 0.08,
+          "n_raw": 11970,
+          "tau_int": 1.0,
+          "n_eff": 11970.0,
+          "d_ref_m": 3.5298158592,
+          "d_med_m": 3.88,
+          "d_mean_m": 3.8553,
+          "d_mad_m": 0.04,
+          "d_std_m": 0.1391,
+          "se_naive_m": 0.00127,
+          "se_neff_m": 0.00127,
+          "rejected_inliers_pct": 12.62,
+          "bias_med_m": 0.3502,
+          "ux": 0.05666017944749198,
+          "uy": 0.7932425122648876,
+          "uz": -0.6062639200881642,
+          "az_deg": 4.0856,
+          "el_deg": -37.3198,
+          "pdoa_cmean_deg": 55.2536,
+          "pdoa_cstd_deg": 9.0898,
+          "ideal_pdoa_deg": 10.1988
+        },
+        {
+          "id": "P03",
+          "x_m": 1.8,
+          "y_m": 2.8,
+          "z_m": 0.08,
+          "n_raw": 2443,
+          "tau_int": 1.24,
+          "n_eff": 1972.6,
+          "d_ref_m": 3.9572212473,
+          "d_med_m": 4.08,
+          "d_mean_m": 3.8685,
+          "d_mad_m": 0.17,
+          "d_std_m": 0.4222,
+          "se_naive_m": 0.00854,
+          "se_neff_m": 0.00951,
+          "rejected_inliers_pct": 20.47,
+          "bias_med_m": 0.1228,
+          "ux": 0.454864635439042,
+          "uy": 0.7075672106829541,
+          "uz": -0.5407835110219722,
+          "az_deg": 32.7352,
+          "el_deg": -32.737,
+          "pdoa_cmean_deg": 116.9825,
+          "pdoa_cstd_deg": 17.2779,
+          "ideal_pdoa_deg": 81.8756
+        },
+        {
+          "id": "P04",
+          "x_m": 1.0,
+          "y_m": 2.8,
+          "z_m": 0.08,
+          "n_raw": 430,
+          "tau_int": 1.16,
+          "n_eff": 371.1,
+          "d_ref_m": 3.6632772213,
+          "d_med_m": 3.855,
+          "d_mean_m": 3.7921,
+          "d_mad_m": 0.075,
+          "d_std_m": 0.2946,
+          "se_naive_m": 0.0142,
+          "se_neff_m": 0.01529,
+          "rejected_inliers_pct": 30.7,
+          "bias_med_m": 0.1917,
+          "ux": 0.27297961349719607,
+          "uy": 0.7643429177921489,
+          "uz": -0.5841763728839996,
+          "az_deg": 19.6538,
+          "el_deg": -35.7448,
+          "pdoa_cmean_deg": 91.5588,
+          "pdoa_cstd_deg": 7.6526,
+          "ideal_pdoa_deg": 49.1363
+        }
+      ],
+      "equal_location_weight": {
+        "R0": {
+          "loc_rmse_m": 0.2338,
+          "residuals_m": [
+            0.21,
+            0.3502,
+            0.1228,
+            0.1917
+          ]
+        },
+        "R1": {
+          "weight_mode": "equal",
+          "bias_m": 0.2187,
+          "bias_robust_median_m": 0.2009,
+          "se_location_m": 0.0477,
+          "dof": 3,
+          "loc_rmse_m": 0.0826,
+          "residuals_m": [
+            -0.0087,
+            0.1315,
+            -0.0959,
+            -0.0269
+          ],
+          "reduced_var": 0.009097
+        },
+        "R2": {
+          "weight_mode": "equal",
+          "identifiable": true,
+          "dof": 2,
+          "scale_a": 1.012948,
+          "offset_b_m": -0.2664,
+          "se_scale_a": 0.13086,
+          "se_offset_b_m": 0.4859,
+          "loc_rmse_m": 0.0824,
+          "residuals_m": [
+            -0.0185,
+            0.134,
+            -0.0908,
+            -0.0248
+          ]
+        }
+      },
+      "mad_invvar_weight": {
+        "R0": {
+          "loc_rmse_m": 0.2338,
+          "residuals_m": [
+            0.21,
+            0.3502,
+            0.1228,
+            0.1917
+          ]
+        },
+        "R1": {
+          "weight_mode": "mad_invvar",
+          "bias_m": 0.3028,
+          "bias_robust_median_m": 0.2009,
+          "se_location_m": 0.0477,
+          "dof": 3,
+          "loc_rmse_m": 0.1179,
+          "residuals_m": [
+            -0.0928,
+            0.0474,
+            -0.18,
+            -0.1111
+          ],
+          "reduced_var": 0.007689
+        },
+        "R2": {
+          "weight_mode": "mad_invvar",
+          "identifiable": true,
+          "dof": 2,
+          "scale_a": 0.923909,
+          "offset_b_m": -0.0106,
+          "se_scale_a": 0.26179,
+          "se_offset_b_m": 1.0068,
+          "loc_rmse_m": 0.1166,
+          "residuals_m": [
+            -0.0235,
+            0.0444,
+            -0.1983,
+            -0.1122
+          ]
+        }
+      },
+      "neff_weight": {
+        "R0": {
+          "loc_rmse_m": 0.2338,
+          "residuals_m": [
+            0.21,
+            0.3502,
+            0.1228,
+            0.1917
+          ]
+        },
+        "R1": {
+          "weight_mode": "neff",
+          "bias_m": 0.3309,
+          "bias_robust_median_m": 0.2009,
+          "se_location_m": 0.0477,
+          "dof": 3,
+          "loc_rmse_m": 0.1394,
+          "residuals_m": [
+            -0.1209,
+            0.0192,
+            -0.2082,
+            -0.1392
+          ],
+          "reduced_var": 0.003537
+        },
+        "R2": {
+          "weight_mode": "neff",
+          "identifiable": true,
+          "dof": 2,
+          "scale_a": 0.867011,
+          "offset_b_m": 0.1722,
+          "se_scale_a": 0.08098,
+          "se_offset_b_m": 0.3073,
+          "loc_rmse_m": 0.1445,
+          "residuals_m": [
+            -0.0075,
+            0.0063,
+            -0.2477,
+            -0.1488
+          ]
+        }
+      }
+    },
+    "A2": {
+      "location_points": [
+        {
+          "id": "P01",
+          "x_m": 1.067375,
+          "y_m": 1.2959593394,
+          "z_m": 0.08,
+          "n_raw": 7554,
+          "tau_int": 1.0,
+          "n_eff": 7554.0,
+          "d_ref_m": 2.67,
+          "d_med_m": 2.95,
+          "d_mean_m": 2.8675,
+          "d_mad_m": 0.06,
+          "d_std_m": 0.2338,
+          "se_naive_m": 0.00269,
+          "se_neff_m": 0.00269,
+          "rejected_inliers_pct": 17.66,
+          "bias_med_m": 0.28,
+          "ux": -0.3492977528089132,
+          "uy": 0.4853780297377227,
+          "uz": -0.8014981273406506,
+          "az_deg": -35.7403,
+          "el_deg": -53.2734,
+          "pdoa_cmean_deg": 112.4902,
+          "pdoa_cstd_deg": 20.8834,
+          "ideal_pdoa_deg": -62.8736
+        },
+        {
+          "id": "P02",
+          "x_m": 0.2,
+          "y_m": 2.8,
+          "z_m": 0.08,
+          "n_raw": 11986,
+          "tau_int": 18.79,
+          "n_eff": 637.7,
+          "d_ref_m": 3.9572212473,
+          "d_med_m": 4.24,
+          "d_mean_m": 4.0603,
+          "d_mad_m": 0.08,
+          "d_std_m": 0.3765,
+          "se_naive_m": 0.00344,
+          "se_neff_m": 0.01491,
+          "rejected_inliers_pct": 29.29,
+          "bias_med_m": 0.2828,
+          "ux": -0.454864635439042,
+          "uy": 0.7075672106829541,
+          "uz": -0.5407835110219722,
+          "az_deg": -32.7352,
+          "el_deg": -32.737,
+          "pdoa_cmean_deg": -68.5661,
+          "pdoa_cstd_deg": 10.1754,
+          "ideal_pdoa_deg": -81.8756
+        },
+        {
+          "id": "P03",
+          "x_m": 1.8,
+          "y_m": 2.8,
+          "z_m": 0.08,
+          "n_raw": 1819,
+          "tau_int": 1.09,
+          "n_eff": 1672.5,
+          "d_ref_m": 3.5298158592,
+          "d_med_m": 3.79,
+          "d_mean_m": 3.7721,
+          "d_mad_m": 0.04,
+          "d_std_m": 0.1329,
+          "se_naive_m": 0.00312,
+          "se_neff_m": 0.00325,
+          "rejected_inliers_pct": 5.39,
+          "bias_med_m": 0.2602,
+          "ux": -0.056660179447491965,
+          "uy": 0.7932425122648876,
+          "uz": -0.6062639200881642,
+          "az_deg": -4.0856,
+          "el_deg": -37.3198,
+          "pdoa_cmean_deg": -7.5102,
+          "pdoa_cstd_deg": 16.6203,
+          "ideal_pdoa_deg": -10.1988
+        },
+        {
+          "id": "P04",
+          "x_m": 1.0,
+          "y_m": 2.8,
+          "z_m": 0.08,
+          "n_raw": 12305,
+          "tau_int": 1.04,
+          "n_eff": 11784.4,
+          "d_ref_m": 3.6632772213,
+          "d_med_m": 4.0,
+          "d_mean_m": 3.9813,
+          "d_mad_m": 0.04,
+          "d_std_m": 0.1384,
+          "se_naive_m": 0.00125,
+          "se_neff_m": 0.00127,
+          "rejected_inliers_pct": 4.05,
+          "bias_med_m": 0.3367,
+          "ux": -0.27297961349719607,
+          "uy": 0.7643429177921489,
+          "uz": -0.5841763728839996,
+          "az_deg": -19.6538,
+          "el_deg": -35.7448,
+          "pdoa_cmean_deg": -43.6214,
+          "pdoa_cstd_deg": 13.3399,
+          "ideal_pdoa_deg": -49.1363
+        }
+      ],
+      "equal_location_weight": {
+        "R0": {
+          "loc_rmse_m": 0.2913,
+          "residuals_m": [
+            0.28,
+            0.2828,
+            0.2602,
+            0.3367
+          ]
+        },
+        "R1": {
+          "weight_mode": "equal",
+          "bias_m": 0.2899,
+          "bias_robust_median_m": 0.2814,
+          "se_location_m": 0.0164,
+          "dof": 3,
+          "loc_rmse_m": 0.0284,
+          "residuals_m": [
+            -0.0099,
+            -0.0071,
+            -0.0297,
+            0.0468
+          ],
+          "reduced_var": 0.001075
+        },
+        "R2": {
+          "weight_mode": "equal",
+          "identifiable": true,
+          "dof": 2,
+          "scale_a": 0.984167,
+          "offset_b_m": -0.2306,
+          "se_scale_a": 0.03978,
+          "se_offset_b_m": 0.1502,
+          "loc_rmse_m": 0.0273,
+          "residuals_m": [
+            0.0027,
+            -0.015,
+            -0.0304,
+            0.0428
+          ]
+        }
+      },
+      "mad_invvar_weight": {
+        "R0": {
+          "loc_rmse_m": 0.2913,
+          "residuals_m": [
+            0.28,
+            0.2828,
+            0.2602,
+            0.3367
+          ]
+        },
+        "R1": {
+          "weight_mode": "mad_invvar",
+          "bias_m": 0.294,
+          "bias_robust_median_m": 0.2814,
+          "se_location_m": 0.0164,
+          "dof": 3,
+          "loc_rmse_m": 0.0287,
+          "residuals_m": [
+            -0.014,
+            -0.0112,
+            -0.0338,
+            0.0428
+          ],
+          "reduced_var": 0.001528
+        },
+        "R2": {
+          "weight_mode": "mad_invvar",
+          "identifiable": true,
+          "dof": 2,
+          "scale_a": 0.96825,
+          "offset_b_m": -0.1742,
+          "se_scale_a": 0.05732,
+          "se_offset_b_m": 0.2173,
+          "loc_rmse_m": 0.0286,
+          "residuals_m": [
+            0.0121,
+            -0.0261,
+            -0.0344,
+            0.0355
+          ]
+        }
+      },
+      "neff_weight": {
+        "R0": {
+          "loc_rmse_m": 0.2913,
+          "residuals_m": [
+            0.28,
+            0.2828,
+            0.2602,
+            0.3367
+          ]
+        },
+        "R1": {
+          "weight_mode": "neff",
+          "bias_m": 0.3188,
+          "bias_robust_median_m": 0.2814,
+          "se_location_m": 0.0164,
+          "dof": 3,
+          "loc_rmse_m": 0.0405,
+          "residuals_m": [
+            -0.0388,
+            -0.0361,
+            -0.0587,
+            0.0179
+          ],
+          "reduced_var": 0.001148
+        },
+        "R2": {
+          "weight_mode": "neff",
+          "identifiable": true,
+          "dof": 2,
+          "scale_a": 0.946087,
+          "offset_b_m": -0.1135,
+          "se_scale_a": 0.03859,
+          "se_offset_b_m": 0.1477,
+          "loc_rmse_m": 0.0417,
+          "residuals_m": [
+            0.0075,
+            -0.0593,
+            -0.0576,
+            0.0076
+          ]
+        }
+      }
+    }
+  },
+  "phase_models_4pt_and_y2p80": {
+    "A1": {
+      "y2p80_p02_to_p04": {
+        "status": "VALID",
+        "cos_b_span": 0.3982,
+        "p01_shift_applied_deg": 0.0,
+        "best_free_K": {
+          "polarity_s": 1,
+          "K_deg": 155.5,
+          "effective_spacing_ratio": 0.8639,
+          "effective_spacing_cm": 1.995,
+          "phi0_deg": 47.268,
+          "uwb_loc_phase_offset_deg": 47.268,
+          "loc_rmse_deg": 1.305,
+          "residuals_by_pt_deg": {
+            "P02": -0.83,
+            "P03": -1.02,
+            "P04": 1.84
+          },
+          "boundary_hit": false,
+          "uncertainty": {
+            "se_K_deg": 8.02,
+            "se_phi0_deg": 2.47
+          }
+        },
+        "fixed_nominal_K180": {
+          "polarity_s": 1,
+          "K_deg": 180.0,
+          "phi0_deg": 40.863,
+          "uwb_loc_phase_offset_deg": 40.863,
+          "loc_rmse_deg": 4.209,
+          "residuals_by_pt_deg": {
+            "P02": 4.19,
+            "P03": -5.76,
+            "P04": 1.56
+          }
+        },
+        "repo_fit": {
+          "status": "VALID",
+          "samples": 3,
+          "angle_sign": 1,
+          "spacing_scale_ratio": 0.86,
+          "effective_spacing_m": 0.01986428,
+          "phase_offset_deg": 47.45097556379142,
+          "circular_rmse_deg": 1.3088689460520557
+        }
+      },
+      "p01_against_y2p80_fit": {
+        "p01_observed_cmean_deg": 43.1035,
+        "y2p80_predicted_deg": 108.29,
+        "residual_deg": -65.19,
+        "el_p01_deg": -51.8842,
+        "remains_unexplained_by_planar_model": true
+      },
+      "all_4_pts_raw": {
+        "status": "POOR_FIT_OR_BOUNDARY",
+        "cos_b_span": 0.3982,
+        "p01_shift_applied_deg": 0.0,
+        "best_free_K": {
+          "polarity_s": 1,
+          "K_deg": 86.0,
+          "effective_spacing_ratio": 0.4778,
+          "effective_spacing_cm": 1.104,
+          "phi0_deg": 52.12,
+          "uwb_loc_phase_offset_deg": 52.12,
+          "loc_rmse_deg": 26.217,
+          "residuals_by_pt_deg": {
+            "P01": -42.76,
+            "P02": -1.74,
+            "P03": 25.74,
+            "P04": 15.96
+          },
+          "boundary_hit": false,
+          "uncertainty": {
+            "se_K_deg": 122.02,
+            "se_phi0_deg": 40.4
+          }
+        },
+        "fixed_nominal_K180": {
+          "polarity_s": 1,
+          "K_deg": 180.0,
+          "phi0_deg": 25.397,
+          "uwb_loc_phase_offset_deg": 25.397,
+          "loc_rmse_deg": 29.883,
+          "residuals_by_pt_deg": {
+            "P01": -52.93,
+            "P02": 19.66,
+            "P03": 9.71,
+            "P04": 17.03
+          }
+        },
+        "repo_fit": {
+          "status": "VALID",
+          "samples": 4,
+          "angle_sign": 1,
+          "spacing_scale_ratio": 0.6,
+          "effective_spacing_m": 0.0138588,
+          "phase_offset_deg": 45.89418580924507,
+          "circular_rmse_deg": 26.4350240986945
+        }
+      },
+      "all_4_pts_p01_plus_180_diag": {
+        "status": "POOR_FIT_OR_BOUNDARY",
+        "cos_b_span": 0.3982,
+        "p01_shift_applied_deg": 180.0,
+        "best_free_K": {
+          "polarity_s": 1,
+          "K_deg": 260.0,
+          "effective_spacing_ratio": 1.4444,
+          "effective_spacing_cm": 3.336,
+          "phi0_deg": 40.097,
+          "uwb_loc_phase_offset_deg": 40.097,
+          "loc_rmse_deg": 46.504,
+          "residuals_by_pt_deg": {
+            "P01": 80.98,
+            "P02": 0.43,
+            "P03": -41.38,
+            "P04": -19.51
+          },
+          "boundary_hit": true,
+          "uncertainty": {
+            "se_K_deg": 216.43,
+            "se_phi0_deg": 71.67
+          }
+        },
+        "fixed_nominal_K180": {
+          "polarity_s": 1,
+          "K_deg": 180.0,
+          "phi0_deg": 60.376,
+          "uwb_loc_phase_offset_deg": 60.376,
+          "loc_rmse_deg": 49.185,
+          "residuals_by_pt_deg": {
+            "P01": 92.09,
+            "P02": -15.32,
+            "P03": -25.27,
+            "P04": -17.95
+          }
+        },
+        "repo_fit": {
+          "status": "VALID",
+          "samples": 4,
+          "angle_sign": 1,
+          "spacing_scale_ratio": 1.4,
+          "effective_spacing_m": 0.032337199999999997,
+          "phase_offset_deg": 42.11025184961704,
+          "circular_rmse_deg": 46.6284011638128
+        }
+      }
+    },
+    "A2": {
+      "y2p80_p02_to_p04": {
+        "status": "VALID",
+        "cos_b_span": 0.3982,
+        "p01_shift_applied_deg": 0.0,
+        "best_free_K": {
+          "polarity_s": 1,
+          "K_deg": 154.0,
+          "effective_spacing_ratio": 0.8556,
+          "effective_spacing_cm": 1.976,
+          "phi0_deg": 0.372,
+          "uwb_loc_phase_offset_deg": 0.372,
+          "loc_rmse_deg": 1.386,
+          "residuals_by_pt_deg": {
+            "P02": 1.11,
+            "P03": 0.84,
+            "P04": -1.95
+          },
+          "boundary_hit": false,
+          "uncertainty": {
+            "se_K_deg": 8.52,
+            "se_phi0_deg": 2.62
+          }
+        },
+        "fixed_nominal_K180": {
+          "polarity_s": 1,
+          "K_deg": 180.0,
+          "phi0_deg": 7.169,
+          "uwb_loc_phase_offset_deg": 7.169,
+          "loc_rmse_deg": 4.491,
+          "residuals_by_pt_deg": {
+            "P02": 6.14,
+            "P03": -4.48,
+            "P04": -1.65
+          }
+        },
+        "repo_fit": {
+          "status": "VALID",
+          "samples": 3,
+          "angle_sign": 1,
+          "spacing_scale_ratio": 0.86,
+          "effective_spacing_m": 0.01986428,
+          "phase_offset_deg": 0.581429157605271,
+          "circular_rmse_deg": 1.3962409593913327
+        }
+      },
+      "p01_against_y2p80_fit": {
+        "p01_observed_cmean_deg": 112.4902,
+        "y2p80_predicted_deg": -53.42,
+        "residual_deg": 165.91,
+        "el_p01_deg": -53.2734,
+        "remains_unexplained_by_planar_model": true
+      },
+      "all_4_pts_raw": {
+        "status": "POOR_FIT_OR_BOUNDARY",
+        "cos_b_span": 0.3982,
+        "p01_shift_applied_deg": 0.0,
+        "best_free_K": {
+          "polarity_s": -1,
+          "K_deg": 60.0,
+          "effective_spacing_ratio": 0.3333,
+          "effective_spacing_cm": 0.77,
+          "phi0_deg": -37.822,
+          "uwb_loc_phase_offset_deg": 37.822,
+          "loc_rmse_deg": 73.002,
+          "residuals_by_pt_deg": {
+            "P01": 129.35,
+            "P02": -58.04,
+            "P03": 26.91,
+            "P04": -22.18
+          },
+          "boundary_hit": true,
+          "uncertainty": {
+            "se_K_deg": 353.56,
+            "se_phi0_deg": 112.73
+          }
+        },
+        "fixed_nominal_K180": {
+          "polarity_s": -1,
+          "K_deg": 180.0,
+          "phi0_deg": -56.587,
+          "uwb_loc_phase_offset_deg": 56.587,
+          "loc_rmse_deg": 75.676,
+          "residuals_by_pt_deg": {
+            "P01": 106.2,
+            "P02": -93.86,
+            "P03": 38.88,
+            "P04": -36.17
+          }
+        },
+        "repo_fit": {
+          "status": "VALID",
+          "samples": 4,
+          "angle_sign": -1,
+          "spacing_scale_ratio": 0.6,
+          "effective_spacing_m": 0.0138588,
+          "phase_offset_deg": 46.384599296770375,
+          "circular_rmse_deg": 73.39776213752991
+        }
+      },
+      "all_4_pts_p01_plus_180_diag": {
+        "status": "VALID",
+        "cos_b_span": 0.3982,
+        "p01_shift_applied_deg": 180.0,
+        "best_free_K": {
+          "polarity_s": 1,
+          "K_deg": 164.5,
+          "effective_spacing_ratio": 0.9139,
+          "effective_spacing_cm": 2.111,
+          "phi0_deg": -0.166,
+          "uwb_loc_phase_offset_deg": -0.166,
+          "loc_rmse_deg": 6.021,
+          "residuals_by_pt_deg": {
+            "P01": -9.88,
+            "P02": 6.42,
+            "P03": 1.98,
+            "P04": 1.45
+          },
+          "boundary_hit": false,
+          "uncertainty": {
+            "se_K_deg": 29.16,
+            "se_phi0_deg": 9.3
+          }
+        },
+        "fixed_nominal_K180": {
+          "polarity_s": 1,
+          "K_deg": 180.0,
+          "phi0_deg": 4.219,
+          "uwb_loc_phase_offset_deg": 4.219,
+          "loc_rmse_deg": 6.424,
+          "residuals_by_pt_deg": {
+            "P01": -8.85,
+            "P02": 9.09,
+            "P03": -1.53,
+            "P04": 1.3
+          }
+        },
+        "repo_fit": {
+          "status": "VALID",
+          "samples": 4,
+          "angle_sign": 1,
+          "spacing_scale_ratio": 0.92,
+          "effective_spacing_m": 0.02125016,
+          "phase_offset_deg": 0.14590694647756663,
+          "circular_rmse_deg": 6.022144414710685
+        }
+      }
+    }
+  },
+  "lolo_4pt_range_folds": [
+    {
+      "held_out": "P01",
+      "train_set": [
+        "P02",
+        "P03",
+        "P04"
+      ],
+      "range_held_eval": {
+        "A1": {
+          "R1_train_bias_m": 0.2216,
+          "R1_held_median_err_m": -0.0116,
+          "R1_held_frame_rmse_m": 0.3442,
+          "R2_train_params": {
+            "weight_mode": "equal",
+            "identifiable": true,
+            "dof": 1,
+            "scale_a": 1.625008,
+            "offset_b_m": -2.6831,
+            "se_scale_a": 0.70947,
+            "se_offset_b_m": 2.7951,
+            "loc_rmse_m": 0.0714,
+            "residuals_m": [
+              0.0922,
+              -0.0102,
+              -0.0819
+            ]
+          },
+          "R2_held_median_err_m": -0.6418,
+          "R2_held_frame_rmse_m": 0.9792
+        },
+        "A2": {
+          "R1_train_bias_m": 0.2932,
+          "R1_held_median_err_m": -0.0132,
+          "R1_held_frame_rmse_m": 0.2527,
+          "R2_train_params": {
+            "weight_mode": "equal",
+            "identifiable": true,
+            "dof": 1,
+            "scale_a": 0.956298,
+            "offset_b_m": -0.118,
+            "se_scale_a": 0.16909,
+            "se_offset_b_m": 0.6788,
+            "loc_rmse_m": 0.0311,
+            "residuals_m": [
+              -0.0205,
+              -0.0234,
+              0.0439
+            ]
+          },
+          "R2_held_median_err_m": 0.0331,
+          "R2_held_frame_rmse_m": 0.2283
+        }
+      },
+      "r1_positioning_held_eval": {
+        "c_bilat": {
+          "evaluation_classification": "LOLO4_HOLD_P01",
+          "in_sample_fitted_on_p01": false,
+          "epochs_attempted": 7554,
+          "valid_fixes": 5869,
+          "availability_pct": 77.69,
+          "repeatability": {
+            "median_xy_m": [
+              1.1101,
+              1.2486
+            ],
+            "radial_rms_m": 0.4846,
+            "r50_m": 0.2989,
+            "r95_m": 1.0214
+          },
+          "timing": {
+            "update_rate_hz": 18.939,
+            "dt_ms_median": 37.045,
+            "dt_ms_p95": 122.003,
+            "jitter_std_ms": 34.458
+          },
+          "note": "Method C Bilateration",
+          "vs_ref": {
+            "ref_xy_m": [
+              1.0674,
+              1.296
+            ],
+            "bias_mean_dx_m": 0.0207,
+            "bias_mean_dy_m": -0.152,
+            "bias_mean_norm_m": 0.1534,
+            "bias_med_dx_m": 0.0427,
+            "bias_med_dy_m": -0.0474,
+            "rmse_m": 0.4969,
+            "mae_m": 0.3948,
+            "r50_err_m": 0.3011,
+            "r95_err_m": 1.0577
+          },
+          "status_counts": {
+            "INVALID": 1685,
+            "VALID": 5869
+          },
+          "rejection_rate_pct": 0.0,
+          "stale_rate_pct": 0.0,
+          "invalid_geometry_pct": 22.31,
+          "r95_definition": "95th percentile of Euclidean 2D error norm ||p_hat - p_ref||_2 across valid fixes.",
+          "measurement_age_ms": {
+            "median": 25.147,
+            "p95": 213.063,
+            "max": 249.108
+          }
+        },
+        "c_rob_bilat": {
+          "evaluation_classification": "LOLO4_HOLD_P01",
+          "in_sample_fitted_on_p01": false,
+          "epochs_attempted": 7554,
+          "valid_fixes": 5282,
+          "availability_pct": 69.92,
+          "repeatability": {
+            "median_xy_m": [
+              1.0717,
+              1.273
+            ],
+            "radial_rms_m": 0.4284,
+            "r50_m": 0.27,
+            "r95_m": 0.9153
+          },
+          "timing": {
+            "update_rate_hz": 17.044,
+            "dt_ms_median": 43.02,
+            "dt_ms_p95": 137.502,
+            "jitter_std_ms": 41.82
+          },
+          "note": "Method C Robust Bilateration",
+          "vs_ref": {
+            "ref_xy_m": [
+              1.0674,
+              1.296
+            ],
+            "bias_mean_dx_m": -0.0281,
+            "bias_mean_dy_m": -0.1084,
+            "bias_mean_norm_m": 0.112,
+            "bias_med_dx_m": 0.0043,
+            "bias_med_dy_m": -0.0229,
+            "rmse_m": 0.4333,
+            "mae_m": 0.3449,
+            "r50_err_m": 0.2699,
+            "r95_err_m": 0.9314
+          },
+          "status_counts": {
+            "OUTLIER_GATED": 2153,
+            "VALID": 5282,
+            "INVALID": 119
+          },
+          "rejection_rate_pct": 28.5,
+          "stale_rate_pct": 0.0,
+          "invalid_geometry_pct": 1.58,
+          "r95_definition": "95th percentile of Euclidean 2D error norm ||p_hat - p_ref||_2 across valid fixes.",
+          "measurement_age_ms": {
+            "median": 25.149,
+            "p95": 211.138,
+            "max": 249.108
+          }
+        },
+        "e_kf": {
+          "evaluation_classification": "LOLO4_HOLD_P01",
+          "in_sample_fitted_on_p01": false,
+          "epochs_attempted": 7554,
+          "valid_fixes": 5282,
+          "availability_pct": 69.92,
+          "repeatability": {
+            "median_xy_m": [
+              1.0437,
+              1.1912
+            ],
+            "radial_rms_m": 0.1359,
+            "r50_m": 0.0919,
+            "r95_m": 0.2695
+          },
+          "timing": {
+            "update_rate_hz": 17.044,
+            "dt_ms_median": 43.02,
+            "dt_ms_p95": 137.502,
+            "jitter_std_ms": 41.82
+          },
+          "note": "Method E UWB-Only CV KF (q=0.05)",
+          "vs_ref": {
+            "ref_xy_m": [
+              1.0674,
+              1.296
+            ],
+            "bias_mean_dx_m": -0.0256,
+            "bias_mean_dy_m": -0.1064,
+            "bias_mean_norm_m": 0.1095,
+            "bias_med_dx_m": -0.0237,
+            "bias_med_dy_m": -0.1048,
+            "rmse_m": 0.1745,
+            "mae_m": 0.1512,
+            "r50_err_m": 0.1334,
+            "r95_err_m": 0.3188
+          },
+          "status_counts": {
+            "SKIPPED": 2272,
+            "VALID": 5282
+          },
+          "rejection_rate_pct": 0.0,
+          "stale_rate_pct": 0.0,
+          "invalid_geometry_pct": 0.0,
+          "r95_definition": "95th percentile of Euclidean 2D error norm ||p_hat - p_ref||_2 across valid fixes.",
+          "measurement_age_ms": {
+            "median": 25.149,
+            "p95": 211.138,
+            "max": 249.108
+          }
+        }
+      }
+    },
+    {
+      "held_out": "P02",
+      "train_set": [
+        "P01",
+        "P03",
+        "P04"
+      ],
+      "range_held_eval": {
+        "A1": {
+          "R1_train_bias_m": 0.1748,
+          "R1_held_median_err_m": 0.1754,
+          "R1_held_frame_rmse_m": 0.2051,
+          "R2_train_params": {
+            "weight_mode": "equal",
+            "identifiable": true,
+            "dof": 1,
+            "scale_a": 1.059551,
+            "offset_b_m": -0.3905,
+            "se_scale_a": 0.04636,
+            "se_offset_b_m": 0.1695,
+            "loc_rmse_m": 0.0231,
+            "residuals_m": [
+              -0.006,
+              -0.0248,
+              0.0308
+            ]
+          },
+          "R2_held_median_err_m": 0.1907,
+          "R2_held_frame_rmse_m": 0.2209
+        },
+        "A2": {
+          "R1_train_bias_m": 0.2923,
+          "R1_held_median_err_m": -0.0095,
+          "R1_held_frame_rmse_m": 0.4213,
+          "R2_train_params": {
+            "weight_mode": "equal",
+            "identifiable": true,
+            "dof": 1,
+            "scale_a": 0.968153,
+            "offset_b_m": -0.1783,
+            "se_scale_a": 0.06401,
+            "se_offset_b_m": 0.231,
+            "loc_rmse_m": 0.029,
+            "residuals_m": [
+              0.0078,
+              -0.0388,
+              0.031
+            ]
+          },
+          "R2_held_median_err_m": -0.0306,
+          "R2_held_frame_rmse_m": 0.4179
+        }
+      },
+      "r1_positioning_held_eval": {
+        "c_bilat": {
+          "evaluation_classification": "LOLO4_HOLD_P02",
+          "in_sample_fitted_on_p01": false,
+          "epochs_attempted": 11965,
+          "valid_fixes": 11950,
+          "availability_pct": 99.87,
+          "repeatability": {
+            "median_xy_m": [
+              0.5523,
+              2.9482
+            ],
+            "radial_rms_m": 0.8401,
+            "r50_m": 0.2439,
+            "r95_m": 1.968
+          },
+          "timing": {
+            "update_rate_hz": 38.547,
+            "dt_ms_median": 25.504,
+            "dt_ms_p95": 26.02,
+            "jitter_std_ms": 5.663
+          },
+          "note": "Method C Bilateration",
+          "vs_ref": {
+            "ref_xy_m": [
+              0.2,
+              2.8
+            ],
+            "bias_mean_dx_m": 0.6038,
+            "bias_mean_dy_m": -0.0205,
+            "bias_mean_norm_m": 0.6041,
+            "bias_med_dx_m": 0.3523,
+            "bias_med_dy_m": 0.1482,
+            "rmse_m": 0.9894,
+            "mae_m": 0.7303,
+            "r50_err_m": 0.4246,
+            "r95_err_m": 2.2219
+          },
+          "status_counts": {
+            "VALID": 11950,
+            "INVALID": 15
+          },
+          "rejection_rate_pct": 0.0,
+          "stale_rate_pct": 0.0,
+          "invalid_geometry_pct": 0.13,
+          "r95_definition": "95th percentile of Euclidean 2D error norm ||p_hat - p_ref||_2 across valid fixes.",
+          "measurement_age_ms": {
+            "median": 173.98,
+            "p95": 246.943,
+            "max": 249.996
+          }
+        },
+        "c_rob_bilat": {
+          "evaluation_classification": "LOLO4_HOLD_P02",
+          "in_sample_fitted_on_p01": false,
+          "epochs_attempted": 11965,
+          "valid_fixes": 7651,
+          "availability_pct": 63.94,
+          "repeatability": {
+            "median_xy_m": [
+              0.4821,
+              2.9837
+            ],
+            "radial_rms_m": 0.1959,
+            "r50_m": 0.1168,
+            "r95_m": 0.4198
+          },
+          "timing": {
+            "update_rate_hz": 24.685,
+            "dt_ms_median": 26.001,
+            "dt_ms_p95": 124.975,
+            "jitter_std_ms": 37.251
+          },
+          "note": "Method C Robust Bilateration",
+          "vs_ref": {
+            "ref_xy_m": [
+              0.2,
+              2.8
+            ],
+            "bias_mean_dx_m": 0.2876,
+            "bias_mean_dy_m": 0.1783,
+            "bias_mean_norm_m": 0.3384,
+            "bias_med_dx_m": 0.2821,
+            "bias_med_dy_m": 0.1837,
+            "rmse_m": 0.3909,
+            "mae_m": 0.3616,
+            "r50_err_m": 0.3434,
+            "r95_err_m": 0.6496
+          },
+          "status_counts": {
+            "VALID": 7651,
+            "OUTLIER_GATED": 4314
+          },
+          "rejection_rate_pct": 36.06,
+          "stale_rate_pct": 0.0,
+          "invalid_geometry_pct": 0.0,
+          "r95_definition": "95th percentile of Euclidean 2D error norm ||p_hat - p_ref||_2 across valid fixes.",
+          "measurement_age_ms": {
+            "median": 168.959,
+            "p95": 246.971,
+            "max": 249.045
+          }
+        },
+        "e_kf": {
+          "evaluation_classification": "LOLO4_HOLD_P02",
+          "in_sample_fitted_on_p01": false,
+          "epochs_attempted": 11965,
+          "valid_fixes": 7651,
+          "availability_pct": 63.94,
+          "repeatability": {
+            "median_xy_m": [
+              0.4686,
+              2.9856
+            ],
+            "radial_rms_m": 0.0654,
+            "r50_m": 0.0295,
+            "r95_m": 0.1521
+          },
+          "timing": {
+            "update_rate_hz": 24.685,
+            "dt_ms_median": 26.001,
+            "dt_ms_p95": 124.975,
+            "jitter_std_ms": 37.251
+          },
+          "note": "Method E UWB-Only CV KF (q=0.05)",
+          "vs_ref": {
+            "ref_xy_m": [
+              0.2,
+              2.8
+            ],
+            "bias_mean_dx_m": 0.2845,
+            "bias_mean_dy_m": 0.1797,
+            "bias_mean_norm_m": 0.3365,
+            "bias_med_dx_m": 0.2686,
+            "bias_med_dy_m": 0.1856,
+            "rmse_m": 0.3424,
+            "mae_m": 0.3389,
+            "r50_err_m": 0.3272,
+            "r95_err_m": 0.4445
+          },
+          "status_counts": {
+            "VALID": 7651,
+            "SKIPPED": 4314
+          },
+          "rejection_rate_pct": 0.0,
+          "stale_rate_pct": 0.0,
+          "invalid_geometry_pct": 0.0,
+          "r95_definition": "95th percentile of Euclidean 2D error norm ||p_hat - p_ref||_2 across valid fixes.",
+          "measurement_age_ms": {
+            "median": 168.959,
+            "p95": 246.971,
+            "max": 249.045
+          }
+        }
+      }
+    },
+    {
+      "held_out": "P03",
+      "train_set": [
+        "P01",
+        "P02",
+        "P04"
+      ],
+      "range_held_eval": {
+        "A1": {
+          "R1_train_bias_m": 0.2506,
+          "R1_held_median_err_m": -0.1278,
+          "R1_held_frame_rmse_m": 0.5416,
+          "R2_train_params": {
+            "weight_mode": "equal",
+            "identifiable": true,
+            "dof": 1,
+            "scale_a": 0.931639,
+            "offset_b_m": -0.0076,
+            "se_scale_a": 0.1448,
+            "se_offset_b_m": 0.5187,
+            "loc_rmse_m": 0.064,
+            "residuals_m": [
+              0.0021,
+              0.0773,
+              -0.0794
+            ]
+          },
+          "R2_held_median_err_m": -0.1637,
+          "R2_held_frame_rmse_m": 0.5337
+        },
+        "A2": {
+          "R1_train_bias_m": 0.2998,
+          "R1_held_median_err_m": -0.0396,
+          "R1_held_frame_rmse_m": 0.1448,
+          "R2_train_params": {
+            "weight_mode": "equal",
+            "identifiable": true,
+            "dof": 1,
+            "scale_a": 0.982226,
+            "offset_b_m": -0.2335,
+            "se_scale_a": 0.04309,
+            "se_offset_b_m": 0.1625,
+            "loc_rmse_m": 0.0241,
+            "residuals_m": [
+              -0.006,
+              -0.0261,
+              0.0321
+            ]
+          },
+          "R2_held_median_err_m": -0.0407,
+          "R2_held_frame_rmse_m": 0.1429
+        }
+      },
+      "r1_positioning_held_eval": {
+        "c_bilat": {
+          "evaluation_classification": "LOLO4_HOLD_P03",
+          "in_sample_fitted_on_p01": false,
+          "epochs_attempted": 1692,
+          "valid_fixes": 1692,
+          "availability_pct": 100.0,
+          "repeatability": {
+            "median_xy_m": [
+              1.5807,
+              2.6708
+            ],
+            "radial_rms_m": 0.9079,
+            "r50_m": 0.4246,
+            "r95_m": 1.9481
+          },
+          "timing": {
+            "update_rate_hz": 5.459,
+            "dt_ms_median": 135.995,
+            "dt_ms_p95": 477.984,
+            "jitter_std_ms": 149.713
+          },
+          "note": "Method C Bilateration",
+          "vs_ref": {
+            "ref_xy_m": [
+              1.8,
+              2.8
+            ],
+            "bias_mean_dx_m": -0.5034,
+            "bias_mean_dy_m": -0.2928,
+            "bias_mean_norm_m": 0.5824,
+            "bias_med_dx_m": -0.2193,
+            "bias_med_dy_m": -0.1292,
+            "rmse_m": 1.0276,
+            "mae_m": 0.7411,
+            "r50_err_m": 0.4829,
+            "r95_err_m": 2.1998
+          },
+          "status_counts": {
+            "VALID": 1692
+          },
+          "rejection_rate_pct": 0.0,
+          "stale_rate_pct": 0.0,
+          "invalid_geometry_pct": 0.0,
+          "r95_definition": "95th percentile of Euclidean 2D error norm ||p_hat - p_ref||_2 across valid fixes.",
+          "measurement_age_ms": {
+            "median": 134.971,
+            "p95": 237.816,
+            "max": 249.975
+          }
+        },
+        "c_rob_bilat": {
+          "evaluation_classification": "LOLO4_HOLD_P03",
+          "in_sample_fitted_on_p01": false,
+          "epochs_attempted": 1692,
+          "valid_fixes": 1268,
+          "availability_pct": 74.94,
+          "repeatability": {
+            "median_xy_m": [
+              1.6722,
+              2.7212
+            ],
+            "radial_rms_m": 0.4995,
+            "r50_m": 0.2197,
+            "r95_m": 1.0298
+          },
+          "timing": {
+            "update_rate_hz": 4.092,
+            "dt_ms_median": 175.48,
+            "dt_ms_p95": 656.182,
+            "jitter_std_ms": 212.005
+          },
+          "note": "Method C Robust Bilateration",
+          "vs_ref": {
+            "ref_xy_m": [
+              1.8,
+              2.8
+            ],
+            "bias_mean_dx_m": -0.25,
+            "bias_mean_dy_m": -0.1103,
+            "bias_mean_norm_m": 0.2733,
+            "bias_med_dx_m": -0.1278,
+            "bias_med_dy_m": -0.0788,
+            "rmse_m": 0.5552,
+            "mae_m": 0.4105,
+            "r50_err_m": 0.2252,
+            "r95_err_m": 1.1683
+          },
+          "status_counts": {
+            "VALID": 1268,
+            "OUTLIER_GATED": 424
+          },
+          "rejection_rate_pct": 25.06,
+          "stale_rate_pct": 0.0,
+          "invalid_geometry_pct": 0.0,
+          "r95_definition": "95th percentile of Euclidean 2D error norm ||p_hat - p_ref||_2 across valid fixes.",
+          "measurement_age_ms": {
+            "median": 136.156,
+            "p95": 237.855,
+            "max": 249.975
+          }
+        },
+        "e_kf": {
+          "evaluation_classification": "LOLO4_HOLD_P03",
+          "in_sample_fitted_on_p01": false,
+          "epochs_attempted": 1692,
+          "valid_fixes": 1268,
+          "availability_pct": 74.94,
+          "repeatability": {
+            "median_xy_m": [
+              1.5653,
+              2.6952
+            ],
+            "radial_rms_m": 0.2576,
+            "r50_m": 0.1872,
+            "r95_m": 0.499
+          },
+          "timing": {
+            "update_rate_hz": 4.092,
+            "dt_ms_median": 175.48,
+            "dt_ms_p95": 656.182,
+            "jitter_std_ms": 212.005
+          },
+          "note": "Method E UWB-Only CV KF (q=0.05)",
+          "vs_ref": {
+            "ref_xy_m": [
+              1.8,
+              2.8
+            ],
+            "bias_mean_dx_m": -0.2564,
+            "bias_mean_dy_m": -0.1103,
+            "bias_mean_norm_m": 0.2791,
+            "bias_med_dx_m": -0.2347,
+            "bias_med_dy_m": -0.1048,
+            "rmse_m": 0.3791,
+            "mae_m": 0.313,
+            "r50_err_m": 0.2611,
+            "r95_err_m": 0.7016
+          },
+          "status_counts": {
+            "VALID": 1268,
+            "SKIPPED": 424
+          },
+          "rejection_rate_pct": 0.0,
+          "stale_rate_pct": 0.0,
+          "invalid_geometry_pct": 0.0,
+          "r95_definition": "95th percentile of Euclidean 2D error norm ||p_hat - p_ref||_2 across valid fixes.",
+          "measurement_age_ms": {
+            "median": 136.156,
+            "p95": 237.855,
+            "max": 249.975
+          }
+        }
+      }
+    },
+    {
+      "held_out": "P04",
+      "train_set": [
+        "P01",
+        "P02",
+        "P03"
+      ],
+      "range_held_eval": {
+        "A1": {
+          "R1_train_bias_m": 0.2277,
+          "R1_held_median_err_m": -0.036,
+          "R1_held_frame_rmse_m": 0.3104,
+          "R2_train_params": {
+            "weight_mode": "equal",
+            "identifiable": true,
+            "dof": 1,
+            "scale_a": 1.005568,
+            "offset_b_m": -0.2479,
+            "se_scale_a": 0.18664,
+            "se_offset_b_m": 0.684,
+            "loc_rmse_m": 0.0936,
+            "residuals_m": [
+              -0.0216,
+              0.1239,
+              -0.1024
+            ]
+          },
+          "R2_held_median_err_m": -0.0347,
+          "R2_held_frame_rmse_m": 0.3117
+        },
+        "A2": {
+          "R1_train_bias_m": 0.2743,
+          "R1_held_median_err_m": 0.0624,
+          "R1_held_frame_rmse_m": 0.1451,
+          "R2_train_params": {
+            "weight_mode": "equal",
+            "identifiable": true,
+            "dof": 1,
+            "scale_a": 1.001125,
+            "offset_b_m": -0.2784,
+            "se_scale_a": 0.01878,
+            "se_offset_b_m": 0.0695,
+            "loc_rmse_m": 0.01,
+            "residuals_m": [
+              0.0049,
+              0.0091,
+              -0.014
+            ]
+          },
+          "R2_held_median_err_m": 0.0628,
+          "R2_held_frame_rmse_m": 0.1454
+        }
+      },
+      "r1_positioning_held_eval": {
+        "c_bilat": {
+          "evaluation_classification": "LOLO4_HOLD_P04",
+          "in_sample_fitted_on_p01": false,
+          "epochs_attempted": 430,
+          "valid_fixes": 429,
+          "availability_pct": 99.77,
+          "repeatability": {
+            "median_xy_m": [
+              0.809,
+              2.8008
+            ],
+            "radial_rms_m": 0.645,
+            "r50_m": 0.22,
+            "r95_m": 1.5263
+          },
+          "timing": {
+            "update_rate_hz": 1.382,
+            "dt_ms_median": 487.716,
+            "dt_ms_p95": 2138.374,
+            "jitter_std_ms": 752.243
+          },
+          "note": "Method C Bilateration",
+          "vs_ref": {
+            "ref_xy_m": [
+              1.0,
+              2.8
+            ],
+            "bias_mean_dx_m": -0.2476,
+            "bias_mean_dy_m": -0.1054,
+            "bias_mean_norm_m": 0.2691,
+            "bias_med_dx_m": -0.191,
+            "bias_med_dy_m": 0.0008,
+            "rmse_m": 0.6884,
+            "mae_m": 0.493,
+            "r50_err_m": 0.2857,
+            "r95_err_m": 1.4516
+          },
+          "status_counts": {
+            "VALID": 429,
+            "INVALID": 1
+          },
+          "rejection_rate_pct": 0.0,
+          "stale_rate_pct": 0.0,
+          "invalid_geometry_pct": 0.23,
+          "r95_definition": "95th percentile of Euclidean 2D error norm ||p_hat - p_ref||_2 across valid fixes.",
+          "measurement_age_ms": {
+            "median": 226.1,
+            "p95": 240.675,
+            "max": 249.997
+          }
+        },
+        "c_rob_bilat": {
+          "evaluation_classification": "LOLO4_HOLD_P04",
+          "in_sample_fitted_on_p01": false,
+          "epochs_attempted": 430,
+          "valid_fixes": 288,
+          "availability_pct": 66.98,
+          "repeatability": {
+            "median_xy_m": [
+              0.8464,
+              2.8159
+            ],
+            "radial_rms_m": 0.207,
+            "r50_m": 0.1216,
+            "r95_m": 0.4669
+          },
+          "timing": {
+            "update_rate_hz": 0.928,
+            "dt_ms_median": 751.446,
+            "dt_ms_p95": 3312.846,
+            "jitter_std_ms": 1097.087
+          },
+          "note": "Method C Robust Bilateration",
+          "vs_ref": {
+            "ref_xy_m": [
+              1.0,
+              2.8
+            ],
+            "bias_mean_dx_m": -0.1615,
+            "bias_mean_dy_m": 0.0132,
+            "bias_mean_norm_m": 0.162,
+            "bias_med_dx_m": -0.1536,
+            "bias_med_dy_m": 0.0159,
+            "rmse_m": 0.2627,
+            "mae_m": 0.2186,
+            "r50_err_m": 0.1928,
+            "r95_err_m": 0.4981
+          },
+          "status_counts": {
+            "VALID": 288,
+            "OUTLIER_GATED": 142
+          },
+          "rejection_rate_pct": 33.02,
+          "stale_rate_pct": 0.0,
+          "invalid_geometry_pct": 0.0,
+          "r95_definition": "95th percentile of Euclidean 2D error norm ||p_hat - p_ref||_2 across valid fixes.",
+          "measurement_age_ms": {
+            "median": 227.092,
+            "p95": 241.075,
+            "max": 249.997
+          }
+        },
+        "e_kf": {
+          "evaluation_classification": "LOLO4_HOLD_P04",
+          "in_sample_fitted_on_p01": false,
+          "epochs_attempted": 430,
+          "valid_fixes": 288,
+          "availability_pct": 66.98,
+          "repeatability": {
+            "median_xy_m": [
+              0.8419,
+              2.8139
+            ],
+            "radial_rms_m": 0.1636,
+            "r50_m": 0.1017,
+            "r95_m": 0.321
+          },
+          "timing": {
+            "update_rate_hz": 0.928,
+            "dt_ms_median": 751.446,
+            "dt_ms_p95": 3312.846,
+            "jitter_std_ms": 1097.087
+          },
+          "note": "Method E UWB-Only CV KF (q=0.05)",
+          "vs_ref": {
+            "ref_xy_m": [
+              1.0,
+              2.8
+            ],
+            "bias_mean_dx_m": -0.1605,
+            "bias_mean_dy_m": 0.0118,
+            "bias_mean_norm_m": 0.161,
+            "bias_med_dx_m": -0.1581,
+            "bias_med_dy_m": 0.0139,
+            "rmse_m": 0.2295,
+            "mae_m": 0.1954,
+            "r50_err_m": 0.1761,
+            "r95_err_m": 0.416
+          },
+          "status_counts": {
+            "VALID": 288,
+            "SKIPPED": 142
+          },
+          "rejection_rate_pct": 0.0,
+          "stale_rate_pct": 0.0,
+          "invalid_geometry_pct": 0.0,
+          "r95_definition": "95th percentile of Euclidean 2D error norm ||p_hat - p_ref||_2 across valid fixes.",
+          "measurement_age_ms": {
+            "median": 227.092,
+            "p95": 241.075,
+            "max": 249.997
+          }
+        }
+      }
+    }
+  ],
+  "lolo_y2p80_phase_folds": [
+    {
+      "held_out": "P02",
+      "train_set": [
+        "P03",
+        "P04"
+      ],
+      "phase_held_eval": {
+        "A1": {
+          "K_deg": 140.0,
+          "phi0_deg": 53.322,
+          "pred_deg": 61.25,
+          "actual_deg": 55.2536,
+          "err_deg": -6.0
+        },
+        "A2": {
+          "K_deg": 167.0,
+          "phi0_deg": 1.959,
+          "pred_deg": -74.0,
+          "actual_deg": -68.5661,
+          "err_deg": 5.44
+        }
+      },
+      "positioning_held_eval": {
+        "c_rob_bilat": {
+          "evaluation_classification": "LOLO_Y280_HOLD_P02",
+          "in_sample_fitted_on_p01": false,
+          "epochs_attempted": 11965,
+          "valid_fixes": 7651,
+          "availability_pct": 63.94,
+          "repeatability": {
+            "median_xy_m": [
+              0.5264,
+              2.9984
+            ],
+            "radial_rms_m": 0.196,
+            "r50_m": 0.1168,
+            "r95_m": 0.4197
+          },
+          "timing": {
+            "update_rate_hz": 24.685,
+            "dt_ms_median": 26.001,
+            "dt_ms_p95": 124.975,
+            "jitter_std_ms": 37.251
+          },
+          "note": "Method C Robust Bilateration",
+          "vs_ref": {
+            "ref_xy_m": [
+              0.2,
+              2.8
+            ],
+            "bias_mean_dx_m": 0.3324,
+            "bias_mean_dy_m": 0.1924,
+            "bias_mean_norm_m": 0.3841,
+            "bias_med_dx_m": 0.3264,
+            "bias_med_dy_m": 0.1984,
+            "rmse_m": 0.4311,
+            "mae_m": 0.4031,
+            "r50_err_m": 0.3892,
+            "r95_err_m": 0.6951
+          },
+          "status_counts": {
+            "VALID": 7651,
+            "OUTLIER_GATED": 4314
+          },
+          "rejection_rate_pct": 36.06,
+          "stale_rate_pct": 0.0,
+          "invalid_geometry_pct": 0.0,
+          "r95_definition": "95th percentile of Euclidean 2D error norm ||p_hat - p_ref||_2 across valid fixes.",
+          "measurement_age_ms": {
+            "median": 168.959,
+            "p95": 246.971,
+            "max": 249.045
+          }
+        },
+        "b_a1": {
+          "evaluation_classification": "LOLO_Y280_HOLD_P02",
+          "in_sample_fitted_on_p01": false,
+          "epochs_attempted": 11970,
+          "valid_fixes": 11968,
+          "availability_pct": 99.98,
+          "repeatability": {
+            "median_xy_m": [
+              0.0697,
+              3.0326
+            ],
+            "radial_rms_m": 0.298,
+            "r50_m": 0.1972,
+            "r95_m": 0.5617
+          },
+          "timing": {
+            "update_rate_hz": 38.605,
+            "dt_ms_median": 25.029,
+            "dt_ms_p95": 26.017,
+            "jitter_std_ms": 5.195
+          },
+          "note": "Method B A1",
+          "vs_ref": {
+            "ref_xy_m": [
+              0.2,
+              2.8
+            ],
+            "bias_mean_dx_m": -0.1497,
+            "bias_mean_dy_m": 0.2041,
+            "bias_mean_norm_m": 0.2531,
+            "bias_med_dx_m": -0.1303,
+            "bias_med_dy_m": 0.2326,
+            "rmse_m": 0.3895,
+            "mae_m": 0.3551,
+            "r50_err_m": 0.3226,
+            "r95_err_m": 0.6506
+          },
+          "status_counts": {
+            "VALID": 11968,
+            "INVALID": 2
+          },
+          "rejection_rate_pct": 0.0,
+          "stale_rate_pct": 0.0,
+          "invalid_geometry_pct": 0.02,
+          "r95_definition": "95th percentile of Euclidean 2D error norm ||p_hat - p_ref||_2 across valid fixes."
+        },
+        "b_a2": {
+          "evaluation_classification": "LOLO_Y280_HOLD_P02",
+          "in_sample_fitted_on_p01": false,
+          "epochs_attempted": 11986,
+          "valid_fixes": 11964,
+          "availability_pct": 99.82,
+          "repeatability": {
+            "median_xy_m": [
+              0.4197,
+              2.8071
+            ],
+            "radial_rms_m": 0.5985,
+            "r50_m": 0.3194,
+            "r95_m": 1.2786
+          },
+          "timing": {
+            "update_rate_hz": 38.593,
+            "dt_ms_median": 25.036,
+            "dt_ms_p95": 26.017,
+            "jitter_std_ms": 6.14
+          },
+          "note": "Method B A2",
+          "vs_ref": {
+            "ref_xy_m": [
+              0.2,
+              2.8
+            ],
+            "bias_mean_dx_m": 0.2096,
+            "bias_mean_dy_m": -0.1779,
+            "bias_mean_norm_m": 0.2749,
+            "bias_med_dx_m": 0.2197,
+            "bias_med_dy_m": 0.0071,
+            "rmse_m": 0.632,
+            "mae_m": 0.4885,
+            "r50_err_m": 0.365,
+            "r95_err_m": 1.3345
+          },
+          "status_counts": {
+            "VALID": 11964,
+            "INVALID": 22
+          },
+          "rejection_rate_pct": 0.0,
+          "stale_rate_pct": 0.0,
+          "invalid_geometry_pct": 0.18,
+          "r95_definition": "95th percentile of Euclidean 2D error norm ||p_hat - p_ref||_2 across valid fixes."
+        },
+        "d_rob_wls": {
+          "evaluation_classification": "LOLO_Y280_HOLD_P02",
+          "in_sample_fitted_on_p01": false,
+          "epochs_attempted": 11965,
+          "valid_fixes": 7651,
+          "availability_pct": 63.94,
+          "repeatability": {
+            "median_xy_m": [
+              0.2787,
+              3.0047
+            ],
+            "radial_rms_m": 0.1507,
+            "r50_m": 0.1114,
+            "r95_m": 0.2809
+          },
+          "timing": {
+            "update_rate_hz": 24.685,
+            "dt_ms_median": 26.001,
+            "dt_ms_p95": 124.975,
+            "jitter_std_ms": 37.251
+          },
+          "note": "Method D Robust Joint WLS",
+          "vs_ref": {
+            "ref_xy_m": [
+              0.2,
+              2.8
+            ],
+            "bias_mean_dx_m": 0.0743,
+            "bias_mean_dy_m": 0.2009,
+            "bias_mean_norm_m": 0.2142,
+            "bias_med_dx_m": 0.0787,
+            "bias_med_dy_m": 0.2047,
+            "rmse_m": 0.2618,
+            "mae_m": 0.252,
+            "r50_err_m": 0.2476,
+            "r95_err_m": 0.3742
+          },
+          "status_counts": {
+            "VALID": 7651,
+            "OUTLIER_GATED": 4314
+          },
+          "rejection_rate_pct": 36.06,
+          "stale_rate_pct": 0.0,
+          "invalid_geometry_pct": 0.0,
+          "r95_definition": "95th percentile of Euclidean 2D error norm ||p_hat - p_ref||_2 across valid fixes.",
+          "measurement_age_ms": {
+            "median": 168.959,
+            "p95": 246.971,
+            "max": 249.045
+          }
+        },
+        "e_kf": {
+          "evaluation_classification": "LOLO_Y280_HOLD_P02",
+          "in_sample_fitted_on_p01": false,
+          "epochs_attempted": 11965,
+          "valid_fixes": 7651,
+          "availability_pct": 63.94,
+          "repeatability": {
+            "median_xy_m": [
+              0.5135,
+              3.0
+            ],
+            "radial_rms_m": 0.0655,
+            "r50_m": 0.0295,
+            "r95_m": 0.1524
+          },
+          "timing": {
+            "update_rate_hz": 24.685,
+            "dt_ms_median": 26.001,
+            "dt_ms_p95": 124.975,
+            "jitter_std_ms": 37.251
+          },
+          "note": "Method E UWB-Only CV KF (q=0.05)",
+          "vs_ref": {
+            "ref_xy_m": [
+              0.2,
+              2.8
+            ],
+            "bias_mean_dx_m": 0.3293,
+            "bias_mean_dy_m": 0.1939,
+            "bias_mean_norm_m": 0.3821,
+            "bias_med_dx_m": 0.3135,
+            "bias_med_dy_m": 0.2,
+            "rmse_m": 0.3873,
+            "mae_m": 0.3842,
+            "r50_err_m": 0.3724,
+            "r95_err_m": 0.4907
+          },
+          "status_counts": {
+            "VALID": 7651,
+            "SKIPPED": 4314
+          },
+          "rejection_rate_pct": 0.0,
+          "stale_rate_pct": 0.0,
+          "invalid_geometry_pct": 0.0,
+          "r95_definition": "95th percentile of Euclidean 2D error norm ||p_hat - p_ref||_2 across valid fixes.",
+          "measurement_age_ms": {
+            "median": 168.959,
+            "p95": 246.971,
+            "max": 249.045
+          }
+        }
+      }
+    },
+    {
+      "held_out": "P03",
+      "train_set": [
+        "P02",
+        "P04"
+      ],
+      "phase_held_eval": {
+        "A1": {
+          "K_deg": 168.0,
+          "phi0_deg": 45.716,
+          "pred_deg": 122.13,
+          "actual_deg": 116.9825,
+          "err_deg": -5.15
+        },
+        "A2": {
+          "K_deg": 137.0,
+          "phi0_deg": -6.236,
+          "pred_deg": -14.0,
+          "actual_deg": -7.5102,
+          "err_deg": 6.49
+        }
+      },
+      "positioning_held_eval": {
+        "c_rob_bilat": {
+          "evaluation_classification": "LOLO_Y280_HOLD_P03",
+          "in_sample_fitted_on_p01": false,
+          "epochs_attempted": 1692,
+          "valid_fixes": 1268,
+          "availability_pct": 74.94,
+          "repeatability": {
+            "median_xy_m": [
+              1.6504,
+              2.7072
+            ],
+            "radial_rms_m": 0.4977,
+            "r50_m": 0.2186,
+            "r95_m": 1.0268
+          },
+          "timing": {
+            "update_rate_hz": 4.092,
+            "dt_ms_median": 175.48,
+            "dt_ms_p95": 656.182,
+            "jitter_std_ms": 212.005
+          },
+          "note": "Method C Robust Bilateration",
+          "vs_ref": {
+            "ref_xy_m": [
+              1.8,
+              2.8
+            ],
+            "bias_mean_dx_m": -0.2712,
+            "bias_mean_dy_m": -0.1266,
+            "bias_mean_norm_m": 0.2993,
+            "bias_med_dx_m": -0.1496,
+            "bias_med_dy_m": -0.0928,
+            "rmse_m": 0.5669,
+            "mae_m": 0.4245,
+            "r50_err_m": 0.2398,
+            "r95_err_m": 1.1912
+          },
+          "status_counts": {
+            "VALID": 1268,
+            "OUTLIER_GATED": 424
+          },
+          "rejection_rate_pct": 25.06,
+          "stale_rate_pct": 0.0,
+          "invalid_geometry_pct": 0.0,
+          "r95_definition": "95th percentile of Euclidean 2D error norm ||p_hat - p_ref||_2 across valid fixes.",
+          "measurement_age_ms": {
+            "median": 136.156,
+            "p95": 237.855,
+            "max": 249.975
+          }
+        },
+        "b_a1": {
+          "evaluation_classification": "LOLO_Y280_HOLD_P03",
+          "in_sample_fitted_on_p01": false,
+          "epochs_attempted": 2443,
+          "valid_fixes": 2441,
+          "availability_pct": 99.92,
+          "repeatability": {
+            "median_xy_m": [
+              1.5454,
+              2.5734
+            ],
+            "radial_rms_m": 0.7576,
+            "r50_m": 0.4356,
+            "r95_m": 1.5453
+          },
+          "timing": {
+            "update_rate_hz": 7.877,
+            "dt_ms_median": 89.997,
+            "dt_ms_p95": 338.396,
+            "jitter_std_ms": 107.725
+          },
+          "note": "Method B A1",
+          "vs_ref": {
+            "ref_xy_m": [
+              1.8,
+              2.8
+            ],
+            "bias_mean_dx_m": -0.3009,
+            "bias_mean_dy_m": -0.4006,
+            "bias_mean_norm_m": 0.5011,
+            "bias_med_dx_m": -0.2546,
+            "bias_med_dy_m": -0.2266,
+            "rmse_m": 0.8903,
+            "mae_m": 0.6747,
+            "r50_err_m": 0.4919,
+            "r95_err_m": 1.8348
+          },
+          "status_counts": {
+            "VALID": 2441,
+            "INVALID": 2
+          },
+          "rejection_rate_pct": 0.0,
+          "stale_rate_pct": 0.0,
+          "invalid_geometry_pct": 0.08,
+          "r95_definition": "95th percentile of Euclidean 2D error norm ||p_hat - p_ref||_2 across valid fixes."
+        },
+        "b_a2": {
+          "evaluation_classification": "LOLO_Y280_HOLD_P03",
+          "in_sample_fitted_on_p01": false,
+          "epochs_attempted": 1819,
+          "valid_fixes": 1819,
+          "availability_pct": 100.0,
+          "repeatability": {
+            "median_xy_m": [
+              2.0573,
+              2.7247
+            ],
+            "radial_rms_m": 0.4732,
+            "r50_m": 0.2702,
+            "r95_m": 0.9237
+          },
+          "timing": {
+            "update_rate_hz": 5.866,
+            "dt_ms_median": 123.91,
+            "dt_ms_p95": 482.012,
+            "jitter_std_ms": 154.01
+          },
+          "note": "Method B A2",
+          "vs_ref": {
+            "ref_xy_m": [
+              1.8,
+              2.8
+            ],
+            "bias_mean_dx_m": 0.1664,
+            "bias_mean_dy_m": -0.1147,
+            "bias_mean_norm_m": 0.2022,
+            "bias_med_dx_m": 0.2573,
+            "bias_med_dy_m": -0.0753,
+            "rmse_m": 0.505,
+            "mae_m": 0.4287,
+            "r50_err_m": 0.3826,
+            "r95_err_m": 0.9319
+          },
+          "status_counts": {
+            "VALID": 1819
+          },
+          "rejection_rate_pct": 0.0,
+          "stale_rate_pct": 0.0,
+          "invalid_geometry_pct": 0.0,
+          "r95_definition": "95th percentile of Euclidean 2D error norm ||p_hat - p_ref||_2 across valid fixes."
+        },
+        "d_rob_wls": {
+          "evaluation_classification": "LOLO_Y280_HOLD_P03",
+          "in_sample_fitted_on_p01": false,
+          "epochs_attempted": 1692,
+          "valid_fixes": 1268,
+          "availability_pct": 74.94,
+          "repeatability": {
+            "median_xy_m": [
+              1.7507,
+              2.7246
+            ],
+            "radial_rms_m": 0.3136,
+            "r50_m": 0.1858,
+            "r95_m": 0.5593
+          },
+          "timing": {
+            "update_rate_hz": 4.092,
+            "dt_ms_median": 175.48,
+            "dt_ms_p95": 656.182,
+            "jitter_std_ms": 212.005
+          },
+          "note": "Method D Robust Joint WLS",
+          "vs_ref": {
+            "ref_xy_m": [
+              1.8,
+              2.8
+            ],
+            "bias_mean_dx_m": -0.0807,
+            "bias_mean_dy_m": -0.0799,
+            "bias_mean_norm_m": 0.1135,
+            "bias_med_dx_m": -0.0493,
+            "bias_med_dy_m": -0.0754,
+            "rmse_m": 0.332,
+            "mae_m": 0.2509,
+            "r50_err_m": 0.1948,
+            "r95_err_m": 0.5936
+          },
+          "status_counts": {
+            "VALID": 1268,
+            "OUTLIER_GATED": 424
+          },
+          "rejection_rate_pct": 25.06,
+          "stale_rate_pct": 0.0,
+          "invalid_geometry_pct": 0.0,
+          "r95_definition": "95th percentile of Euclidean 2D error norm ||p_hat - p_ref||_2 across valid fixes.",
+          "measurement_age_ms": {
+            "median": 136.156,
+            "p95": 237.855,
+            "max": 249.975
+          }
+        },
+        "e_kf": {
+          "evaluation_classification": "LOLO_Y280_HOLD_P03",
+          "in_sample_fitted_on_p01": false,
+          "epochs_attempted": 1692,
+          "valid_fixes": 1268,
+          "availability_pct": 74.94,
+          "repeatability": {
+            "median_xy_m": [
+              1.5439,
+              2.6785
+            ],
+            "radial_rms_m": 0.2567,
+            "r50_m": 0.1866,
+            "r95_m": 0.4972
+          },
+          "timing": {
+            "update_rate_hz": 4.092,
+            "dt_ms_median": 175.48,
+            "dt_ms_p95": 656.182,
+            "jitter_std_ms": 212.005
+          },
+          "note": "Method E UWB-Only CV KF (q=0.05)",
+          "vs_ref": {
+            "ref_xy_m": [
+              1.8,
+              2.8
+            ],
+            "bias_mean_dx_m": -0.2774,
+            "bias_mean_dy_m": -0.1267,
+            "bias_mean_norm_m": 0.305,
+            "bias_med_dx_m": -0.2561,
+            "bias_med_dy_m": -0.1215,
+            "rmse_m": 0.398,
+            "mae_m": 0.3337,
+            "r50_err_m": 0.2868,
+            "r95_err_m": 0.7255
+          },
+          "status_counts": {
+            "VALID": 1268,
+            "SKIPPED": 424
+          },
+          "rejection_rate_pct": 0.0,
+          "stale_rate_pct": 0.0,
+          "invalid_geometry_pct": 0.0,
+          "r95_definition": "95th percentile of Euclidean 2D error norm ||p_hat - p_ref||_2 across valid fixes.",
+          "measurement_age_ms": {
+            "median": 136.156,
+            "p95": 237.855,
+            "max": 249.975
+          }
+        }
+      }
+    },
+    {
+      "held_out": "P04",
+      "train_set": [
+        "P02",
+        "P03"
+      ],
+      "phase_held_eval": {
+        "A1": {
+          "K_deg": 155.0,
+          "phi0_deg": 46.475,
+          "pred_deg": 88.79,
+          "actual_deg": 91.5588,
+          "err_deg": 2.77
+        },
+        "A2": {
+          "K_deg": 153.5,
+          "phi0_deg": 1.221,
+          "pred_deg": -40.68,
+          "actual_deg": -43.6214,
+          "err_deg": -2.94
+        }
+      },
+      "positioning_held_eval": {
+        "c_rob_bilat": {
+          "evaluation_classification": "LOLO_Y280_HOLD_P04",
+          "in_sample_fitted_on_p01": false,
+          "epochs_attempted": 430,
+          "valid_fixes": 288,
+          "availability_pct": 66.98,
+          "repeatability": {
+            "median_xy_m": [
+              0.8252,
+              2.8102
+            ],
+            "radial_rms_m": 0.207,
+            "r50_m": 0.1216,
+            "r95_m": 0.467
+          },
+          "timing": {
+            "update_rate_hz": 0.928,
+            "dt_ms_median": 751.446,
+            "dt_ms_p95": 3312.846,
+            "jitter_std_ms": 1097.087
+          },
+          "note": "Method C Robust Bilateration",
+          "vs_ref": {
+            "ref_xy_m": [
+              1.0,
+              2.8
+            ],
+            "bias_mean_dx_m": -0.1827,
+            "bias_mean_dy_m": 0.0081,
+            "bias_mean_norm_m": 0.1828,
+            "bias_med_dx_m": -0.1748,
+            "bias_med_dy_m": 0.0102,
+            "rmse_m": 0.2761,
+            "mae_m": 0.232,
+            "r50_err_m": 0.2077,
+            "r95_err_m": 0.5192
+          },
+          "status_counts": {
+            "VALID": 288,
+            "OUTLIER_GATED": 142
+          },
+          "rejection_rate_pct": 33.02,
+          "stale_rate_pct": 0.0,
+          "invalid_geometry_pct": 0.0,
+          "r95_definition": "95th percentile of Euclidean 2D error norm ||p_hat - p_ref||_2 across valid fixes.",
+          "measurement_age_ms": {
+            "median": 227.092,
+            "p95": 241.075,
+            "max": 249.997
+          }
+        },
+        "b_a1": {
+          "evaluation_classification": "LOLO_Y280_HOLD_P04",
+          "in_sample_fitted_on_p01": false,
+          "epochs_attempted": 430,
+          "valid_fixes": 430,
+          "availability_pct": 100.0,
+          "repeatability": {
+            "median_xy_m": [
+              1.0371,
+              2.7093
+            ],
+            "radial_rms_m": 0.44,
+            "r50_m": 0.2757,
+            "r95_m": 0.88
+          },
+          "timing": {
+            "update_rate_hz": 1.385,
+            "dt_ms_median": 489.027,
+            "dt_ms_p95": 2140.558,
+            "jitter_std_ms": 744.435
+          },
+          "note": "Method B A1",
+          "vs_ref": {
+            "ref_xy_m": [
+              1.0,
+              2.8
+            ],
+            "bias_mean_dx_m": 0.0352,
+            "bias_mean_dy_m": -0.1749,
+            "bias_mean_norm_m": 0.1784,
+            "bias_med_dx_m": 0.0371,
+            "bias_med_dy_m": -0.0907,
+            "rmse_m": 0.4673,
+            "mae_m": 0.3605,
+            "r50_err_m": 0.2866,
+            "r95_err_m": 0.9736
+          },
+          "status_counts": {
+            "VALID": 430
+          },
+          "rejection_rate_pct": 0.0,
+          "stale_rate_pct": 0.0,
+          "invalid_geometry_pct": 0.0,
+          "r95_definition": "95th percentile of Euclidean 2D error norm ||p_hat - p_ref||_2 across valid fixes."
+        },
+        "b_a2": {
+          "evaluation_classification": "LOLO_Y280_HOLD_P04",
+          "in_sample_fitted_on_p01": false,
+          "epochs_attempted": 12305,
+          "valid_fixes": 12305,
+          "availability_pct": 100.0,
+          "repeatability": {
+            "median_xy_m": [
+              1.0179,
+              2.8553
+            ],
+            "radial_rms_m": 0.4095,
+            "r50_m": 0.282,
+            "r95_m": 0.7364
+          },
+          "timing": {
+            "update_rate_hz": 39.692,
+            "dt_ms_median": 25.002,
+            "dt_ms_p95": 25.999,
+            "jitter_std_ms": 1.261
+          },
+          "note": "Method B A2",
+          "vs_ref": {
+            "ref_xy_m": [
+              1.0,
+              2.8
+            ],
+            "bias_mean_dx_m": -0.0846,
+            "bias_mean_dy_m": 0.0056,
+            "bias_mean_norm_m": 0.0848,
+            "bias_med_dx_m": 0.0179,
+            "bias_med_dy_m": 0.0553,
+            "rmse_m": 0.4024,
+            "mae_m": 0.3417,
+            "r50_err_m": 0.3001,
+            "r95_err_m": 0.7006
+          },
+          "status_counts": {
+            "VALID": 12305
+          },
+          "rejection_rate_pct": 0.0,
+          "stale_rate_pct": 0.0,
+          "invalid_geometry_pct": 0.0,
+          "r95_definition": "95th percentile of Euclidean 2D error norm ||p_hat - p_ref||_2 across valid fixes."
+        },
+        "d_rob_wls": {
+          "evaluation_classification": "LOLO_Y280_HOLD_P04",
+          "in_sample_fitted_on_p01": false,
+          "epochs_attempted": 430,
+          "valid_fixes": 288,
+          "availability_pct": 66.98,
+          "repeatability": {
+            "median_xy_m": [
+              0.9664,
+              2.8382
+            ],
+            "radial_rms_m": 0.1446,
+            "r50_m": 0.1144,
+            "r95_m": 0.2563
+          },
+          "timing": {
+            "update_rate_hz": 0.928,
+            "dt_ms_median": 751.446,
+            "dt_ms_p95": 3312.846,
+            "jitter_std_ms": 1097.087
+          },
+          "note": "Method D Robust Joint WLS",
+          "vs_ref": {
+            "ref_xy_m": [
+              1.0,
+              2.8
+            ],
+            "bias_mean_dx_m": -0.0452,
+            "bias_mean_dy_m": 0.0403,
+            "bias_mean_norm_m": 0.0606,
+            "bias_med_dx_m": -0.0336,
+            "bias_med_dy_m": 0.0382,
+            "rmse_m": 0.1563,
+            "mae_m": 0.1365,
+            "r50_err_m": 0.1274,
+            "r95_err_m": 0.2716
+          },
+          "status_counts": {
+            "VALID": 288,
+            "OUTLIER_GATED": 142
+          },
+          "rejection_rate_pct": 33.02,
+          "stale_rate_pct": 0.0,
+          "invalid_geometry_pct": 0.0,
+          "r95_definition": "95th percentile of Euclidean 2D error norm ||p_hat - p_ref||_2 across valid fixes.",
+          "measurement_age_ms": {
+            "median": 227.092,
+            "p95": 241.075,
+            "max": 249.997
+          }
+        },
+        "e_kf": {
+          "evaluation_classification": "LOLO_Y280_HOLD_P04",
+          "in_sample_fitted_on_p01": false,
+          "epochs_attempted": 430,
+          "valid_fixes": 288,
+          "availability_pct": 66.98,
+          "repeatability": {
+            "median_xy_m": [
+              0.8206,
+              2.8091
+            ],
+            "radial_rms_m": 0.1637,
+            "r50_m": 0.1017,
+            "r95_m": 0.3212
+          },
+          "timing": {
+            "update_rate_hz": 0.928,
+            "dt_ms_median": 751.446,
+            "dt_ms_p95": 3312.846,
+            "jitter_std_ms": 1097.087
+          },
+          "note": "Method E UWB-Only CV KF (q=0.05)",
+          "vs_ref": {
+            "ref_xy_m": [
+              1.0,
+              2.8
+            ],
+            "bias_mean_dx_m": -0.1817,
+            "bias_mean_dy_m": 0.0067,
+            "bias_mean_norm_m": 0.1818,
+            "bias_med_dx_m": -0.1794,
+            "bias_med_dy_m": 0.0091,
+            "rmse_m": 0.2446,
+            "mae_m": 0.2103,
+            "r50_err_m": 0.1868,
+            "r95_err_m": 0.4372
+          },
+          "status_counts": {
+            "VALID": 288,
+            "SKIPPED": 142
+          },
+          "rejection_rate_pct": 0.0,
+          "stale_rate_pct": 0.0,
+          "invalid_geometry_pct": 0.0,
+          "r95_definition": "95th percentile of Euclidean 2D error norm ||p_hat - p_ref||_2 across valid fixes.",
+          "measurement_age_ms": {
+            "median": 227.092,
+            "p95": 241.075,
+            "max": 249.997
+          }
+        }
+      }
+    }
+  ],
+  "pairing_skew_sensitivity_all4": {
+    "P01": {
+      "250ms": {
+        "pairs": 7554,
+        "pct_of_min_anchor": 100.0,
+        "pair_rate_hz": 24.372,
+        "abs_skew_median_ms": 25.144,
+        "abs_skew_p95_ms": 211.107,
+        "greedy_stat": {
+          "total_paired_le_250ms": 7554,
+          "tight_paired_le_10ms": 2732,
+          "a1_count": 7634,
+          "a2_count": 7554,
+          "skew_us_signed_median": -25093.0,
+          "skew_us_abs_median": 25144.0,
+          "distance_residual_pearson_r": -0.1182,
+          "pdoa_residual_pearson_r": 0.0166
+        }
+      },
+      "100ms": {
+        "pairs": 7550,
+        "pct_of_min_anchor": 99.95,
+        "pair_rate_hz": 24.359,
+        "abs_skew_median_ms": 0.112,
+        "abs_skew_p95_ms": 75.044,
+        "greedy_stat": {
+          "total_paired_le_250ms": 7550,
+          "tight_paired_le_10ms": 6476,
+          "a1_count": 7634,
+          "a2_count": 7554,
+          "skew_us_signed_median": -109.0,
+          "skew_us_abs_median": 112.0,
+          "distance_residual_pearson_r": -0.2824,
+          "pdoa_residual_pearson_r": 0.0419
+        }
+      },
+      "50ms": {
+        "pairs": 7548,
+        "pct_of_min_anchor": 99.92,
+        "pair_rate_hz": 24.352,
+        "abs_skew_median_ms": 0.109,
+        "abs_skew_p95_ms": 25.105,
+        "greedy_stat": {
+          "total_paired_le_250ms": 7548,
+          "tight_paired_le_10ms": 6917,
+          "a1_count": 7634,
+          "a2_count": 7554,
+          "skew_us_signed_median": -107.0,
+          "skew_us_abs_median": 109.0,
+          "distance_residual_pearson_r": -0.315,
+          "pdoa_residual_pearson_r": 0.0308
+        }
+      },
+      "25ms": {
+        "pairs": 7548,
+        "pct_of_min_anchor": 99.92,
+        "pair_rate_hz": 24.352,
+        "abs_skew_median_ms": 0.106,
+        "abs_skew_p95_ms": 0.195,
+        "greedy_stat": {
+          "total_paired_le_250ms": 7548,
+          "tight_paired_le_10ms": 7281,
+          "a1_count": 7634,
+          "a2_count": 7554,
+          "skew_us_signed_median": -105.0,
+          "skew_us_abs_median": 106.0,
+          "distance_residual_pearson_r": -0.3287,
+          "pdoa_residual_pearson_r": 0.0289
+        }
+      },
+      "10ms": {
+        "pairs": 7292,
+        "pct_of_min_anchor": 96.53,
+        "pair_rate_hz": 23.526,
+        "abs_skew_median_ms": 0.105,
+        "abs_skew_p95_ms": 0.166,
+        "greedy_stat": {
+          "total_paired_le_250ms": 7292,
+          "tight_paired_le_10ms": 7292,
+          "a1_count": 7634,
+          "a2_count": 7554,
+          "skew_us_signed_median": -105.0,
+          "skew_us_abs_median": 105.0,
+          "distance_residual_pearson_r": -0.3506,
+          "pdoa_residual_pearson_r": 0.0305
+        }
+      }
+    },
+    "P02": {
+      "250ms": {
+        "pairs": 11965,
+        "pct_of_min_anchor": 99.96,
+        "pair_rate_hz": 38.598,
+        "abs_skew_median_ms": 173.967,
+        "abs_skew_p95_ms": 246.943,
+        "greedy_stat": {
+          "total_paired_le_250ms": 11965,
+          "tight_paired_le_10ms": 214,
+          "a1_count": 11970,
+          "a2_count": 11986,
+          "skew_us_signed_median": 143003.0,
+          "skew_us_abs_median": 173967.0,
+          "distance_residual_pearson_r": 0.0597,
+          "pdoa_residual_pearson_r": -0.0007
+        }
+      },
+      "100ms": {
+        "pairs": 11948,
+        "pct_of_min_anchor": 99.82,
+        "pair_rate_hz": 38.543,
+        "abs_skew_median_ms": 74.932,
+        "abs_skew_p95_ms": 90.999,
+        "greedy_stat": {
+          "total_paired_le_250ms": 11948,
+          "tight_paired_le_10ms": 829,
+          "a1_count": 11970,
+          "a2_count": 11986,
+          "skew_us_signed_median": 74927.0,
+          "skew_us_abs_median": 74932.0,
+          "distance_residual_pearson_r": 0.0795,
+          "pdoa_residual_pearson_r": -0.0047
+        }
+      },
+      "50ms": {
+        "pairs": 11938,
+        "pct_of_min_anchor": 99.73,
+        "pair_rate_hz": 38.511,
+        "abs_skew_median_ms": 24.989,
+        "abs_skew_p95_ms": 39.007,
+        "greedy_stat": {
+          "total_paired_le_250ms": 11938,
+          "tight_paired_le_10ms": 455,
+          "a1_count": 11970,
+          "a2_count": 11986,
+          "skew_us_signed_median": 24987.0,
+          "skew_us_abs_median": 24989.0,
+          "distance_residual_pearson_r": 0.0321,
+          "pdoa_residual_pearson_r": 0.008
+        }
+      },
+      "25ms": {
+        "pairs": 11929,
+        "pct_of_min_anchor": 99.66,
+        "pair_rate_hz": 38.482,
+        "abs_skew_median_ms": 0.146,
+        "abs_skew_p95_ms": 13.033,
+        "greedy_stat": {
+          "total_paired_le_250ms": 11929,
+          "tight_paired_le_10ms": 5991,
+          "a1_count": 11970,
+          "a2_count": 11986,
+          "skew_us_signed_median": 55.0,
+          "skew_us_abs_median": 146.0,
+          "distance_residual_pearson_r": -0.0333,
+          "pdoa_residual_pearson_r": 0.0422
+        }
+      },
+      "10ms": {
+        "pairs": 6299,
+        "pct_of_min_anchor": 52.62,
+        "pair_rate_hz": 20.32,
+        "abs_skew_median_ms": 0.032,
+        "abs_skew_p95_ms": 0.096,
+        "greedy_stat": {
+          "total_paired_le_250ms": 6299,
+          "tight_paired_le_10ms": 6299,
+          "a1_count": 11970,
+          "a2_count": 11986,
+          "skew_us_signed_median": -27.0,
+          "skew_us_abs_median": 32.0,
+          "distance_residual_pearson_r": -0.1617,
+          "pdoa_residual_pearson_r": 0.0852
+        }
+      }
+    },
+    "P03": {
+      "250ms": {
+        "pairs": 1692,
+        "pct_of_min_anchor": 93.02,
+        "pair_rate_hz": 5.459,
+        "abs_skew_median_ms": 134.971,
+        "abs_skew_p95_ms": 237.816,
+        "greedy_stat": {
+          "total_paired_le_250ms": 1692,
+          "tight_paired_le_10ms": 91,
+          "a1_count": 2443,
+          "a2_count": 1819,
+          "skew_us_signed_median": -73858.5,
+          "skew_us_abs_median": 134971.5,
+          "distance_residual_pearson_r": -0.0001,
+          "pdoa_residual_pearson_r": 0.0006
+        }
+      },
+      "100ms": {
+        "pairs": 1362,
+        "pct_of_min_anchor": 74.88,
+        "pair_rate_hz": 4.395,
+        "abs_skew_median_ms": 49.171,
+        "abs_skew_p95_ms": 98.255,
+        "greedy_stat": {
+          "total_paired_le_250ms": 1362,
+          "tight_paired_le_10ms": 166,
+          "a1_count": 2443,
+          "a2_count": 1819,
+          "skew_us_signed_median": -12850.0,
+          "skew_us_abs_median": 49170.5,
+          "distance_residual_pearson_r": -0.0213,
+          "pdoa_residual_pearson_r": 0.0512
+        }
+      },
+      "50ms": {
+        "pairs": 1050,
+        "pct_of_min_anchor": 57.72,
+        "pair_rate_hz": 3.388,
+        "abs_skew_median_ms": 24.886,
+        "abs_skew_p95_ms": 49.187,
+        "greedy_stat": {
+          "total_paired_le_250ms": 1050,
+          "tight_paired_le_10ms": 247,
+          "a1_count": 2443,
+          "a2_count": 1819,
+          "skew_us_signed_median": 113.5,
+          "skew_us_abs_median": 24886.0,
+          "distance_residual_pearson_r": -0.0052,
+          "pdoa_residual_pearson_r": 0.0433
+        }
+      },
+      "25ms": {
+        "pairs": 689,
+        "pct_of_min_anchor": 37.88,
+        "pair_rate_hz": 2.223,
+        "abs_skew_median_ms": 12.776,
+        "abs_skew_p95_ms": 24.881,
+        "greedy_stat": {
+          "total_paired_le_250ms": 689,
+          "tight_paired_le_10ms": 326,
+          "a1_count": 2443,
+          "a2_count": 1819,
+          "skew_us_signed_median": 102.0,
+          "skew_us_abs_median": 12776.0,
+          "distance_residual_pearson_r": -0.0872,
+          "pdoa_residual_pearson_r": 0.0617
+        }
+      },
+      "10ms": {
+        "pairs": 348,
+        "pct_of_min_anchor": 19.13,
+        "pair_rate_hz": 1.123,
+        "abs_skew_median_ms": 0.154,
+        "abs_skew_p95_ms": 0.252,
+        "greedy_stat": {
+          "total_paired_le_250ms": 348,
+          "tight_paired_le_10ms": 348,
+          "a1_count": 2443,
+          "a2_count": 1819,
+          "skew_us_signed_median": 154.0,
+          "skew_us_abs_median": 154.0,
+          "distance_residual_pearson_r": -0.1428,
+          "pdoa_residual_pearson_r": 0.1769
+        }
+      }
+    },
+    "P04": {
+      "250ms": {
+        "pairs": 430,
+        "pct_of_min_anchor": 100.0,
+        "pair_rate_hz": 1.387,
+        "abs_skew_median_ms": 226.099,
+        "abs_skew_p95_ms": 240.628,
+        "greedy_stat": {
+          "total_paired_le_250ms": 430,
+          "tight_paired_le_10ms": 0,
+          "a1_count": 430,
+          "a2_count": 12305,
+          "skew_us_signed_median": 226099.0,
+          "skew_us_abs_median": 226099.0,
+          "distance_residual_pearson_r": -0.0764,
+          "pdoa_residual_pearson_r": 0.0305
+        }
+      },
+      "100ms": {
+        "pairs": 430,
+        "pct_of_min_anchor": 100.0,
+        "pair_rate_hz": 1.387,
+        "abs_skew_median_ms": 75.15,
+        "abs_skew_p95_ms": 90.021,
+        "greedy_stat": {
+          "total_paired_le_250ms": 430,
+          "tight_paired_le_10ms": 0,
+          "a1_count": 430,
+          "a2_count": 12305,
+          "skew_us_signed_median": 75150.0,
+          "skew_us_abs_median": 75150.0,
+          "distance_residual_pearson_r": 0.0219,
+          "pdoa_residual_pearson_r": 0.0008
+        }
+      },
+      "50ms": {
+        "pairs": 430,
+        "pct_of_min_anchor": 100.0,
+        "pair_rate_hz": 1.387,
+        "abs_skew_median_ms": 25.111,
+        "abs_skew_p95_ms": 49.944,
+        "greedy_stat": {
+          "total_paired_le_250ms": 430,
+          "tight_paired_le_10ms": 0,
+          "a1_count": 430,
+          "a2_count": 12305,
+          "skew_us_signed_median": 25111.5,
+          "skew_us_abs_median": 25111.5,
+          "distance_residual_pearson_r": -0.0786,
+          "pdoa_residual_pearson_r": 0.0752
+        }
+      },
+      "25ms": {
+        "pairs": 430,
+        "pct_of_min_anchor": 100.0,
+        "pair_rate_hz": 1.387,
+        "abs_skew_median_ms": 0.096,
+        "abs_skew_p95_ms": 24.953,
+        "greedy_stat": {
+          "total_paired_le_250ms": 430,
+          "tight_paired_le_10ms": 281,
+          "a1_count": 430,
+          "a2_count": 12305,
+          "skew_us_signed_median": 96.0,
+          "skew_us_abs_median": 96.0,
+          "distance_residual_pearson_r": -0.0762,
+          "pdoa_residual_pearson_r": 0.0295
+        }
+      },
+      "10ms": {
+        "pairs": 306,
+        "pct_of_min_anchor": 71.16,
+        "pair_rate_hz": 0.987,
+        "abs_skew_median_ms": 0.059,
+        "abs_skew_p95_ms": 0.15,
+        "greedy_stat": {
+          "total_paired_le_250ms": 306,
+          "tight_paired_le_10ms": 306,
+          "a1_count": 430,
+          "a2_count": 12305,
+          "skew_us_signed_median": 57.0,
+          "skew_us_abs_median": 59.5,
+          "distance_residual_pearson_r": -0.0988,
+          "pdoa_residual_pearson_r": 0.078
+        }
+      }
+    }
+  },
+  "recommended_next_points": [
+    {
+      "id": "P05",
+      "priority": 1,
+      "role": "Immediate Next Calibration / Steep-Elevation Diagnostic near A1",
+      "x_m": 0.35,
+      "y_m": 1.5,
+      "z_m": 0.08,
+      "d_ref_a1_m": 2.6367,
+      "d_ref_a2_m": 3.0906,
+      "el_a1_deg": -54.26,
+      "el_a2_deg": -43.82,
+      "purpose": "Investigate steep-elevation (<-45 deg) PDoA behavior to reproduce/localize the P01 (-65 deg A1 / ~180 deg A2) branch jump."
+    },
+    {
+      "id": "P06",
+      "priority": 2,
+      "role": "Symmetric Steep-Elevation Diagnostic near A2",
+      "x_m": 1.65,
+      "y_m": 1.5,
+      "z_m": 0.08,
+      "el_a1_deg": -43.82,
+      "el_a2_deg": -54.26,
+      "purpose": "Check symmetry of steep-elevation A2 phase jump near A2 (el_A2 = -54.26 deg)."
+    },
+    {
+      "id": "V01_HOLD",
+      "priority": 3,
+      "role": "Untouched Final Hold-Out Validation (Dataset B)",
+      "x_m": 0.6,
+      "y_m": 2.2,
+      "z_m": 0.08,
+      "purpose": "Strictly preserved untouched final validation point; never fit parameters on V01_HOLD."
+    },
+    {
+      "id": "V02_HOLD",
+      "priority": 4,
+      "role": "Untouched Final Hold-Out Validation (Dataset B)",
+      "x_m": 1.4,
+      "y_m": 3.4,
+      "z_m": 0.08,
+      "purpose": "Strictly preserved untouched far-range final validation point; never fit parameters on V02_HOLD."
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,booktabs,graphicx,microtype}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\floatpagefraction}{.75}
+\renewcommand{\topfraction}{.9}
+\renewcommand{\bottomfraction}{.8}
+\renewcommand{\textfraction}{.08}
+\title{NavKF Experimental Research Supplement V02\\\large P02 Cross-Location Validation and Acquisition Reliability}
+\author{Technical evidence package for Master's thesis integration}
+\date{9 December 2026}
+\begin{document}
+\maketitle
+\noindent\textbf{Evidence scope.} This supplement uses the supplied Antigravity completion report and earlier P01 summary. Aggregate plots are reconstructed from reported values; no raw time series or unreported statistics have been fabricated. The supplied report is included in the package. Original repository data and original plots must be independently checked before final thesis submission.
+\input{UWB_P02_section.tex}
+\clearpage
+\section*{Evidence and integration notes}
+Original evidence paths (relative to the NavKF repository):
+\begin{itemize}
+\item \path{docs/UWB_CALIBRATION_P02.md}
+\item \path{docs/thesis/UWB_CALIBRATION_P02.tex}
+\item \path{logs/uwb/calibration/HORIZONTAL_INSTALLATION_P02/horizontal_p02_analysis.json}
+\item \path{logs/uwb/calibration/HORIZONTAL_INSTALLATION_P02/ride_0014_validation.json}
+\item \path{logs/uwb/calibration/HORIZONTAL_INSTALLATION_P02/ride_0015_validation.json}
+\item \path{logs/uwb/calibration/calibration_points.json}
+\item \path{tools/pi/field_recorder.py} and \path{tools/test_field_recorder.py}
+\end{itemize}
+The agent reports that Section 4.9 of the existing thesis was already integrated, with a 52-page compiled PDF. This supplement is therefore an audit and evidence handoff, not a request to duplicate that section. The original five P02 plots are reported to exist in the thesis figures directory; they are not available in the supplied report. Use those originals for actual time-series and scatter plots after checking the data and their units. The present figures are summary reconstructions and one supplied setup photograph. No external references have been added; cite verified literature from the thesis bibliography where needed.
+\end{document}

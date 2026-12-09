@@ -1,0 +1,75 @@
+% Thesis integration fragment. Requires amsmath, graphicx, booktabs.
+\section{P03: spatial generalization and calibration limitations}\label{sec:p03_review}
+This supplementary analysis documents the third stationary calibration experiment of the independent NavKF UWB reference subsystem. It is based on the supplied Antigravity execution report of 9 December 2026, rather than independent inspection of the raw records. The original P03 package and its twelve experimental figures should remain the primary project artifacts. All figures in this supplement reconstruct reported aggregate values; they are not synthetic time series or direct raw-data plots.
+
+\subsection{Reference geometry and data integrity}
+The fixed anchors were at $(0,0,2.22)$ and $(2,0,2.22)$ m, with the mobile tag at $(1.80,2.80,0.08)$ m. The coordinate-derived slant ranges were 3.957221 and 3.529816 m, respectively. Azimuth was measured from the positive world $Y$ axis toward positive $X$, giving $+32.7352^\circ$ and $-4.0856^\circ$; elevation was $-32.7370^\circ$ and $-37.3198^\circ$. The reference coordinates were manually surveyed, not metrology-grade truth.
+
+\begin{table}[H]\centering\small
+\caption{Reported P03 measurement statistics (stationary, approximately 310 s).}
+\begin{tabular}{lrr}\toprule Metric & A1 & A2\\\midrule
+Valid reports & 2443 & 1819\\
+Report rate (Hz) & 7.887 & 5.869\\
+Median interval (ms) & 89.99 & 123.91\\
+95th-percentile interval (ms) & 338.00 & 482.01\\
+Maximum interval (ms) & 882.97 & 1400.98\\
+Intervals over 250 ms & 280 & 391\\
+Median range (m) & 4.0800 & 3.7900\\
+Range standard deviation (m) & 0.4222 & 0.1329\\
+Range MAD (m) & 0.1700 & 0.0400\\
+Circular phase mean (degrees) & 116.983 & -7.510\\
+Circular standard deviation (degrees) & 17.278 & 16.620\\
+Inferred 40 Hz report availability (\%) & 19.72 & 14.67\\\bottomrule
+\end{tabular}\end{table}
+The concurrent IMU stream contained 31,128 valid frames over 309.993 s (100.415 Hz), with 24/24 valid sensors, no CRC failures or sequence gaps. The estimated STM32 clock frequency error was $+4368.069$ ppm (mapping RMSE 10.549 ms); the Pico estimate was $-3.963$ ppm (1.597 ms). These are clock-mapping statistics, not a direct measurement of radio timestamp alignment.
+
+\begin{figure}[H]\centering\includegraphics[width=.75\linewidth]{figures/rates.pdf}\caption{Reconstructed report rates across the three horizontal-installation reference points.}\end{figure}
+The P03 report rate decreased by approximately 79.6\% and 84.8\% relative to P02 for A1 and A2. Zero observed report-counter gaps and zero reported transport drops do not establish zero RF losses. Availability normalized by 40 Hz is an inferred reporting opportunity metric, not an instrumented count of failed RF exchanges. The physical cause is unresolved.
+\clearpage
+\subsection{Range calibration and model complexity}
+A constant range-bias model was preferred over the affine alternative in the reported three-location comparison. With equal location weighting, the reported additive estimates were
+\begin{equation}d_{1,c}=d_{1,m}-0.2277,\qquad d_{2,c}=d_{2,m}-0.2743,\end{equation}
+where all distances are in metres. The reported accompanying uncertainty terms were 0.0662 m and 0.0071 m; the exact statistical definition must be checked against the original analysis before labelling these as standard errors or confidence intervals. The reported location-level residual RMSE values were 0.0937 m and 0.0101 m. An affine fit trained on only two locations has no residual degrees of freedom at the location-aggregate level; an A1 affine model trained on P01/P02 yielded a P03 median error of $-0.2569$ m. Thousands of correlated frames do not replace independent calibration locations.
+\begin{figure}[H]\centering\includegraphics[width=.9\linewidth]{figures/range_bias.pdf}\caption{Reconstructed per-location median range biases. P01 uses tape-derived reference ranges; P02/P03 use Cartesian-derived reference ranges.}\end{figure}
+\begin{table}[H]\centering\small
+\caption{Reported P03 two-dimensional position RMSE, separated by fitting regime.}
+\begin{tabular}{lr}\toprule Method & RMSE (m)\\\midrule
+Raw robust bilateration & 0.6511\\
+Frozen P01 robust bias correction & 0.5352\\
+Frozen P01 UWB-only KF & 0.3447\\
+Frozen P01 phase robust WLS & 2.1380\\
+Frozen P01/P02 constant-bias robust bilateration & 0.5980\\
+Frozen P01/P02 affine position estimate & 0.7343\\
+Three-point additive robust bilateration (in-sample) & 0.5528\\
+Three-point UWB-only KF (in-sample) & 0.3730\\
+P02/P03 region robust WLS (in-sample) & 0.3122\\\bottomrule
+\end{tabular}\end{table}
+All RMSE comparisons require the accepted-pair counts and availability denominators from the original JSON. The lower RMSE of a gated method does not establish superiority at equal availability. The UWB-only temporal filter is independent of the INS/ESKF; its static performance does not establish dynamic latency or accuracy.
+\clearpage
+\subsection{Phase ambiguity and two-location fit}
+For a horizontal baseline parallel to $X$, define $u_{x,i}=(x-x_i)/d_i$. An empirical circular model is
+\begin{equation}P_i=\operatorname{wrap}_{180}(K_i u_{x,i}+\phi_{0,i}),\end{equation}
+where $K_i$ and $\phi_{0,i}$ are in degrees. The P02/P03 fit reported $K_1=155.0^\circ$, $\phi_{0,1}=46.47^\circ$, $K_2=153.5^\circ$, $\phi_{0,2}=1.17^\circ$. With positive polarity and a channel-5 wavelength of approximately 46.2 mm, $L_{\rm eff}=\lambda K/360$ gives effective separations of approximately 19.9 and 19.7 mm. These are fitted parameters, not physical antenna measurements. Two location means determine two free continuous parameters for a fixed branch, so zero training residual cannot validate the model.
+\begin{figure}[H]\centering\includegraphics[width=.78\linewidth]{figures/phase_anomaly.pdf}\caption{A2 phase anomaly reconstructed from location-level circular means and the P02/P03 model. The P01 residual is approximately $164.9^\circ$.}\end{figure}
+At P01, the A1 residual relative to the P02/P03 model was approximately $-64.2^\circ$ and the A2 residual approximately $+164.9^\circ$. The reported anomaly was present in both range inliers and outliers. An exploratory 180-degree adjustment to P01 improved the A2 fit, but is not an independently validated correction. A 180-degree discrepancy is not ordinary 360-degree wrapping. Off-axis antenna response, branch selection, polarization and multipath remain hypotheses; a sharp threshold at $-45^\circ$ is not established. Three-location phase calibration was rejected.
+
+\subsection{Cross-location evaluation}
+\begin{figure}[H]\centering\includegraphics[width=.72\linewidth]{figures/lolo.pdf}\caption{Reported leave-one-location-out (LOLO) position RMSE. P01 has a tape-derived reference.}\end{figure}
+Two LOLO phase folds were unidentifiable under the configured direction-cosine-span threshold of 0.15. LOLO supports model development but does not replace a final untouched test set after model selection.
+\clearpage
+\subsection{Time pairing and experimental follow-up}
+A 250 ms greedy pairing threshold yielded median timestamp separations of 174 ms at P02 and 135 ms at P03. A 25 ms threshold yielded 0.15 ms median separation, 99.7\% pairing yield and 38.48 Hz at P02; at P03 the reported yield fell to 37.9\% and 2.22 Hz. These refer to report reception timestamps, not proven RF acquisition-time coincidence. The original analysis must confirm yield denominators. A nearest-time, one-to-one matching policy should be benchmarked against greedy pairing, with stale-data rejection and explicit position age. A first-order bound on displacement from temporal misalignment is $v\Delta t$ (e.g. 12.5 cm at 0.5 m/s and 250 ms), not a complete position-error model.
+
+The next test, P04, is a pre-fit spatial interpolation check for the P02/P03 phase model. With tag coordinates $(1.00,2.80,0.08)$ m, the calculated slant range is 3.663277 m for each anchor, horizontal range 2.973214 m, azimuth $\pm19.653824^\circ$, elevation $-35.744826^\circ$, and direction cosine $\pm0.2729796$. The ideal half-wavelength phase is $\pm49.13633^\circ$; the fitted P02/P03 model instead predicts $+88.78^\circ$ and $-40.73^\circ$. The frozen three-point bias model predicts raw median ranges of 3.89098 m and 3.93758 m. Record and evaluate before refitting, including per-anchor availability. Repeat P03 without changing the installation if feasible to assess repeatability; any controlled furniture or orientation change must be a separately labelled experiment.
+
+The proposed steep-elevation probes P05/P06 are $(0.35,1.50,0.08)$ m and $(1.65,1.50,0.08)$ m. Reserve V01 and V02 at $(0.60,2.20,0.08)$ m and $(1.40,3.40,0.08)$ m, subject to physical accessibility, as untouched validation points. No phase branch correction should be deployed as a final model before spatial validation. Preserve surveyed geometry, raw measurements, capture metadata and versioned model parameters. The UWB system remains uncalibrated as an absolute trajectory reference.
+
+\subsection*{Evidence and integration notes}
+The source report states that the original thesis was compiled to 59 pages, all 27 UWB tests and four recorder tests passed, the five Pi services were active, and the ESKF file was unchanged. These statements were not independently checked here. The original V03 package contains experimental plots unavailable in this environment. Before thesis integration, reconcile this supplement with the existing Section 4.10 rather than duplicating it, and verify exact statistical definitions and accepted sample counts in the original artifacts:
+\begin{itemize}\small
+\item \texttt{docs/UWB\_CALIBRATION\_P03.md}
+\item \texttt{docs/thesis/UWB\_CALIBRATION\_P03.tex}
+\item Within \texttt{logs/uwb/calibration/HORIZONTAL\_INSTALLATION\_P03/}:\\
+\texttt{horizontal\_p03\_analysis.json}, \texttt{multipoint\_calibration\_analysis.json},\\
+\texttt{frozen\_models\_p03\_validation.json}, and \texttt{plots/}.
+\end{itemize}

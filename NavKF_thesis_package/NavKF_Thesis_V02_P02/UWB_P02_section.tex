@@ -1,0 +1,122 @@
+% Standalone integration fragment. Requires amsmath, booktabs, graphicx.
+% Figures are in figures/ relative to the compiling main document.
+\section{Cross-location calibration validation at reference point P02}
+\label{sec:navkf-p02-supplement}
+
+\subsection{Purpose and reference geometry}
+The second stationary reference experiment was designed to test whether the provisional range and phase calibration obtained at P01 transfers to a different location. The two Ai-Thinker BU04 anchors retained the horizontal installation configuration, with surveyed coordinates $\mathbf{a}_1=(0,0,2.22)$ m and $\mathbf{a}_2=(2,0,2.22)$ m. The mobile tag (short address \texttt{2376}) was placed at the manually surveyed reference $\mathbf{p}_{02}=(0.20,2.80,0.08)$ m. No direct tape slant ranges were supplied at P02. Therefore, the reference slant ranges were derived from the surveyed Cartesian coordinates rather than from UWB measurements. The coordinates have unquantified survey uncertainty and are not metrology-grade ground truth.
+
+For an anchor at $\mathbf{a}_i=(x_i,y_i,z_i)$, the horizontal range $r_i$, slant range $d_i$, azimuth $\alpha_i$ (measured from positive $Y$ towards positive $X$), and elevation $\epsilon_i$ are
+\begin{align}
+ r_i&=\sqrt{(x-x_i)^2+(y-y_i)^2}, & d_i&=\sqrt{r_i^2+(z-z_i)^2},\\
+ \alpha_i&=\operatorname{atan2}(x-x_i,y-y_i), &
+ \epsilon_i&=\operatorname{atan2}(z-z_i,r_i).
+\end{align}
+For a baseline along positive $X$, the direction cosine is $u_{x,i}=(x-x_i)/d_i$. The ideal phase is $180^\circ u_{x,i}$ only under the unverified half-wavelength spacing, zero offset and matching polarity assumptions. The geometric calculations below were independently recomputed from the stated coordinates.
+\begin{table}[!htbp]\centering
+\caption{Survey-derived reference geometry at P02.}\label{tab:navkf-p02-geometry}
+\begin{tabular}{lrr}\toprule
+Quantity & A1 & A2\\\midrule
+Horizontal range (m)&2.80713&3.32866\\
+Slant range (m)&3.52982&3.95722\\
+Azimuth (deg)&4.08562&$-32.73523$\\
+Elevation (deg)&$-37.31985$&$-32.73699$\\
+Direction cosine $u_x$&0.05666&$-0.45486$\\
+Ideal phase (deg)&10.19883&$-81.87563$\\\bottomrule
+\end{tabular}\end{table}
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.67\linewidth]{figures/p02_geometry.pdf}
+\caption{Surveyed P02, provisional tape-derived P01, and planned P03. P03 is not a measured position.}\label{fig:navkf-p02-geometry}
+\end{figure}
+\begin{figure}[!htbp]\centering
+\includegraphics[height=7.8cm]{figures/p02_setup.jpg}
+\caption{Photograph of the reported P02 laboratory setup. The metal frame, furniture, cables and electronic equipment may affect propagation; the photograph alone does not establish non-line-of-sight conditions.}\label{fig:navkf-p02-photo}
+\end{figure}
+
+\subsection{Stationary acquisition and measurement availability}
+The 310 s capture contained 23,956 valid UWB reports and 31,141 concurrent IMU v3 frames. Both anchors measured the same mobile tag. No invalid UWB frames or non-wrap report-counter gaps were reported. No IMU CRC or sequence errors were reported, and all 24 IMUs were online and valid. The reported RF-cycle availability is inferred from a nominal 40 Hz cycle rate; report-counter continuity does not prove the absence of missed RF opportunities.
+\begin{table}[!htbp]\centering
+\caption{Reported acquisition integrity at P02.}\label{tab:navkf-p02-streams}
+\begin{tabular}{lrr}\toprule
+Quantity&A1&A2\\\midrule
+Valid UWB reports&11,970&11,986\\
+Effective report rate (Hz)&38.614&38.667\\
+Median inter-report interval (ms)&25.03&25.03\\
+Invalid reports&0&0\\
+Non-wrap $R$ gaps&0&0\\
+Inferred RF-cycle availability (\%)&96.53&96.67\\\bottomrule
+\end{tabular}\end{table}
+The concurrent IMU rate was 100.457 Hz. Relative to the horizontal P01 experiment, A1 and A2 rates increased from 24.630 and 24.375 Hz, respectively. The earlier vertical-installation rates were 8.851 and 33.729 Hz. Changes in installation geometry, location and propagation environment prevent attribution of the rate changes to antenna rotation alone.
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.86\linewidth]{figures/p02_rates.pdf}
+\caption{Report-rate comparison reconstructed from reported aggregate results, not raw time series.}\label{fig:navkf-p02-rates}
+\end{figure}
+
+\subsection{Frozen range calibration and transfer error}
+The P01 software range offsets were retained without refitting: $b_1=0.210$ m and $b_2=0.280$ m. For a measured slant range $d_{i,m}$, the corrected value is $d_{i,c}=d_{i,m}-b_i$. At P02, the median range for A2 agreed with the constant-bias prediction to within 2.8 mm; the corresponding A1 residual was approximately 0.140 m. The A2 result concerns a median only and does not demonstrate millimetre-level individual ranging or position accuracy.
+\begin{table}[!htbp]\centering
+\caption{Frozen P01 range-offset evaluation at P02 (metres).}\label{tab:navkf-p02-bias}
+\begin{tabular}{lrr}\toprule
+Quantity&A1&A2\\\midrule
+Survey-derived slant range&3.52982&3.95722\\
+Measured median&3.88000&4.24000\\
+Frozen P01 offset&0.21000&0.28000\\
+Predicted raw median&3.73982&4.23722\\
+P02 median bias&0.35018&0.28278\\
+Corrected median&3.67000&3.96000\\
+Remaining median error&0.14018&0.00278\\\bottomrule
+\end{tabular}\end{table}
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.85\linewidth]{figures/p02_ranges.pdf}
+\caption{Reference, observed and frozen-offset-corrected median ranges. Reconstructed from reported summary statistics.}\label{fig:navkf-p02-ranges}
+\end{figure}
+A single constant offset is not demonstrated to be transferable throughout the operating region. An affine range model fitted using two location medians and two parameters has zero residual degrees of freedom; further independently surveyed positions are needed to establish generalization.
+
+\subsection{Position estimation and the accuracy--availability trade-off}
+For known tag height $h$ and anchor heights $H_i$, corrected horizontal ranges satisfy $r_i^2=d_{i,c}^2-(H_i-h)^2$. With a baseline $B$ and the room-side solution, bilateration yields
+\begin{equation}
+ x=\frac{r_1^2-r_2^2+B^2}{2B},\qquad y=+\sqrt{r_1^2-x^2}.
+\end{equation}
+Inconsistent geometry must be rejected or handled explicitly by a justified estimator, not forced into valid-looking coordinates. Robust processing based on median absolute deviation (MAD) was evaluated in the reported experiment. A total of 11,965 pairs were reported using a pairing window of at most 0.25 s. This is an offline stationary evaluation; its pairing window does not establish dynamic tracking suitability. For a set of valid estimates, position RMSE is
+\begin{equation}
+ \mathrm{RMSE}=\sqrt{\frac{1}{N}\sum_{k=1}^{N}\|\hat{\mathbf{p}}_{xy,k}-\mathbf{p}_{02,xy}\|_2^2}.
+\end{equation}
+Availability must be reported separately from accuracy because rejecting observations changes the evaluated subset.
+\begin{table}[!htbp]\centering\small
+\caption{Reported P02 position-estimation results. Dashes denote metrics not supplied in the report.}\label{tab:navkf-p02-rmse}
+\begin{tabular}{p{.52\linewidth}rrr}\toprule
+Method&RMSE (m)&$R_{95}$ (m)&Fixes (\%)\\\midrule
+Raw bilateration&0.9277&--&--\\
+Robust raw bilateration&0.4708&--&--\\
+Robust bilateration, frozen P01 range bias&0.3155&0.5591&63.94\\
+Independent UWB-only temporal filter ($q=0.05$)&0.2536&0.3518&--\\
+Joint WLS, frozen P01 phase offset&2.1600&--&--\\
+Robust WLS, refitted P01/P02 (in-sample)&0.1514&--&--\\\bottomrule
+\end{tabular}\end{table}
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.92\linewidth]{figures/p02_rmse.pdf}
+\caption{Reported estimator RMSE at P02. The two-point refitted result is in-sample and cannot be compared as independent validation.}\label{fig:navkf-p02-rmse}
+\end{figure}
+The reported RMSE reduction relative to raw bilateration was 66.0\% for robust frozen-bias bilateration and 72.7\% for the UWB-only temporal filter. These are descriptive comparisons of reported RMSE values, potentially on different valid subsets; the report does not provide the temporal filter's fix availability or establish whether all filter hyperparameters were frozen before P02. The meaning of the reported $R_{95}$ must be checked against the original analysis script before calling it a 95th-percentile absolute position error. No inertial measurements were used to correct the UWB reference filter.
+
+\subsection{Failure of single-point phase calibration}
+The phase model can be written, in radians, as
+\begin{equation}
+ \phi_i=\operatorname{wrap}_{2\pi}\left(s_i\frac{2\pi L_i}{\lambda}\mathbf{b}_i^\top\frac{\mathbf{p}-\mathbf{a}_i}{\|\mathbf{p}-\mathbf{a}_i\|}+\phi_{0,i}\right),
+\end{equation}
+where $\mathbf{b}_i$ is the baseline unit vector, $L_i$ is effective spacing, $s_i$ is polarity and $\phi_{0,i}$ is phase offset. Raw PDoA is not horizontal azimuth. A2's reported circular mean changed from $+112.49^\circ$ at P01 to $-68.57^\circ$ at P02 (P02 circular standard deviation $10.18^\circ$). The ideal P02 prediction was $-81.88^\circ$, leaving a circular residual of approximately $+13.31^\circ$. In contrast, P01's residual was approximately $+175.36^\circ$. The frozen P01 phase correction degraded the joint WLS solution to 2.160 m RMSE. This demonstrates poor transfer of the fitted phase model, but does not independently identify the mechanism: polarity, branch ambiguity, multipath and antenna-response mismatch remain candidates. A wrapped phase representation must be used when comparing angular residuals.
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.79\linewidth]{figures/p02_a2_phase.pdf}
+\caption{A2 phase observations and ideal geometric predictions at the two reference points. No intermediate observations are implied.}\label{fig:navkf-p02-phase}
+\end{figure}
+The reported phase-identifiability guard rejected A2 because the direction-cosine span of approximately 0.106 was less than its configured threshold of 0.15. This is an implementation guard, not a universal physical threshold. P03, if surveyed at $(1.80,2.80,0.08)$ m, is expected to increase the A2 direction-cosine span to approximately 0.398; this is a geometric prediction, not a completed experiment. More diverse positions and independent hold-out points remain necessary.
+
+\subsection{Timing and acquisition reliability}
+The reported STM32 HSI-to-host clock slope corresponded to $+4519.308$ ppm with a mapping RMSE of 3.219 ms, and Pico-to-host drift was $+12.642$ ppm with RMSE 2.619 ms. These are fitted clock-mapping estimates; reception times are not exact RF timestamps. Raw timestamps and mapping uncertainty should be retained, particularly before constructing synchronized machine-learning labels.
+
+During physical relocation, the STM32 rebooted and the host recorder retained a stale TCP connection. The previous recording (\texttt{ride\_0014}) retained 26,867 CRC-valid frames and an empty part file documenting the stall. Restarting the recorder restored streaming and the P02 recording was made on \texttt{ride\_0015}; its complete session contained 41,748 valid frames, distinct from the 31,141-frame experimental window. The recorder was subsequently hardened with a 3.5 s monotonic read-idle watchdog, TCP keepalive settings (idle 2 s, interval 1 s, count 3), 4000 ms TCP user timeout, 0.25--5 s bounded retry backoff, parser reset, reboot-aware recording segmentation, gap-event logging and graceful file synchronization. Four mock TCP recovery tests passed. The deployed post-fix session \texttt{ride\_0016} contained 57,946 frames at the reported status check, at 100.4 Hz with zero CRC or sequence errors. A post-deployment real reboot recovery test was not documented in the supplied report.
+
+A user-service ordering cycle affecting the UWB dashboard was resolved by removing an inappropriate \texttt{After=default.target} dependency. User-service verification passed, all five reported services were active, and the original root dashboard was preserved. The new dashboard retained \texttt{calibrated: false} and disabled provisional bias application by default. Reported software verification included 25 UWB Python tests, four recorder tests, JavaScript syntax and geometry tests (three horizontal tests), and all navigation unit checks. No change to the existing INS/ESKF source was reported.
+
+\subsection{Scientific interpretation and next experiment}
+P02 provides a cross-location check of frozen P01 range and phase parameters, not a final validation of the refitted two-point model. The main findings are the increased report availability, partial transfer of range calibration, failure of single-point phase calibration, and improved stationary position RMSE under robust range-based estimation and UWB-only filtering. Absolute accuracy across the room, dynamic response and latency, survey uncertainty, and the generalization of the final model remain unresolved. P03 should be measured and captured before fitting a multi-point model; further spatially diverse calibration points and separately held-out reference positions should then be acquired. UWB remains independent of INS to avoid circular reference evaluation.

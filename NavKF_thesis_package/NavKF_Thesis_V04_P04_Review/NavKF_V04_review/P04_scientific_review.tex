@@ -1,0 +1,103 @@
+\section*{NavKF experimental results: P04}
+\textit{Incremental thesis package V04 -- scientific review of the reported hardware experiment.}
+
+\subsection*{Experimental geometry and acquisition}
+The fourth static reference point was obtained by translating the mobile tag by $-0.80$ m along the world $X$ axis from the surveyed P03 location. The reference $\mathbf p=(1.00,2.80,0.08)$ m is consequently displacement-derived, rather than independently surveyed. The fixed anchors remained at $(0,0,2.22)$ m and $(2,0,2.22)$ m. For anchor $i$, the geometric reference is
+\begin{equation}
+ d_i=\sqrt{(x-x_i)^2+(y-y_i)^2+(z-z_i)^2},\qquad u_{x,i}=\frac{x-x_i}{d_i}.
+\end{equation}
+Both slant ranges are 3.66328 m, with horizontal range 2.97321 m, elevation $-35.745^\circ$ and azimuth $\pm19.654^\circ$ (from positive $Y$ toward positive $X$). The direction cosines are $\pm0.272980$.
+
+The nominal 310 s recording yielded 12,735 valid UWB reports and 31,132 IMU frames in 309.989 s (100.429 Hz). All 24 IMUs remained valid; no IMU CRC or sequence errors were reported. The UWB receiver reported no invalid frames, report-counter gaps, USB sequence gaps or serial receive drops. The STM32-to-Pi estimated clock drift was +4266.391 ppm (mapping RMSE 6.1437 ms), versus $-4.224$ ppm for Pico-to-Pi (0.7782 ms). These are clock-mapping diagnostics, not direct RF timestamp uncertainties.
+
+\begin{center}
+\includegraphics[width=.89\linewidth]{figures/report_rates.pdf}
+\end{center}
+\textbf{Figure 1.} Per-anchor report rates from the reported aggregate results. The 40 Hz line denotes a nominal cycle rate, not independently counted RF opportunities.
+
+\begin{center}\small
+\begin{tabular}{lrrrr}\toprule
+ &P01&P02&P03&P04\\\midrule
+A1 rate (Hz)&24.630&38.614&7.887&1.388\\
+A2 rate (Hz)&24.375&38.667&5.869&39.695\\
+UWB reports&15188&23956&4262&12735\\\bottomrule
+\end{tabular}
+\end{center}
+The symmetric P04 geometry nevertheless produced a 28.6-fold report-rate asymmetry. A1 yielded 430 reports, with a maximum interval of 4.536 s; 308 intervals exceeded 250 ms and 107 exceeded 1 s. A2 yielded 12,305 reports, with a maximum interval of 49.979 ms. This supports a location-dependent link impairment hypothesis, but does not isolate multipath, antenna orientation, obstruction, module behavior or scheduling as the cause.
+\newpage
+\subsection*{Frozen-model generalization}
+The P01--P03 additive range model and the P02/P03 phase model were evaluated before P04 was used in fitting. For the range model, $d_c=d_m-b_i$, with $b_1=0.2277$ m and $b_2=0.2743$ m. For the phase model, $\phi_i=\operatorname{wrap}_{180}(K_i u_{x,i}+\phi_{0,i})$, where the phase is in degrees and the wrap interval is $[-180,180)$.
+
+\begin{center}\small
+\begin{tabular}{lrr}\toprule
+Quantity & A1 & A2\\\midrule
+Raw median range (m)&3.8550&4.0000\\
+Raw median bias (m)&+0.1917&+0.3367\\
+Frozen corrected median residual (m)&$-0.0360$&+0.0624\\
+Raw / corrected range MAE (m)&0.2709 / 0.2037&0.3406 / 0.0875\\
+Raw / corrected range RMSE (m)&0.3212 / 0.3104&0.3469 / 0.1451\\\midrule
+Frozen phase prediction (deg)&+88.78684&$-40.68137$\\
+Observed circular mean (deg)&+91.5588&$-43.6214$\\
+Circular prediction residual (deg)&+2.772&$-2.940$\\
+Circular standard deviation (deg)&7.6526&13.3399\\
+Phase RMSE (deg)&8.139&13.623\\
+Within $\pm15^\circ$ (\%)&93.72&68.23\\
+Within $\pm30^\circ$ (\%)&100.00&99.15\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}
+\includegraphics[width=.92\linewidth]{figures/phase_validation.pdf}
+\end{center}
+\textbf{Figure 2.} Frozen phase predictions and measured circular means at the new reference location. Reconstructed from summary statistics.
+
+This result supplies cross-location evidence for interpolation along $Y=2.80$ m, rather than evidence of a globally valid phase model. Mean phase residuals of about three degrees must not be confused with instantaneous phase error. In particular, the large P01 residual at steep elevation remains unresolved.
+
+\subsection*{Four-point model update}
+With equal location weighting, the updated additive biases were $b_1=0.2187\pm0.0477$ m and $b_2=0.2899\pm0.0164$ m (reported uncertainty; its exact statistical definition should be verified in the original analysis). Leave-one-location-out (LOLO) median errors were bounded by 0.175 m and 0.062 m, respectively, in the reported folds. The affine model failed on held-out P01 ($-0.6418$ m median error, 0.9792 m frame RMSE), supporting the simpler additive model for this limited dataset.
+\newpage
+\subsection*{Position error, availability and pairing}
+\begin{center}
+\includegraphics[width=.96\linewidth]{figures/position_rmse.pdf}
+\end{center}
+\textbf{Figure 3.} P04 positioning RMSE for reported frozen-model methods. Accepted subsets and update rates differ across methods; values are not a common-subset comparison.
+
+\begin{center}\small
+\begin{tabular}{lrrl}\toprule
+Method&RMSE (m)&$R_{95}$ (m)&Availability / rate\\\midrule
+Raw bilateration&0.8003&--&430/430 pairs\\
+Raw robust&0.4741&--&66.98\% of pairs\\
+Frozen P01 robust&0.2394&0.4557&66.98\% of pairs\\
+Frozen 3-point robust&0.2627&0.4981&66.98\% of pairs\\
+Frozen 3-point range KF&0.2295&0.4160&Not specified\\
+A1 single anchor&0.4629&--&430/430; 1.385 Hz\\
+A2 single anchor&0.4020&--&12305/12305; 39.692 Hz\\
+Frozen robust joint WLS&0.1547&0.2642&288/430 pairs\\
+KF over frozen WLS&0.1297&0.2284&Not specified\\\bottomrule
+\end{tabular}
+\end{center}
+Here $R_{95}$ is the 95th percentile of 2D Euclidean reference error, rather than a radius around the estimated centroid. The lowest reported static RMSE was 0.1297 m; however, only 288 accepted joint WLS updates occurred in approximately 310 s ($0.93$ Hz). The KF output rate and age must be reported separately from its measurement-update rate. A2 single-anchor localization provides a much higher update rate, at a larger error. Raw-versus-filtered error reductions are descriptive, not matched-subset or dynamic comparisons.
+
+\begin{center}\small
+\begin{tabular}{rrrr}\toprule
+Pairing limit (ms)&Pairs&Fraction of 430 (\%)&Median RX skew (ms)\\\midrule
+250&430&100&226.099\\
+25&430&100&0.096\\
+10&306&71.16&0.059\\\bottomrule
+\end{tabular}
+\end{center}
+The 25 ms gate preserves pair count while avoiding the large FIFO pairing lag. The 10 ms gate reduces yield and produces a reported joint WLS RMSE of 0.1842 m. UART receive skew is not physical RF synchronization. Dynamic tracking requires bounded-age, asynchronous measurement updates and explicit prediction uncertainty; stale data must not be presented as fresh reference measurements.
+\newpage
+\subsection*{Regional phase model and next experiments}
+The refitted P02--P04 phase models give $K_1=155.5\pm8.02^\circ$, $\phi_{0,1}=47.268\pm2.47^\circ$, $K_2=154.0\pm8.52^\circ$, and $\phi_{0,2}=0.372\pm2.62^\circ$, with positive polarity for both anchors. In-sample phase RMSE values are 1.305 and 1.386 degrees, respectively (location-level fits). Regional LOLO phase errors span 2.77--6.49 degrees and joint WLS RMSE spans 0.156--0.332 m. At P01, the phase residuals remain $-65.19^\circ$ and $+165.91^\circ$. Neither a global phase calibration nor a steep-elevation branch threshold is established.
+\begin{center}
+\includegraphics[width=.85\linewidth]{figures/geometry.pdf}
+\end{center}
+\textbf{Figure 4.} Recorded and proposed locations. P01* is tape-derived; P04 is displacement-derived. P05/P06 and V01/V02 are targets, not recorded observations.
+
+P05 is proposed at $(0.35,1.50,0.08)$ m, and P06 at $(1.65,1.50,0.08)$ m. For P05, the derived A1/A2 ranges are 2.63668/3.09065 m, azimuths $+13.134^\circ/-47.726^\circ$, and elevations $-54.255^\circ/-43.821^\circ$. The frozen regional model predicts phase values of approximately $+67.91^\circ$ and $-81.84^\circ$; these are deliberately out-of-region predictions, not calibration claims. The mirrored P06 exchanges the steep and shallow elevations. Preserve V01 and V02 as untouched final validation points. Record environment and tag orientation, and retain all pre-fit predictions before any new calibration. A controlled repeat at P04 with fixed geometry and controlled environmental changes would help investigate the large link asymmetry.
+
+\subsection*{Evidence and integration notes}
+\begingroup\sloppy
+The supplied Antigravity report records 31/31 UWB Python tests, 4/4 recorder tests, 3/3 JavaScript tests and successful navigation tests. It reports a 64-page compiled thesis, ten original PNG/PDF plot pairs, and unchanged INS/ESKF code. The original experiment directory is \path{logs/uwb/calibration/HORIZONTAL_INSTALLATION_P04/}; relevant files are \path{horizontal_p04_analysis.json}, \path{frozen_models_p04_validation.json}, and \path{multipoint_calibration_p04.json}. The original thesis section is \path{docs/thesis/UWB_CALIBRATION_P04.tex}. This supplement is based on the supplied report, not independent raw-file inspection. All figures are reconstructed from reported aggregates or geometry. Verify coefficients, uncertainty definitions, and original plots locally before incorporation. Retain global status as uncalibrated and keep UWB independent of INS.
+
+\par\endgroup

@@ -1,0 +1,309 @@
+% Standalone English thesis source. For integration into Tez.tex, copy the body
+% or split sections into the existing chapters; preserve labels and figure credits.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,tabularx,array,graphicx,xcolor,caption,hyperref}
+\usepackage{float}
+\usepackage{xurl,placeins}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black}
+\graphicspath{{figures/}}
+\newcommand{\code}[1]{\expandafter\nolinkurl\expandafter{\detokenize{#1}}}
+\newcommand{\fig}[3]{\begin{figure}[htbp]\centering\includegraphics[width=.91\linewidth]{#1}\caption{#2}\label{#3}\end{figure}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\m}{\,\mathrm{m}}
+\newcommand{\cm}{\,\mathrm{cm}}
+\newcommand{\degc}{^{\circ}}
+\newcommand{\source}[1]{\par\smallskip\noindent\textit{Evidence:} {\small #1}\par}
+\title{NavKF: Development and Experimental Evaluation of an Independent Dual-Anchor UWB Positioning Reference}
+\author{Technical thesis integration material}
+\date{Experimental status: 9 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+This report documents the development of an independent ultra-wideband (UWB) reference subsystem for a mobile inertial navigation platform equipped with 24 ICM-42670 inertial measurement units (IMUs). Three Ai-Thinker BU04 modules, an RP2040-based Raspberry Pi Pico W and an STM32H723 were integrated to support simultaneous two-anchor ranging and phase-difference-of-arrival (PDoA) measurements. The development progressed from serial interface verification and physical device identification to remote firmware deployment, real-time regression testing, dual-anchor validation, clock synchronization analysis and initial geometric calibration. In a 310-second stationary experiment following a change to horizontal antenna baselines, 15,188 valid UWB reports and 31,130 IMU frames were collected. The anchor report rates were 24.630 and 24.375 Hz. The best evaluated joint range-phase estimator achieved an in-sample RMSE of 0.2197 m with 71.50\% position availability at a provisional tape-derived reference point. This result is not independently validated absolute accuracy. The principal remaining tasks are multi-point calibration, independent position validation, dynamic tracking assessment and characterization of reference uncertainty before using UWB to evaluate inertial navigation or train machine-learning models.
+\end{abstract}
+\tableofcontents
+\clearpage
+\FloatBarrier
+\section{Scope, evidence and experimental objective}
+The UWB subsystem was designed as an external positioning reference for evaluating the multi-IMU navigation solution in an indoor, GNSS-denied environment. Its measurements are deliberately excluded from the existing inertial error-state Kalman filter (ESKF) implementation, \code{tools/nav_eskf.py}, to avoid circular evaluation. UWB itself is a measurement system with uncertainty, not an exact ground-truth instrument. In particular, its suitability for evaluating millimetre-scale inertial displacement has not been demonstrated.
+
+The numerical experimental evidence in this document is transcribed from the project operator's dated development reports and supplied physical measurements. Repository-relative evidence paths are provided so that the original raw logs and plots can be checked during thesis integration. The original raw logs were not supplied with this package; figures reconstructed from aggregate values are explicitly identified as such. The four installation photographs are operator-supplied photographs of the pre-modification arrangement, not photographs of the subsequent horizontal installation. No dynamic trajectories, raw sample distributions, or experimental calibration coefficients beyond those reported have been fabricated. Derived geometry has been independently recalculated.
+
+\FloatBarrier
+\section{System architecture and implementation}
+\subsection{Hardware topology}
+The mobile platform includes the STM32H723, a 24-element ICM-42670 MEMS IMU array, a mobile BU04 module (T1), and a Raspberry Pi 3 Model B. Two fixed BU04 modules (A1 and A2) connect to a Pico W. Each fixed BU04 has a measurement UART and an AT-control UART. The Pico provides two hardware UARTs and two PIO-based UARTs, and forwards the data to the Pi through USB CDC. The mobile BU04 is directly connected to STM32 UART4, not to the Pi. The existing IMU acquisition uses SPI, DMA and a shared FSYNC signal, with nominal 100 Hz acquisition. The final tested firmware uses the non-MPU FreeRTOS Cortex-M7 port; task priority macros alone do not demonstrate MPU isolation.
+\fig{architecture.pdf}{System architecture and data/control paths. Schematic reconstructed from the reported implementation; UWB positioning remains independent of INS.}{fig:uwb-architecture}
+\begin{table}[htbp]\centering\caption{Verified fixed-station serial pin allocation.}\label{tab:uwb-uart}\small
+\begin{tabular}{llll}\toprule
+Module & BU04 signal (pin) & Pico GPIO & Interface\\\midrule
+A1 & PA2 TX (4), PA3 RX (5) & GP1 RX, GP0 TX & HW UART0\\
+A1 & PA9 TX (26), PA10 RX (27) & GP9 RX, GP8 TX & PIO AT\\
+A2 & PA2 TX (4), PA3 RX (5) & GP5 RX, GP4 TX & HW UART1\\
+A2 & PA9 TX (26), PA10 RX (27) & GP13 RX, GP12 TX & PIO AT\\\bottomrule
+\end{tabular}
+\end{table}
+The serial links operate at 115200 baud, 8N1. The mobile UART4 uses PD0 RX and PD1 TX. The embedded firmware preserves the existing Ethernet IMU stream on TCP port 5003 and exposes UWB diagnostics on TCP port 5005. The Pi provides IMU and UWB Tee streams on ports 5103 and 5106, respectively, to avoid competing readers. The four fixed-station UARTs are serviced independently and records contain source metadata, sequence numbers, raw bytes and Pico receive timestamps.
+
+\subsection{Runtime diagnostics and safe configuration}
+The original mobile firmware accessed BU04 only at startup, preventing runtime identification. An isolated UART4 driver and low-priority FreeRTOS task were implemented with a 1024-byte single-producer/single-consumer RX ring buffer, bounded transactions, a 768-word task stack, explicit error counters and a versioned TCP protocol. The protocol validates exact AT commands and restricts the peer to the existing private gateway. The read-only build rejects configuration commands; a separate maintenance build temporarily permits a limited whitelist using a bounded authorization lease, and automatically locks on disconnect. Configuration access was disabled again after the radio setup was completed. Application flash was backed up and compared against the rollback ELF before programming; option bytes and factory antenna calibration were not modified.
+
+The initial read-only build occupied 184,216 bytes of flash by the reported linker-size accounting, 20,016 bytes of DTCM RAM, 234,368 bytes of RAM D1 and 384 bytes of RAM D2. The temporary maintenance firmware was reported as 186,924 programmed bytes. These are build-specific figures rather than permanent platform resource requirements. The final read-only image was restored with configuration capability disabled. The Pico Wi-Fi gateway was built offline but was not flashed because unattended recovery and valid deployment credentials were unavailable; all hardware results here use USB CDC.
+
+\FloatBarrier
+\section{Development stages and fault isolation}
+\subsection{Stage I: serial communication validation}
+A 300-second hardware stress test verified the four UART links. Both modules answered 30/30 AT queries. Measurement-UART echo tests passed 3/3 for A1 and 13/13 for A2; no framing, overflow or RX-drop errors were reported. A1 produced 4,246 valid PDoA reports at 14.15 Hz (13.55 Hz in the short pre-stress reference). The identity of the measured tag had not yet been established; therefore, these results demonstrate serial communication rather than robot tracking. An earlier 582-report capture showed approximately 38--40 Hz and nine observed counter gaps, whose cause was not established.
+\source{\code{logs/uwb/20261208-232500-pico-four-uart/four-uart-stress-summary.json}; \code{a1-first-10-raw.txt}; \code{rollback-device.log}; \code{flash.log}.}
+\subsection{Stage II: identifying the incorrect tag}
+The first fixed module was an anchor, but the second fixed module was a tag. Disconnecting A2 stopped A1 reports; reconnecting it restored 2,333 reports in one minute (38.88 Hz). A subsequent read-only baseline returned 585 reports in 15.01 s (38.98 Hz), all associated with short address \code{24D5}. This raised the possibility that a fixed unit rather than the robot was being measured.
+
+A controlled remote isolation experiment temporarily changed A2 to a Channel 9 TWR anchor in RAM, leaving A1 untouched. Reports from A1 disappeared. A Channel 5 TWR probe detected no mobile reports. Rebooting A2 restored its original configuration and produced a boot banner with its full address \code{05280090718024D5}. This identified A2 conclusively as the source of the earlier reports.
+\begin{table}[htbp]\centering\caption{Remote radio-isolation experiment; A1 was unchanged.}\label{tab:uwb-isolation}
+\begin{tabular}{lrrr}\toprule
+Phase & Duration (s) & A1 valid reports & Rate (Hz)\\\midrule
+Baseline & 15.003 & 582 & 38.82\\
+A2 Channel 9 isolation & 32.005 & 0 & 0\\
+A2 Channel 5 TWR probe & 62.039 & 0 & 0\\
+A2 rollback & 15.001 & 536 & 35.72\\\bottomrule
+\end{tabular}
+\end{table}
+\fig{isolation.pdf}{Report rate reconstructed from the remote isolation experiment. The initial and restored reports refer to the fixed A2 tag, not the mobile robot.}{fig:uwb-isolation}
+\source{\code{logs/uwb/20261209-003600-remote-phase-a-b/}: \code{baseline_before.jsonl}, \code{phase_a_ch9_isolation.jsonl}, \code{phase_b_ch5_twr_probe.jsonl}, \code{rollback_verify.jsonl}.}
+\subsection{Stage III: mobile module identification and correct radio roles}
+After deployment of the UART4 bridge, the actual mobile BU04 responded to all nine identification queries. It was discovered to be a PDoA anchor (Role 1), not a tag. Its pairing list contained the fixed A2 address. The mobile device was then converted to a saved PDoA tag (Role 0), and its actual full address \code{0528009071802376} was discovered through A1. The obsolete A2 pairing was replaced by T1. A2 was subsequently configured as a second anchor using AncID 0 while A1 retained AncID 1. Both used Channel 5, 6.8 Mbps and network identifier 1111. The stock firmware V1.0.0 supported this two-anchor configuration in the tested conditions; the inspected command handler accepts anchor identifiers 0 and 1. A third anchor and custom TDMA were not experimentally demonstrated.
+\begin{table}[htbp]\centering\caption{Final verified radio roles and identities.}\label{tab:uwb-id}\small
+\begin{tabularx}{\linewidth}{l l l X}\toprule
+Physical device & Role & AncID & Address / pairing\\\midrule
+A1 fixed & PDoA anchor & 1 & Own address not established here; paired with T1\\
+A2 fixed & PDoA anchor & 0 & \code{05280090718024D5}; paired with T1\\
+T1 mobile & PDoA tag & -- & \code{0528009071802376} (2376)\\\bottomrule
+\end{tabularx}
+\end{table}
+\source{\code{logs/uwb/20261209-011000-uwb-bridge-validation/}; \code{logs/uwb/20261209-overnight/}; \code{docs/UWB_OVERNIGHT_REPORT.md}.}
+
+\FloatBarrier
+\section{Real-time impact on the IMU subsystem}
+The read-only bridge was assessed during two approximately 305-second experiments, first without AT traffic and then under repeated diagnostic traffic. The IMU recorder was stopped only for the firmware maintenance window and resumed as a new recording session. The original \code{ride_0008} contained 901,625 valid 478-byte frames, 430,976,750 bytes in 15 parts, zero CRC errors, zero sequence gaps and a complete 24-IMU validity mask. All programmed sections of the original firmware matched the backup before deployment.
+\begin{table}[htbp]\centering\caption{Reported real-time regression measurements. Acquisition intervals are hardware-counter units expressed as nominal microseconds; wall-clock rates are separate.}\label{tab:uwb-imu-regression}\small
+\begin{tabular}{lrrr}\toprule
+Metric & Original & Idle bridge & Active bridge\\\midrule
+Duration (s) & -- & 305.009 & 305.006\\
+Valid frames & 901,625 & 30,634 & 30,631\\
+CRC errors / gaps & 0/0 & 0/0 & 0/0\\
+Valid IMUs & 24/24 & 24/24 & 24/24\\
+Wall rate (Hz) & 100.4 & 100.433 & 100.4243\\
+Nominal HW rate (Hz) & 100 & 100 & 100\\
+Median acquisition interval ($\mu$s) & 10,000 & 10,000 & 10,000\\
+P99 interval ($\mu$s) & 10,010 & 10,014 & 10,147\\
+Maximum interval ($\mu$s) & 10,134 & 10,360 & 10,633\\
+AT transactions & -- & 0 & 839\\
+Successful AT transactions & -- & -- & 838\\
+AT timeouts & -- & 0 & 0\\
+Free heap (bytes) & -- & 30,440 & 30,440\\
+Minimum-ever free heap (bytes) & -- & 27,320 & 24,200\\
+Task stack watermark (words) & -- & 515 & 421\\
+Free network buffers (snapshot) & -- & 11 & 11\\\bottomrule
+\end{tabular}
+\end{table}
+\fig{imu_jitter.pdf}{P99 acquisition interval above the nominal 10 ms period, reconstructed from the regression summary. The active bridge increased upper-tail timing variation but no missing IMU frames were observed during these windows.}{fig:uwb-imu-jitter}
+The active experiment included 1,005 transactions (839 AT, 83 status, 83 statistics). A single AT response was a BU04 error, rather than a transport timeout. No UART4 framing, overrun or RX-drop errors were reported. The P99 interval was 147 $\mu$s above nominal during stress (1.47\% of the nominal 10 ms interval); the median remained unchanged. The two test windows were cross-checked against stored frames; an initial regression-script indentation error in the idle disk summary was corrected and the exact frame window was subsequently verified. These results establish bounded-test compatibility, not a guarantee of hard real-time timing under all loads.
+\source{\code{logs/uwb/20261209-011000-uwb-bridge-validation/}: \code{ride_0008_validation.txt}, \code{test_a_idle_305s.json}, \code{test_a_disk_verify.json}, \code{test_b_active_305s.json}, \code{pre_flash_verify.log}.}
+
+\FloatBarrier
+\section{Dual-anchor radio validation and stream integrity}
+\subsection{Stationary single- and dual-anchor tests}
+The first verified A1--T1 static capture (305.25 s) contained 4,725 valid reports (15.497 Hz), a median distance of 3.50 m, range SD of 0.2793 m, median PDoA of $-55\degc$, and local coordinate repeatability radii R50 and R95 of 0.2062 and 0.5675 m. Concurrently, 30,656 IMU frames were recorded without reported CRC or sequence errors. In the subsequent 30-second simultaneous test, A1 and A2 produced 1,134 and 1,133 valid reports at 37.81 and 37.77 Hz, respectively. A2 median distance was 2.95 m (SD 0.0314 m). The final 305.58-second concurrent regression yielded 11,005 A1 and 10,739 A2 UWB reports and 30,677 IMU frames, with all 24 IMUs valid and no reported invalid UWB frames or IMU CRC/gap errors.
+
+\subsection{Independent streams, report cadence and measurement time}
+The audit verified the physically separate PL011 UART inputs, independent link sequence counters and 0 identical payloads among 1,040 compared report pairs. The BU04 timestamps differed by approximately 18.268 s. The median receive skew of approximately 37--48.5 $\mu$s and the fact that 91.7\% of compared arrivals lay within $\pm221\,\mu$s characterize host-side serial report timing, not RF measurement synchronization. A shared approximately 25 ms superframe is consistent with the observations but its RF timing was not directly instrumented. Observed 38--252 ms report intervals with unit increments in the 8-bit \code{R} counter show that this counter is not a reliable count of all intended RF slots. Zero observed counter gaps does not establish zero lost RF exchanges, nor does it independently exclude every possible transport or recorder loss. Separate UART, USB, queue and recorder counters should be used wherever available.
+\source{\code{logs/uwb/20261209-overnight/m6_dual_anchor.jsonl}; \code{docs/UWB_SCIENTIFIC_VALIDATION.md}.}
+
+\FloatBarrier
+\section{Long-duration stationary audit: vertical antenna installation}
+A 900.324-second simultaneous stationary test recorded 38,336 valid UWB reports and 90,425 IMU frames. Despite similar previous short-duration report rates, A1 exhibited a substantial asymmetric decrease in availability. Its effective rate was 8.851 Hz, compared with 33.729 Hz for A2. No invalid reports, duplicate \code{R} values or observed \code{R} gaps were reported for either link.
+\begin{table}[htbp]\centering\caption{Simultaneous vertical-installation stationary statistics (900.324 s).}\label{tab:uwb-vertical}\small
+\begin{tabular}{lrr}\toprule
+Metric & A1 & A2\\\midrule
+Valid reports & 7,969 & 30,367\\
+Rate (Hz) & 8.851 & 33.729\\
+Range mean (m) & 2.7375 & 2.8310\\
+Range median (m) & 2.8400 & 2.8600\\
+Range SD (m) & 0.2631 & 0.1451\\
+Range MAD (m) & 0.0500 & 0.0200\\
+Fraction beyond 3 MAD (\%) & 23.00 & 9.96\\
+PDoA median (deg) & -97.0 & +116.0\\
+PDoA MAD (deg) & 6.0 & 6.0\\
+Local-coordinate R50 (m) & 0.0500 & 0.0424\\
+Local-coordinate R95 (m) & 0.1105 & 0.1273\\
+Median / maximum interval (ms) & 87 / 1048 & 26 / 122\\\bottomrule
+\end{tabular}
+\end{table}
+The raw range and PDoA exhibited low lag-one autocorrelation (0.0024--0.0324), whereas the reported local coordinates exhibited lag-one autocorrelation of 0.9465--0.9559, consistent with the module's internal filtering (\code{Filter:1}). Consequently, internally filtered coordinates must not be treated as equivalent to independent raw range/phase samples. High repeatability can coexist with spatial bias, and smoothing may introduce dynamic delay. Asymmetric RF degradation is a plausible explanation of the rate reduction and negative range tails; specific reflection paths or antenna defects were not isolated. The reported rates and dispersions do not establish absolute accuracy.
+\source{\code{logs/uwb/20261209-audit/audit15_analysis.json}; \code{audit15_meta.json}; \code{docs/UWB_SCIENTIFIC_VALIDATION.md}.}
+
+\FloatBarrier
+\section{Clock synchronization and dataset recording}
+The STM32 time base was traced to the HSI-derived TIM2 clock rather than an external crystal. The estimated STM32-to-Pi clock-rate mismatch was +4337.05 ppm in a 30-second recording, and +4373.047 ppm in the 900-second recording. The sign here describes the reported relative fast STM32 clock convention. The fitted residual includes network arrival variability and is not a direct measurement of RF event timing. The long-duration report gives a global mapping RMSE of 7.0824 ms for STM32-to-Pi and 1.2639 ms for Pico-to-Pi, with the latter mismatch of $-8.293$ ppm. A 6.37-hour IMU recording crossed five 32-bit TIM2 rollovers without reported discontinuity. Observed residual variation on the order of 10 ms may be associated with RC oscillator variation; temperature dependence was not independently measured. Piecewise 30--180 s fits reportedly reduced residuals below 3 ms in the audit; this is not a guarantee of sub-millisecond alignment.
+\begin{table}[htbp]\centering\caption{Clock mapping results from three recording windows.}\label{tab:uwb-clock}\small
+\begin{tabular}{lrrrr}\toprule
+Window & STM32 (ppm) & RMSE (ms) & Pico (ppm) & RMSE (ms)\\\midrule
+30 s & +4337.05 & 2.4583 & +4.623 & 1.4100\\
+900.324 s & +4373.047 & 7.0824 & -8.293 & 1.2639\\
+309.98 s & +4235.692 & 4.345 & -4.269 & 1.273\\\bottomrule
+\end{tabular}
+\end{table}
+\fig{clock_drift.pdf}{Absolute fitted clock-rate mismatch in the 900-second audit (logarithmic axis; annotations preserve sign). Reconstructed from reported aggregate values.}{fig:uwb-clock}
+A suitable clock mapping can be expressed as $t_{\mathrm{Pi}}=a_k+b_k t_{\mathrm{device}}+\epsilon$ in segment $k$. Raw timestamps must be preserved, and mapped timestamps must be accompanied by residual and uncertainty metadata. If the fractional device-rate error is $\delta=4373.047\times10^{-6}$, a constant error of this magnitude would accumulate approximately 15.74 s per hour without correction. The actual error is not necessarily constant. GNSS PPS or an appropriate external timing reference may be considered in future work without changing the current clock configuration during these experiments.
+
+The 30-second dataset prototype collected 3,012 IMU and 2,144 UWB reports. The receiver stores independently timestamped raw streams, normalized measurements, sequence and quality metadata. Synchronization for dynamic learning labels requires explicit handling of RF report latency, clock mapping uncertainty and measurement age. Matching arrival timestamps alone is insufficient.
+
+\FloatBarrier
+\section{Geometric model and localization methods}
+\subsection{Coordinate definition and range model}
+For a common anchor plane, define A1 at $(0,0,H_1)$, A2 at $(B,0,H_2)$ and the tag at $\mathbf p=(x,y,h)$, where $+Y$ points into the room and $+X$ points from A1 to A2. The geometric origin is the vertical projection of A1 onto the floor. The UWB range represents a three-dimensional slant distance, not the horizontal floor distance. In an ideal time-of-flight model, $d=c\tau$, where $c$ is propagation speed and $\tau$ is the estimated propagation time after accounting for exchange timing. The measured range may contain bias and noise:
+\begin{equation} d_i^{\mathrm{meas}}=\|\mathbf p-\mathbf a_i\|+b_i+\eta_i.\label{eq:uwb-range}\end{equation}
+Height compensation gives
+\begin{equation}r_i=\sqrt{d_i^2-(H_i-h)^2},\qquad d_i\geq |H_i-h|.\end{equation}
+For the two-anchor configuration, the horizontal circle intersections satisfy
+\begin{equation}x=\frac{r_1^2-r_2^2+B^2}{2B},\qquad y=\pm\sqrt{r_1^2-x^2}.\label{eq:uwb-bilat}\end{equation}
+The solution in front of the anchors is selected when that room-side assumption is valid. Negative radicands indicate incompatible measurements and must not be silently clamped to a plausible position. Geometry near the baseline can amplify range error: $\partial r_i/\partial d_i=d_i/r_i$, which grows as the horizontal range decreases. With two range measurements and two position unknowns, independent redundancy is limited.
+\subsection{PDoA versus geometric angle}
+Raw PDoA measures phase difference, not horizontal azimuth or robot yaw. A far-field idealized model for a baseline unit vector $\mathbf b_i$, effective antenna spacing $L_i$, polarity $s_i\in\{-1,1\}$ and phase offset $\phi_{0,i}$ is
+\begin{equation}\phi_i^{\mathrm{meas}}=\operatorname{wrap}_{2\pi}\!\left(s_i\frac{2\pi L_i}{\lambda}\,\mathbf b_i^T\frac{\mathbf p-\mathbf a_i}{\|\mathbf p-\mathbf a_i\|}+\phi_{0,i}+\nu_i\right).\label{eq:uwb-phase}\end{equation}
+The actual BU04 phase response can depart from this ideal model. At the nominal Channel 5 center frequency of 6489.6 MHz, $\lambda\simeq46.20$ mm. With an aligned horizontal baseline, $\mathbf b_i^T\mathbf u_i=\cos\beta_i\sin\alpha_i$, where
+\begin{equation}\alpha_i=\operatorname{atan2}(x-X_i,y-Y_i),\quad \beta_i=\operatorname{atan2}(h-H_i,r_i).\end{equation}
+A vertical baseline instead primarily observes the vertical direction cosine. At a known tag height the latter adds relatively little independent directional information beyond range. Horizontal installation is therefore preferable for extracting lateral position information in this geometry, subject to antenna response and calibration. The effective electrical phase centers, polarity and baseline lengths were not measured. One reference point cannot identify all of them.
+
+\subsection{Robust and joint estimation}
+The implemented software supports SDK local coordinates (A), single-anchor range/phase geometry (B), range-only bilateration (C), joint weighted range/phase estimation (D), and optional UWB-only temporal filtering (E). The joint estimator conceptually minimizes
+\begin{equation}\hat{\mathbf p}=\arg\min_{\mathbf p:z=h,\,y\ge0}\sum_i\rho_r\!\left(\frac{d_i^{\mathrm{meas}}-b_i-\|\mathbf p-\mathbf a_i\|}{\sigma_{r,i}}\right)+\sum_i\rho_\phi\!\left(\frac{\operatorname{wrap}_{2\pi}(\phi_i^{\mathrm{meas}}-\hat\phi_i(\mathbf p))}{\sigma_{\phi,i}}\right).\label{eq:uwb-wls}\end{equation}
+Here $\rho$ denotes an appropriate loss, and $\sigma$ denotes a measurement uncertainty scale; correlated errors require a suitable covariance model rather than assuming all residuals independent. This equation describes the model family, not a claim that every loss or weighting variant was independently tested. The reported robust experiments use MAD-based rejection. For a range sample $d_j$, $\mathrm{MAD}=\operatorname{median}_j|d_j-\operatorname{median}(d)|$. For phases, circular means and wrapped residuals are required. SDK local coordinates should be transformed only after their conventions and internal filtering are verified. The radio phase is not a measurement of the robot's heading.
+
+\FloatBarrier
+\section{Physical installation and initial geometry}
+\begin{figure}[htbp]\centering
+\includegraphics[width=.45\linewidth]{setup_photo_2.jpg}\hfill\includegraphics[width=.45\linewidth]{setup_photo_3.jpg}
+\caption{Operator photographs of the two fixed modules before modification. The visible antenna elements are arranged vertically and the mounting is near a metal structure. Electrical phase centers and exact RF polarity cannot be inferred from the photographs alone.}\label{fig:uwb-vertical-photos}\end{figure}
+\begin{figure}[htbp]\centering
+\includegraphics[height=.37\textheight]{setup_photo_4.jpg}\hspace{8mm}\includegraphics[height=.37\textheight]{setup_photo_1.jpg}
+\caption{Operator photographs of the original test environment and low-mounted mobile tag. The frame, radiator, cables and nearby electronics are potential contributors to RF propagation effects, not experimentally isolated causes.}\label{fig:uwb-environment}\end{figure}
+\subsection{Original vertical installation survey}
+Before modification the measured anchor spacing was 2.20 m, both anchor heights were 2.16 m, and the tag height was 0.08 m. The independently entered Cartesian reference was $(1.10,1.17,0.08)$ m. The coordinate-derived slant range was 2.627794 m for both anchors, horizontal range 1.605895 m, azimuths $+43.234\degc$ and $-43.234\degc$, and elevations $-52.330\degc$. The operator separately measured tape ranges 2.65 and 2.59 m. These differ from the coordinate-derived distances by +0.02221 m and $-0.03779$ m, respectively. Using the tape ranges in Eq.~\eqref{eq:uwb-bilat} gives $(1.1715,1.1506,0.08)$ m, a planar discrepancy of about 0.0741 m relative to the directly measured reference. This is a survey-consistency discrepancy, not UWB error. The old geometry is retained only for its historical configuration.
+\subsection{Horizontal installation and provisional P01 reference}
+The fixed modules were subsequently repositioned and their antenna baselines intended to be horizontal. The new anchor spacing is 2.00 m, and both heights are 2.22 m. The tag height of 0.08 m is carried forward provisionally and has not been remeasured. Tape ranges are 2.72 m (A1) and 2.67 m (A2). Direct Cartesian X/Y, antenna clearance and electrical antenna geometry were not provided. Therefore, the current reference is derived from independent tape ranges and is not a directly surveyed Cartesian reference.
+\begin{table}[htbp]\centering\caption{Recalculated horizontal-installation P01 geometry.}\label{tab:uwb-geometry}\small
+\begin{tabular}{lrr}\toprule
+Quantity & A1 & A2\\\midrule
+Anchor X (m) & 0 & 2.00\\
+Anchor Y (m) & 0 & 0\\
+Anchor Z (m) & 2.22 & 2.22\\
+Tape slant range (m) & 2.72 & 2.67\\
+Horizontal range (m) & 1.67892823 & 1.59665275\\
+Azimuth (deg) & +39.47547 & -35.74032\\
+Elevation (deg) & -51.88419 & -53.27340\\
+Ideal phase (deg), conditional & +70.63511 & -62.87360\\\bottomrule
+\end{tabular}
+\end{table}
+The resulting room-side position is $(1.067375,1.295959339,0.08)$ m. The ideal phase values assume $L=\lambda/2$, zero offset, matching polarity and horizontal $+X$ baselines, none of which has been electrically calibrated. The height-compensation sensitivity $d/r$ is 1.62 for A1 and 1.67 for A2 at this location. The uncertainty of the tape-derived position must be propagated from measured geometry and range uncertainties once these are available.
+\begin{figure}[htbp]\centering\includegraphics[width=.65\linewidth]{geometry_top.pdf}\caption{Plan view of the new anchor arrangement, tape-derived P01 and proposed P02/P03 calibration targets. The latter are planned positions, not measurements.}\label{fig:uwb-new-geometry}\end{figure}
+
+\FloatBarrier
+\section{Horizontal-installation experiment: 310-second P01 capture}
+The reported simultaneous capture spanned 309.98 s and contained 15,188 valid UWB reports (7,634 A1 and 7,554 A2). No invalid reports, duplicate \code{R} counters, non-rollover \code{R} gaps or reported Pi UART/USB receive drops were observed. The concurrent IMU stream contained 31,130 frames at 100.426 Hz with complete 24-element validity masks and no reported sequence gaps. The antenna orientation, anchor spacing, height, placement, and reference geometry changed together; comparison of the two installations is observational and not a controlled single-factor antenna experiment.
+\begin{table}[htbp]\centering\caption{Vertical versus horizontal installation statistics, from separate stationary experiments.}\label{tab:uwb-comparison}\small
+\begin{tabular}{lrrrr}\toprule
+ & \multicolumn{2}{c}{Vertical (900 s)} & \multicolumn{2}{c}{Horizontal (310 s)}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Metric & A1 & A2 & A1 & A2\\\midrule
+Valid reports & 7,969 & 30,367 & 7,634 & 7,554\\
+Rate (Hz) & 8.851 & 33.729 & 24.630 & 24.375\\
+Median interval (ms) & 87.0 & 26.0 & 36.98 & 36.96\\
+Maximum interval (ms) & 1048 & 122 & 300.98 & 300.99\\
+Mean range (m) & 2.7375 & 2.8310 & 2.8143 & 2.8675\\
+Median range (m) & 2.8400 & 2.8600 & 2.9300 & 2.9500\\
+Range SD (m) & 0.2631 & 0.1451 & 0.3199 & 0.2338\\
+Range MAD (m) & 0.0500 & 0.0200 & 0.1600 & 0.0600\\
+Beyond 3 MAD (\%) & 23.00 & 9.96 & 16.23 & 19.12\\
+PDoA mean (deg) & -95.75 & +113.98 & +43.10 & +112.49\\
+PDoA SD (deg) & 12.83 & 10.80 & 8.14 & 20.88\\\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize Horizontal PDoA statistics are circular; vertical dispersion was reported as linear. The 3-MAD threshold is distribution-specific and changes with the MAD.\end{table}
+\fig{rates.pdf}{Per-anchor report rates across the four dual-anchor experiments. Reconstructed from reported counts/rates, not from raw time series.}{fig:uwb-rates}
+\fig{range_noise.pdf}{Range standard deviations (SD) and median absolute deviations (MAD) before and after repositioning. Reconstructed aggregate comparison.}{fig:uwb-noise}
+A1's report rate increased by approximately 178\% while A2's decreased by 27.7\%. The rates became closely balanced, but range variability increased on both links. The horizontal data contain downward range tails (reported fifth percentiles of 2.15 and 2.31 m). These tails may reflect propagation effects or measurement-processing behavior; their physical cause was not experimentally established. Neither the improvement in report rate nor the decrease in A1's 3-MAD outlier fraction demonstrates improved absolute positioning accuracy.
+\source{\code{logs/uwb/calibration/HORIZONTAL_INSTALLATION_P01/horizontal_p01_analysis.json}; \code{uwb_raw.jsonl}; \code{imu_raw.jsonl}; \code{dataset_meta.json}; \code{uwb_status_end.json}; \code{docs/UWB_HORIZONTAL_INSTALLATION_VALIDATION.md}.}
+
+\FloatBarrier
+\section{Preliminary calibration and localization evaluation}
+\subsection{Single-point range and phase calibration}
+The P01 median range readings are 2.93 m (A1) and 2.95 m (A2), giving provisional range offsets of +0.21 and +0.28 m relative to the manually measured slant ranges. The correction is $d_i^{\mathrm{corr}}=d_i^{\mathrm{meas}}-\hat b_i$; raw ranges remain unchanged. No range scale parameter was estimated from one point, and hardware antenna-delay values were unchanged (reported value 16336). These offsets may vary with distance, orientation and propagation environment.
+\fig{range_medians.pdf}{Tape reference, UWB median and provisional range bias at P01. Reconstructed aggregate values.}{fig:uwb-bias}
+A1's circular phase mean of $+43.10\degc$ differs from the ideal conditional phase $+70.64\degc$ by about $-27.54\degc$. A2's circular mean of $+112.49\degc$ differs from the ideal conditional value $-62.87\degc$ by $+175.36\degc$. A single observation cannot distinguish polarity inversion from an offset or a more complex antenna response. A1 polarity also remains unverified. The larger circular dispersion of A2 (20.88 degrees versus 8.14 degrees for A1) motivates per-anchor modeling rather than a shared phase correction.
+\subsection{Position estimation results at P01}
+The reported method comparison used 7,554 matched pairs within a 0.25 s tolerance. The reference was the tape-derived P01 position, with provisional tag height. The following errors are conditional on accepted fixes; availability is reported alongside error to avoid concealing rejection. Rows using P01-fitted offsets are in-sample, not independent validation. In this table R95 denotes the reported 95th-percentile position-error radius relative to the reference; this is distinct from local repeatability around a measured center.
+\begin{table}[htbp]\centering\caption{Reported position-method evaluation at the same provisional reference P01.}\label{tab:uwb-methods}\small
+\begin{tabularx}{\linewidth}{Xrrrr}\toprule
+Method & Fixes (\%) & RMSE (m) & R95 (m) & Bias (m)\\\midrule
+C raw range-only & 92.16 & 0.6785 & 1.1504 & 0.252\\
+C robust 3.5 MAD & 71.50 & 0.5833 & 0.8050 & 0.410\\
+C + range bias$^*$ & 78.69 & 0.4999 & 1.0555 & 0.134\\
+C robust + range bias$^*$ & 70.61 & 0.4391 & 0.9507 & 0.096\\
+D joint WLS, uncalibrated phase & 96.27 & 1.2826 & 1.8744 & --\\
+D joint WLS + MAD + offsets$^*$ & 71.50 & 0.2197 & 0.4015 & 0.024\\\bottomrule
+\end{tabularx}
+\par\smallskip\footnotesize $^*$ In-sample calibration. Accepted counts in row order: 6,962; 5,401; 5,944; 5,334; 7,272; 5,401. Bias is the reported mean position bias magnitude; it is not RMSE.\end{table}
+\fig{position_methods.pdf}{Position RMSE and accepted-fix availability at P01. Asterisks identify methods fitted using P01. Reconstructed from reported metrics.}{fig:uwb-methods}
+The lowest reported RMSE is 0.2197 m, with 71.50\% availability and a reported R95 of 0.4015 m. It is approximately 67.6\% lower than the raw bilateration RMSE, but the comparison includes rejection and fitting at the same point. It does not demonstrate a 2.4 cm positioning accuracy: the latter is the reported mean bias magnitude. Uncalibrated phase fusion increased RMSE to 1.2826 m, highlighting the importance of phase calibration. The robust range-only method with bias correction achieved 0.4391 m RMSE with 70.61\% availability. For the best joint method, local repeatability R50/R95 were reported as 0.162/0.396 m; these are not interchangeable with absolute-error percentiles.
+
+For future analysis, define position error $e_j=\|\hat{\mathbf p}_{j,xy}-\mathbf p_{j,xy}^{\mathrm{ref}}\|$, RMSE $=\sqrt{N^{-1}\sum_j e_j^2}$ and MAE $=N^{-1}\sum_j e_j$. Report R50/R95 with their reference definition, number of accepted and rejected fixes, position age and matching tolerance. Compare algorithms on identical accepted subsets as an additional sensitivity analysis. A 0.25 s pairing window, and dashboard limits of 0.5 s skew and 2 s age, are not validated for moving robots; for speed $v$, temporal mismatch $\Delta t$ can introduce position inconsistency on the order of $v\Delta t$.
+
+\FloatBarrier
+\section{Software validation, dashboard and operational state}
+The receiver, localization backend and dashboard expose raw range, raw phase, calibrated-angle fields where available, device identity, connection state, measurement age, and separate geometry and calibration readiness. The user-level UWB dashboard is served on port 8090; the original port 8080 service remains unchanged. The reported latest deployment passed HTTP/API and static asset checks, but a new browser DOM rendering test could not be completed because remote debugging was inactive. A previous overnight browser check had passed. User-level systemd supervision and linger were enabled for the receiver and dashboard; the IMU recorder remained operational. Log rotation was corrected to resume file indices after a restart, and stale-data guards were introduced. Wi-Fi deployment is pending. The final test report lists 25/25 Python UWB unit tests, passing JavaScript geometry and horizontal-installation tests, 81/81 expected DOM IDs, and 13/13 navigation unit checks. Earlier C sanitizer tests in both read-only and configuration-enabled modes and six firmware build variants passed. Unit tests and successful compilation are not substitutes for physical accuracy validation.
+\begin{table}[htbp]\centering\caption{Evidence-based readiness status at the end of the reported work.}\label{tab:uwb-readiness}\small
+\begin{tabularx}{\linewidth}{lX}\toprule
+Subsystem & Status\\\midrule
+Four UARTs / USB gateway & Hardware tested\\
+Mobile tag / dual anchor & Hardware tested; rates depend on conditions\\
+IMU concurrent acquisition & Tested in bounded stationary windows\\
+Clock mapping & Estimated; dynamic temporal accuracy pending\\
+Horizontal geometry & Provisional; tag height and Cartesian survey pending\\
+Range / phase calibration & Single-point preliminary; multi-point validation pending\\
+Localization software & Implemented and tested; physical accuracy not validated\\
+Dashboard & Deployed; latest visual browser verification pending\\
+Wi-Fi gateway & Compiled only, not deployed\\
+INS/ML evaluation & Future work; independent reference not yet qualified\\\bottomrule
+\end{tabularx}
+\end{table}
+
+\FloatBarrier
+\section{Recommended next experimental stages}
+First, fix the anchor mounting geometry, confirm both antenna orientations and remeasure the tag height and independently surveyed Cartesian coordinates. Record the mechanical antenna centers and clearances, and preserve a versioned configuration. The proposed next points are P02 at $(0.20,2.80,h)$ m and P03 at $(1.80,2.80,h)$ m, if accessible. These target coordinates are not actual measurements. At each point, independently survey the tag projection and height, record tape ranges when practical, and capture approximately 120 s of simultaneous UWB and IMU data while stationary. Include central, near, far and lateral points so that phase polarity, offset and baseline parameters are identifiable. Select a spatially distributed calibration set and a disjoint hold-out set before fitting. Approximately 9--15 points are a practical initial target, not a guarantee of identifiability; increase the sample geometry when required.
+
+Fit range-only offset versus offset-and-scale models using multiple distances and compare hold-out residuals. Fit circular phase models with independent anchor polarity and offset, using geometric direction cosines and elevation compensation; use a calibrated lookup table only if spatial coverage supports it. Quantify uncertainty from surveying, range, phase, timing and geometry. Compare stationary repeatability, independent position errors, availability and latency. Then perform dynamic trials such as straight lines, stops, turns and closed paths against a suitable independently measured trajectory. Use position error metrics only when reference uncertainty is sufficiently characterized. Preserve raw data and calibration versions. Avoid using stationary data alone to train a dynamic position-estimation model, and split future datasets by trajectory/session to reduce leakage. Keep UWB independent from the INS when reporting evaluation metrics.
+
+\FloatBarrier
+\section{Conclusion}
+The project established the electrical and software infrastructure required to obtain independent two-anchor UWB measurements from the actual mobile tag while preserving the 24-IMU stream. Device-role errors, absent runtime control and uncertain stream identity were resolved through controlled experiments. Long-duration tests revealed asymmetric report availability and substantial clock-rate mismatch, motivating antenna repositioning and explicit timestamp mapping. The revised installation balanced the two report rates but increased range dispersion. Preliminary joint calibration improved in-sample position estimation, yet independent absolute accuracy, dynamic performance, and reference-system uncertainty remain unverified. These limitations should be retained in the thesis rather than presenting the current system as a calibrated ground-truth instrument.
+
+\appendix
+\FloatBarrier
+\section{Original evidence and figure integration manifest}
+The following paths refer to the NavKF repository, not this distribution. Antigravity should verify original figures against the corresponding JSON/JSONL and include them alongside the reconstructed plots. No placeholder is presented as measured data.
+\begin{itemize}
+\item \code{logs/uwb/20261208-232500-pico-four-uart/}: four-UART summary and raw frames.
+\item \code{logs/uwb/20261209-003600-remote-phase-a-b/}: isolation and rollback captures.
+\item \code{logs/uwb/20261209-011000-uwb-bridge-validation/}: flash verification and real-time regression.
+\item \code{logs/uwb/20261209-overnight/plots/}: eight single-anchor static experiment plots and reported simultaneous-anchor plot; locate exact filenames before copying.
+\item \code{logs/uwb/20261209-audit/}: \code{audit15_analysis.json}, \code{a15_01_rate_vs_time.png}, \code{a15_02_distance_vs_time.png}, \code{a15_03_pdoa_vs_time.png}, \code{a15_04_clocksync_residuals_900s.png} (verify plot subdirectory).
+\item \code{logs/uwb/calibration/HORIZONTAL_INSTALLATION_P01/plots/}: \code{h_01_range_vs_time_and_hist.png}, \code{h_02_pdoa_polar_and_time.png}, \code{h_03_vertical_vs_horizontal_comparison.png}, \code{h_04_position_methods_xy.png}.
+\item Existing thesis report states that four horizontal experiment figures were copied into \code{My_Master/figures/} as \code{fig_uwb_horiz_range.png}, \code{fig_uwb_horiz_pdoa.png}, \code{fig_uwb_horiz_vert_vs_horiz.png}, \code{fig_uwb_horiz_xy.png}. Verify their content and avoid duplicating the existing Section 4.8 when integrating this material.
+\item Project reports: \code{docs/UWB_LOCALIZATION.md}, \code{docs/UWB_OVERNIGHT_REPORT.md}, \code{docs/UWB_SCIENTIFIC_VALIDATION.md}, \code{docs/UWB_CALIBRATION_GUIDE.md}, \code{docs/UWB_HORIZONTAL_INSTALLATION_VALIDATION.md}.
+\end{itemize}
+\FloatBarrier
+\section{Integration notes for the thesis author}
+The sections on architecture, development, geometric models and experimental protocol are suitable for the methodology/system-design chapter. The real-time regression, stationary experiments, synchronization audit, installation comparison and P01 estimator evaluation belong in the results and discussion chapters. Keep implementation logs and verification commands in an appendix where appropriate. Preserve the distinctions between raw observations, inferred physical causes, conditional ideal models and independent validation. For external technical citations, verify the relevant vendor documents and research literature against the thesis bibliography; no external literature claims are asserted as established by the project reports alone.
+\end{document}

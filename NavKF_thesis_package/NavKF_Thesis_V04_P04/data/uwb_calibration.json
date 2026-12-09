@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "calibrated": false,
+  "calibration_state": "UNCALIBRATED",
+  "calibration_states": [
+    "GEOMETRY_PROVISIONAL",
+    "RANGE_CALIBRATION_PENDING",
+    "PHASE_CALIBRATION_PENDING",
+    "INDEPENDENT_VALIDATION_PENDING"
+  ],
+  "room": {
+    "width_m": 6.0,
+    "height_m": 6.0,
+    "origin": "anchor1_0_0_2p22_baseline_2p00m"
+  },
+  "tag_height_m": 0.08,
+  "tag_height_provisional": true,
+  "tag_address": "0528009071802376",
+  "tag_short_address": "2376",
+  "method": "auto",
+  "antenna_spacing_m": 0.023098,
+  "apply_provisional_range_bias": false,
+  "anchors": {
+    "A1": {
+      "x_m": 0.0,
+      "y_m": 0.0,
+      "z_m": 2.22,
+      "hw_anc_id": 1,
+      "yaw_deg": 0.0,
+      "baseline_mode": "horizontal_x",
+      "aoa_sign": 1.0,
+      "aoa_offset_deg": 0.0,
+      "range_bias_m": 0.0,
+      "provisional_range_bias_m": 0.21,
+      "provisional_3pt_r1_bias_m": 0.2277,
+      "provisional_4pt_r1_bias_m": 0.2187,
+      "enabled": true
+    },
+    "A2": {
+      "x_m": 2.0,
+      "y_m": 0.0,
+      "z_m": 2.22,
+      "hw_anc_id": 0,
+      "yaw_deg": 0.0,
+      "baseline_mode": "horizontal_x",
+      "aoa_sign": 1.0,
+      "aoa_offset_deg": 0.0,
+      "range_bias_m": 0.0,
+      "provisional_range_bias_m": 0.28,
+      "provisional_3pt_r1_bias_m": 0.2743,
+      "provisional_4pt_r1_bias_m": 0.2899,
+      "enabled": true
+    }
+  },
+  "provisional_reference": {
+    "label": "HORIZONTAL_INSTALLATION_P04",
+    "classification": "displacement_derived_reference_from_p03",
+    "surveyed_cartesian": false,
+    "direct_tape_slant_measured": false,
+    "displacement_from_p03_m": {
+      "dx": -0.8,
+      "dy": 0.0,
+      "dz": 0.0
+    },
+    "d_a1_m": 3.6632772213,
+    "d_a2_m": 3.6632772213,
+    "tag_height_m": 0.08,
+    "tag_height_provisional": true,
+    "delta_z_m": 2.14,
+    "r_horiz_a1_m": 2.9732137495,
+    "r_horiz_a2_m": 2.9732137495,
+    "x_m": 1.0,
+    "y_m": 2.8,
+    "z_m": 0.08,
+    "a1_azimuth_deg": 19.65382406,
+    "a2_azimuth_deg": -19.65382406,
+    "a1_elevation_deg": -35.74482582,
+    "a2_elevation_deg": -35.74482582,
+    "ideal_half_wave_pdoa_a1_deg": 49.13633043,
+    "ideal_half_wave_pdoa_a2_deg": -49.13633043,
+    "ideal_pdoa_note": "Theoretical Ch5 lambda/2 projection assuming horizontal +X baseline and zero phase offset; NOT calibrated AoA."
+  },
+  "archived_geometry": {
+    "label": "ARCHIVED_VERTICAL_2P20M_2P16M",
+    "archive_file": "logs/uwb/calibration/archived_vertical_2p20m_2p16m.json",
+    "baseline_m": 2.2,
+    "anchor_height_m": 2.16,
+    "tag_height_m": 0.08,
+    "note": "Obsolete for live localization; preserved for historical 2026-12-09 datasets."
+  },
+  "notes": "Horizontal antenna installation (A1 0,0,2.22; A2 2.00,0,2.22; Tag z=0.08 m). P01-P04 recorded; active displacement-derived reference P04=(1.00, 2.80, 0.08) m; uncalibrated pending P05=(0.35, 1.50, 0.08) m steep-elevation check and untouched V01_HOLD/V02_HOLD validation.",
+  "saved_utc": "2026-12-09T15:30:00Z"
+}
