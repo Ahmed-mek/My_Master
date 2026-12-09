@@ -1,584 +1,741 @@
-    %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-    %%%
-    %%% File: Sample-Thesis.tex, version 1.0, December 2015
-    %%% =============================================
-    %%% Copyright (c) 2015 by Yıldıray Keskin  All rights reserved.
-    %%% This file is free and can be modified or distributed as long as
-    %%% you meet the following conditions:
-    %%% (1) This copyright notice is kept intact on all modified copies.
-    %%% (2) If you modify this file, you MUST NOT use the original file name.
-    %%%
-    %%% This file contains a template that can be used with the package
-    %%% iyte.sty and LaTeX2e to produce a thesis that meets the requirements
-    %%% of Necmettin Erbakan University.
-    %%%
-    %%% All of the commands defined by necmettin.sty have default values (see
-    %%% the file necmettin.sty for these values).  Thus, theoretically, you
-    %%% don't need to define values for any of them; you can run this file
-    %%% through LaTeX2e and produce an acceptable thesis, without any text.
-    %%% However, you probably want to set at least some of the macros (like
-    %%% \thesisauthor).  In that case, replace "..." with appropriate values,
-    %%% and uncomment the line (by removing the leading %'s).
-    %%%
-    %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-    
-    %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-    
-    \documentclass[12pt]{report}    %% main class file
-    
-    \usepackage[utf8]{inputenc}   %% necessary for Turkish characters appeared in Özet
-    
-    %% Some useful packages, u can remove them or add more
-    \usepackage{amssymb,amsmath,epsfig,rawfonts}
-    \usepackage{theorem,latexsym}
-    \usepackage{amsmath,amssymb,natbib}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%
+%%% Necmettin Erbakan University — Graduate School of Natural and Applied Sciences
+%%% Thesis Source File (Template style preserved: necmettin.sty)
+%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\documentclass[12pt]{report}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+
+\usepackage{amssymb,amsmath,epsfig,rawfonts}
+\usepackage{theorem,latexsym}
+\usepackage{natbib}
 \usepackage{multicol}
 \usepackage{multirow}
 \usepackage{float}
-\usepackage[T1]{fontenc}
-\usepackage[none]{hyphenat}\tolerance=1 \emergencystretch=\maxdimen \hyphenpenalty=10000 \hbadness=10000
-%\usepackage{makeidx}    %% use this pack to add an index page
-%\makeindex              %% to make an index
-%\usepackage[numbers]{natbib}
-\usepackage{necmettin}               %% Style file for NEU
-    
-    
-    \geometry{   % sayfa duzeni
-    	paper=a4paper, % Change to letterpaper for US letter
-    	inner=2.4cm, % Inner margin
-    	outer=2.7cm, % Outer margin
-    	bindingoffset=1cm, % Binding offset
-    	top=2.0cm, % Top margin
-    	bottom=2.5cm, % Bottom margin
-    	%showframe,% show how the type block is set on the page
-    }
-    
-    
-    \renewcommand{\baselinestretch}{1.5}
-    %\thesisdraft                      %% Uncommenting this prints timestamp on the pages
-    
-    %----------------------------------------------------------------------------------------
-    %	TEZ BİLGİLERİ
-    %----------------------------------------------------------------------------------------
-\renewcommand{\thesisauthor}{Ahmed Mostafa Fathy AHMED}    %% Your name.
-\renewcommand{\thesisdepartment}{Mekatronik Mühendisliği}    %% Your department name.
-\renewcommand{\thesismonth}{Şubat}     %% Your month of graduation.
-\renewcommand{\thesisyear}{2024}      %% Your year of graduation.
-\renewcommand{\thesisdefense}{16/02/2027}      %% Your defense date.
-\renewcommand{\thesisdegree}{YÜKSEK LİSANS}  
-% The title of your thesis; use mixed-case.
-\renewcommand{\thesistitle}{Indoor Unmanned Vehicle Localization for Drift Reduction using Multi-IMU Sensor Fusion. }     
-%% Turkish title of your thesis. Please use all capitals, latex cannot make upper case automatically due to Turkish character problem
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}
+\usepackage[none]{hyphenat}\tolerance=2000 \emergencystretch=3em \hyphenpenalty=10000 \hbadness=10000
+
+\usepackage{necmettin}
+\graphicspath{{figures/}{latex-template/}}
+
+\geometry{
+	paper=a4paper,
+	inner=2.4cm,
+	outer=2.7cm,
+	bindingoffset=1cm,
+	top=2.0cm,
+	bottom=2.5cm,
+}
+
+\renewcommand{\baselinestretch}{1.5}
+\setlength{\headheight}{14.5pt}
+%\thesisdraft
+
+%----------------------------------------------------------------------------------------
+%	TEZ BİLGİLERİ
+%----------------------------------------------------------------------------------------
+\renewcommand{\thesisauthor}{Ahmed Mostafa Fathy AHMED}
+\renewcommand{\thesisdepartment}{Mekatronik Mühendisliği}
+\renewcommand{\thesismonth}{Şubat}
+\renewcommand{\thesisyear}{2024}
+\renewcommand{\thesisdefense}{16/02/2027}
+\renewcommand{\thesisdegree}{YÜKSEK LİSANS}
+\renewcommand{\thesistitle}{Indoor Unmanned Vehicle Localization for Drift Reduction using Multi-IMU Sensor Fusion.}
 \renewcommand{\thesistitleturkish}{Çoklu IMU Sensör Füzyonu Kullanarak İç Mekan İnsansız Araç Konumlandırması ile Sürüklenmeyi Azaltma}
 \renewcommand{\thesissupervisor}{Prof. Dr. Danışman SOYAD}
 \renewcommand{\thesisdean}{Prof. Dr. Üye SOYAD}
 \renewcommand{\thesisauthoraddress}{KONYA}
-                                         %% Your permanent address; use "\\" for
-                                         %% linebreaks.
-                                         
-    \renewcommand{\bibname}{KAYNAKLAR} %% You can say REFERENCES, LIST OF REFERENCES etc.
-    %----------------------------------------------------------------------------------------
-    %	TEZ icerisindeki Bilgiler
-    %----------------------------------------------------------------------------------------
-    \theoremstyle{definition}
-    
-    %%%%%%%%%%%%%%%%%%%%%%%%
-    \usepackage{lipsum}
-    % it's just to generate some text in this sample document.
-    % you can safely remove it.
-    
-    \begin{document}
-    
-    \thesistitlepage                     %% Generate the title page.
-    %%%
-    %%% Generate Tez Kabul page.
-    %%%
-    \begin{tezkabul}
-    \thesisauthor \, taraf\i ndan haz\i rlanan "{\it \thesistitleturkish}" adlı  tez çal\i şması  \thesisdefense \, ta\-ri\-hin\-de aşa\u{g}\i daki jüri taraf\i ndan oy birli\u{g}i / oy çoklu\u{g}u ile Necmettin Erbakan Üniversitesi Fen Bilimleri Enstitüsü \thesisdepartment \, Anabilim Dal\i 'nda \thesisdegree \,TEZ\.I olarak kabul edilmiştir.
-    
-    \vspace*{2.5cm} 
-    
-\noindent\textbf{Jüri Üyeleri} \hfill  \textbf{\.Imza \hspace{0.7cm}} \bigskip \\
+\renewcommand{\bibname}{KAYNAKLAR}
+
+\theoremstyle{definition}
+
+\begin{document}
+
+\thesistitlepage
+
+%----------------------------------------------------------------------------------------
+%	TEZ KABUL VE ONAY
+%----------------------------------------------------------------------------------------
+\begin{tezkabul}
+\thesisauthor \, taraf\i ndan haz\i rlanan "{\it \thesistitleturkish}" adlı tez çal\i şması \thesisdefense \, tarihinde aşağıdaki jüri taraf\i ndan oy birliği / oy çokluğu ile Necmettin Erbakan Üniversitesi Fen Bilimleri Enstitüsü \thesisdepartment \, Anabilim Dal\i 'nda \thesisdegree \,TEZ\.I olarak kabul edilmiştir.
+
+\vspace*{2.5cm}
+
+\noindent\textbf{Jüri Üyeleri} \hfill \textbf{\.Imza \hspace{0.7cm}} \bigskip \\
 \noindent\textbf{Başkan}\\
-\textbf{Prof. Dr. Başkan SOYAD} \hfill  \textbf{\rule{0.2\textwidth}{.4pt}} \medskip \\
+\textbf{Prof. Dr. Başkan SOYAD} \hfill \textbf{\rule{0.2\textwidth}{.4pt}} \medskip \\
 \noindent\textbf{Dan\i şman } \\
 \noindent\textbf{\thesissupervisor} \hfill \hfill \textbf{\rule{0.2\textwidth}{.4pt}} \medskip \\
 \noindent\textbf{Üye} \\
-\noindent\textbf{Prof. Dr. Üye SOYAD} \hfill \hfill \textbf{\rule{0.2\textwidth}{.4pt}} 
-    
-    %   Eğer doktora tezi ise aşağıdaki satırlar aktifleştirilir
-    
-    %\medskip \\
-    %\noindent\textbf{Üye} \\
-    %\noindent\textbf{Prof. Dr. Üye} \hfill \hfill \textbf{\rule{0.2\textwidth}{.4pt}} %\medskip \\
-    %\noindent\textbf{Üye} \\
-    %\noindent\textbf{Yard. Doç. Dr. Üye} \hfill \hfill \textbf{\rule{0.2\textwidth}{.4pt}} \medskip \\
-    
-    \vspace*{1cm} 
-    
-    Fen Bilimleri Enstitüsü Yönetim Kurulu'nun ..../ .../20.. gün ve ........ sayılı kararıyla onaylanmıştır. 
-    
-    \begin{flushright} 
-    	\thesisdean \\
-    	FBE Müdürü
-    
-    \end{flushright} 	
+\noindent\textbf{Prof. Dr. Üye SOYAD} \hfill \hfill \textbf{\rule{0.2\textwidth}{.4pt}}
 
-    \vspace*{3.5cm}
-    
-    Bu tez çal\i şmas\i  ?????. taraf\i ndan ????. nolu proje ile desteklenmiştir. 
-    
-    \end{tezkabul}        
-    %%%
-    %%% Generate Bildirim page.
-    %%%
-    \begin{bildirim}
-    Bu tezdeki bütün bilgilerin etik davran\i ş ve akademik kurallar çerçevesinde elde edildi\u{g}ini ve tez yaz\i m kurallar\i na uygun olarak haz\i rlanan bu çal\i şmada bana ait olmayan her türlü ifade ve bilginin kayna\u{g}\i na eksiksiz at\i f yapıldığını bildiririm.
-    
-    \bigskip
-    \bigskip
-    \begin{center}
-    	\bfseries\MakeUppercase DECLARATION PAGE
-    \end{center}
-    I hereby declare that all information in this document has been obtained and presented in accordance with academic rules and ethical conduct. I also declare that, as required by these rules and conduct, I have fully cited and referenced all material and results that are not original to this work.
-    \bigskip
-    \begin{flushright} 
-    	\textbf{\rule{0.2\textwidth}{.4pt}} \\
-    	\thesisauthor \\
-    	Tarih: 16/02/2024
-    	
-    \end{flushright}
-    
-    \end{bildirim}
-    %%%
-    %%% Generate Özet page.
-    %%%
-    \begin{thesisozet} 
-    
-    \begin{center}
-    	\textbf{\MakeUppercase \thesisdegree \,TEZ\.I} \bigskip\\
-    	\textbf{\MakeUppercase \thesistitleturkish} \bigskip \bigskip\\
-    	\textbf{\thesisauthor} \bigskip \\
-    	\textbf{Necmettin Erbakan \"{U}niversitesi Fen Bilimleri Enstit\"{u}s\"{u}}\\
-    	\textbf{\thesisdepartment \,Anabilim Dal\i } \bigskip \\
-    	\textbf{Dan\i\c{s}man:} \textbf{\thesissupervisor} \bigskip\\
-    	\textbf{\thesisyear, 0 Sayfa } \bigskip\\ 
-    	\bigskip
-    	\textbf{Jüri} \\
-    	\textbf{\thesissupervisor} \\
-    	\textbf{Prof. Dr. Başkan SOYAD } \\
-    	\textbf{Prof. Dr. Jüri Üyesi SOYAD } \\
-    %	\textbf{Prof. Dr. Üye} \\
-    %	\textbf{Prof. Dr. Üye} \\ 
-    \end{center} \par
-    
-    \bigskip \bigskip
-    \small
-  
-    Özet metnini yazmaya buradan başlayınız.
- 
-    
-   
-    
-    
-    \small \textbf{Anahtar Kelimeler:} 4-8 adet anahtar kelime yaz\i n\i z. Alfabetik s\i rada ve10 punto olmal\i 
-    
-    \end{thesisozet} 
-    %%%https://www.overleaf.com/project/6475c874b31329445d502073
-    %%% Generate Abstract page.
-    %%%
-    \begin{thesisabstract}
-    \begin{center}	
-    	\textbf{\MakeUppercase MS THESIS} \bigskip \\
-    	\textbf{\MakeUppercase \thesistitle}\bigskip \bigskip\\
-    	\textbf{\thesisauthor} \bigskip\\
-    	\textbf{THE GRADUATE SCHOOL OF  NATURAL AND APPLIED SCIENCE OF NECMETTİN ERBAKAN UNIVERSITY}\\
-    	\textbf{THE DEGREE OF  MASTER OF SCIENCE / ELECTRICAL AND ELECTRONIC ENGINEERING} \bigskip\\
-    	\textbf{Advisor: Prof. Dr. Danışman} \bigskip\\
-    	\textbf{2024, 0 Pages}\bigskip\\
-    	\bigskip
-    	\textbf{Jury} \\
-    	\textbf{Prof. Dr. Danışman SOYAD } \\
-    	\textbf{Assoc. Prof. Dr. Başkan SOYAD } \\ % Doçent için 
-    	\textbf{Asst. Prof. Dr. Jüri Üyesi SOYAD } \\ % Dr.Öğretim üyesi için 
-    	%\textbf{Üye} \\
-    	%\textbf{Üye} \\ 
-    \end{center} \par
-    \bigskip
-    \bigskip
-    \small 
-    
-  İngilizce özet metnini yazmaya buradan başlayınız.
-    
-    
-    
-    
-    \small \textbf{Keywords:} 4-8 adet anahtar kelime yaz\i n\i z. Alfabetik s\i rada ve10 punto olmal\i  
-    \end{thesisabstract} 
-    %%%
-    %%% Generate Önsöz page.
-    %%%
-    \begin{onsoz} 
-Önsöz metnini yaz\i m k\i lavuzuna uygun olarak yazmaya buradan başlay\i n\i z. \\
-  
-    \begin{flushright} 
-    	\thesisauthor \\
-    	KONYA-\thesisyear
-    \end{flushright}
-    \end{onsoz}
-    %%%
-    %%% Generate Teşekkür page.
-    %%%
+\vspace*{1cm}
 
-    
-    \renewcommand{\cftchapfont}{\bfseries} 
-    \tableofcontents                   %% Generate table of contents.
-    
-    \listoffigures                     %% Uncomment this to generate list
-                                       %% of figures.
-    \listoftables                      %% Uncomment this to generate list
-                                       %% of tables.
-    %%%
-    %%% Generate Simgeler ve K\i saltmalar page.
-    %%%
-    \begin{simge} 
+Fen Bilimleri Enstitüsü Yönetim Kurulu'nun ..../ .../20.. gün ve ........ sayılı kararıyla onaylanmıştır.
 
-    \setlength{\parindent}{0pt}
-    \textbf{Simgeler}
+\begin{flushright}
+	\thesisdean \\
+	FBE Müdürü
+\end{flushright}
 
-Simgeleri yazmaya buradan başlay\i n\i z ve yaz\i m k\i lavuzunda belirtildi\u{g}i şekilde düzenleyiniz. Simgelerin bitiminden sonra, k\i saltmalar başl\i \u{g}\i ndan önce bir sat\i r boşluk b\i rak\i n\i z.
-    
+\vspace*{3.5cm}
 
-    \
-    
-    \textbf{K\i saltmalar}
-    
+Bu tez çal\i şması ?????. taraf\i ndan ????. nolu proje ile desteklenmiştir.
 
-K\i saltmalar\i  yazmaya buradan başlay\i n\i z ve yaz\i m k\i lavuzunda belirtildi\u{g}i şekilde düzenleyiniz.
+\end{tezkabul}
 
+%----------------------------------------------------------------------------------------
+%	TEZ BİLDİRİMİ
+%----------------------------------------------------------------------------------------
+\begin{bildirim}
+Bu tezdeki bütün bilgilerin etik davran\i ş ve akademik kurallar çerçevesinde elde edildiğini ve tez yaz\i m kurallar\i na uygun olarak haz\i rlanan bu çal\i şmada bana ait olmayan her türlü ifade ve bilginin kaynağ\i na eksiksiz at\i f yapıldığını bildiririm.
 
+\bigskip
+\bigskip
+\begin{center}
+	\bfseries\MakeUppercase DECLARATION PAGE
+\end{center}
+I hereby declare that all information in this document has been obtained and presented in accordance with academic rules and ethical conduct. I also declare that, as required by these rules and conduct, I have fully cited and referenced all material and results that are not original to this work.
+\bigskip
+\begin{flushright}
+	\textbf{\rule{0.2\textwidth}{.4pt}} \\
+	\thesisauthor \\
+	Tarih: \thesisdefense
+\end{flushright}
 
-  
+\end{bildirim}
 
-  
+%----------------------------------------------------------------------------------------
+%	ÖZET
+%----------------------------------------------------------------------------------------
+\begin{thesisozet}
 
-    
-    \end{simge}
-    %%%
-    %%% Generate Tez page.
-    %%%
-    \fancyhf{}
-    \fancyhead[R]{\thepage}
-    
- \chapter{GİRİŞ}\label{giris}
-	
-	Giriş bölümünü buradan yazmaya başlayabilirsiniz. Aşağıda hem giriş bölümüne ait bilgiler, hem alt başlıkların kullanımına ait bilgiler hem de numaralandırmaya ait örnekler yer almaktadır. 
-	
-	Giriş bölümünüz, araştırmakta olduğunuz konuda bir bilgi açığı olduğunu ve makalenizin bu bilgi açığını gidermeye çalışan bir yazı olduğunu göstermelidir. Herkesin üzerinde çalıştığı, cevabı belli konularda yazılmış bir makale ile kimse ilgilenmez. Bu sebepten dolayı Giriş bölümünüzde seçmiş olduğunuz konuda bilgi açığı olduğunu, bu sebepten dolayı ilgili makaleyi yazmaya karar verdiğinizi belirtmelisiniz.
-	
-	Giriş bölümünde seçmiş olduğunuz konuda bir bilgi boşluğu olduğunu saptamalı ve ardından bu boşluğu doldurma niyetinde olduğunuzu ve nedenini açıklamanız gerekir.
-	
-	Tezinizin Şekil \ref{anatomy}'de görüldüğü gibi bir kum saati olduğunu düşünün. Girişiniz, halihazırda sahip olduğumuz bilginin kumunu tutar (en üst ampul) ve boyun boyunca kum dalgalandıkça (araştırma), yeni bir bilgi tabanı oluşturur (alttaki ampul). Böylece teziniz, kum saatinin en tepesinden en altına kadar giderken, yol boyunca enformografik sorulara cevap verir. Bu yolculuğun bir parçası olarak Giriş, ilk üç soruyu özetle yanıtlayan başlangıç noktasıdır.
-	
-	Burada şekiller listesinde şekil isminin caption komutunun devamında köşeli parantez içindeki ifadeler olduğunu, şekil altındaki yazının da küme parantezi içindeki yazı olduğuna dikkat edin.  Uzun açıklamalı şekiller için şekiller listesinde kötü görünümü engellemek için ya da açıklamada referans olan şekilerde referansları şekiller listesine eklememek için bu yöntemi kullanabilirsiniz.  
+\begin{center}
+	\textbf{\MakeUppercase \thesisdegree \,TEZ\.I} \bigskip\\
+	\textbf{\MakeUppercase \thesistitleturkish} \bigskip \bigskip\\
+	\textbf{\thesisauthor} \bigskip \\
+	\textbf{Necmettin Erbakan \"{U}niversitesi Fen Bilimleri Enstit\"{u}s\"{u}}\\
+	\textbf{\thesisdepartment \,Anabilim Dal\i } \bigskip \\
+	\textbf{Dan\i\c{s}man:} \textbf{\thesissupervisor} \bigskip\\
+	\textbf{\thesisyear, Sayfa } \bigskip\\
+	\bigskip
+	\textbf{Jüri} \\
+	\textbf{\thesissupervisor} \\
+	\textbf{Prof. Dr. Başkan SOYAD } \\
+	\textbf{Prof. Dr. Jüri Üyesi SOYAD } \\
+\end{center} \par
 
-\vspace*{0.5cm} % yazı ile resim arasındaki mesafe bu şekilde ayarlanabilir.
- 
-	\begin{figure}[h]
-		\centering
-		\includegraphics[scale=.2]{figures/Anatomy.png}
-		\caption{\textmd{Bir Tezin Anatomisi}}
-		\label{anatomy}
-	\end{figure}
-	
-	Yukarıdan görüleceği gibi, Girişiniz genişçe başlayacak ve hipotezinize ulaşana kadar daraltacaktır. Şimdi, bu fikirlerin akışını inceleyelim.
-	
-	\section{Girişe Başlama İpuçları}\label{ipuclari}
-	
-	\begin{enumerate}
-		\item Giriş Bölümünüze hipotezinizi, savunduğunuz düşünceyi yazarak başlayabilirsiniz.
-		
-		\item Giriş bölümüne başlarken konuyu daha en başından dallandırıp budaklandırmayın. Cümleler kısa, net ve basit tutulmalıdır.
-		
-		\begin{itemize}
-			
-			\item  Bu konuyu neden seçtiğinizi belirtin.
-			
-			\item Konu seçiminizde (eğer var ise) ondan şundan etkilendiğinizi asla belirtmeyin.
-			
-			\item Burada önemli olan değerlendiricinin sizi seçtiğiniz konuda bilinçli, savunduğunuz savda kararlı bulmasıdır.
-		\end{itemize}
-		
-		\item Giriş Bölümünde seçmiş olduğunuz konuda sizin tam tersinizi savunan makaleler olduğunu ve bunların isimlerini de belirtebilirsiniz. Bu araştırmanıza derinlik, objektiflik ve bilimsellik katacaktır. Dikkat etmeniz gereken bilimsel olacağım derken çok dağılmamanız ve kendi savınızı her zaman baskın çıkaracak vurgular yapmanızdır.
-		
-		\item Giriş Bölümünde başka kaynaklardan alıntı yapıyorsanız muhakkak bunları kaynakçada belirtmelisiniz. Aksi taktirde yazınız daha baştan yayın şansını yitirir. Eğer hazırladığınız bir tez ise içeriği ne kadar iyi olursa olsun kopyaladığınız bir şeyi yazınızın okunmamasına neden olur.
-		
-		\item Eğer makalenizi bir dergiye yollayacaksanız, derginin web sitesinden ne tarz yazım kuralları olduğunu inceleyin. Her derginin kendine özgü kuralları vardır. Örneğin kimisi uzun girişten hoşlanırken, kimi girişin sadece birkaç satır tutulmasından yanadır.
-		\end {enumerate}
-		
-		\section{Teziniz Nasıl Bir Boşluğu Dolduruyor?}\label{bosluk}
-		
-		\begin {enumerate}
-		\item Savınızı ortaya attıktan sonra girişte bulunması gereken konu budur. Yapmış olduğunuz çalışmaya dair bir boşluk var ve siz makalenizle bu boşluğu gidermeye çalışıyorsunuz. Bunu belirtin.
-		
-		\item Sizin çalışmanızdan sonra seçmiş olduğunuz konuda neler yapılabileceğinizi yazın. Sonuçta, araştırmayı paylaşmanın amacı, diğer araştırmacılara yeni sorgular geliştirmelerini ve belli bir konunun kavranmasını sağlamaktır. Mevcut verileri inceleyip, yeni uygulamalar bulup, yeni çıkarımlar yaparak çevrenize belki de şu ana kadar hiç çalışılmamış bir konuda ışık tutun.
-		\end {enumerate}
-		
-		\subsection{Peki bu boşluk nasıl doldurulur?}\label{boslukdoldur}
-		\begin {enumerate}
-		\item Amaç / hipotezinizi açıkça belirtin. Şaşırtıcı bir şekilde, birçok insan aslında bunu yapmayı unutuyor! Eğer her şey başarısız olursa, basit bir “Bu çalışmanın amacı, X’i incelemek / incelemekti” demek yeterli olacaktır.
-		
-		\item Mevcut bilgi tabanımızda gözlemlediğiniz bir probleme (boşluğa) çözüm öneriyorsunuz. Bu nedenle Girişiniz okurlarınızı bu sorunun çözülmesi gerektiğine ikna etmelidir.
-		
-		\begin {enumerate}
-		\item Özellikle, belirli bir kitlenin bu tezi okuduğunu akılda tutarak yazıyoruz, projenizin okuyucuların çıkarlarına uygun olduğunu belirttiğinizden emin olun.
-		
-		\item Başka bir deyişle, bu boşluğu doldurursak okuyucular hangi yararlı bilgileri edinebilir? Bu sorunun cevabı, okuyucularınıza vaat ettiğiniz sözdür ve Tartışma bölümünüzün sonucunda, bulgularınızın son halini teyit edeceksiniz ve okuyucularınızın projenizin katkıda bulunduğu bilgi ile daha neler yapabildiklerini daha ayrıntılı bir şekilde inceleyeceksiniz.
-		\end {enumerate}
-		
-		\item Herhangi bir sonuç çıkarmayın veya çalışmanızdan herhangi bir veri koymayın. Bu yönler araştırmanızın diğer bölümlerine aittir.
-		
-		\item Benzer şekilde, Girişinizde belirli teknikler hakkında konuşma YAPMAYIN çünkü okuyucularınızın çoğuyla ilgili bilgi sahibi olmalıdırlar. Çalışmanızda yeni bir teknik istihdam ettiyseniz ve bu sürecin geliştirilmesi çalışmalarınızın merkezinde yer alıyorsa, elbette kısa bir genel bakışa yer verin.
-		\end {enumerate}
-		
-		\subsubsection{Dördüncü dereceden altbaşlık}\label{bir_etiket}
-		
-		Başlıklar alt dereceye doğru indikçe sectin kelimesinin soluna bir "sub" daha eklenir ve ilgili metin bu şekilde altına yazılır
-		
-		\chapter{KAYNAK ARAŞTIRMASI}\label{sec:literature}
-		Kaynak araştırması bölümünü yazmaya buradan başlayınız.
-		
-		
-		\chapter{MATERYAL VE YÖNTEM}\label{sec:material}
-		Materyal ve metot bölümünü yazmaya buradan başlayınız. Materyal ve Metot başlığı kullanmıyorsanız diğer kullandığınız başlığı buraya yazınız. Örnek kitap referans \citep{ref2} örnek konferans referans \citep{ref3} ve örnek makale referans \citep{ref1}, gibi eklenir. Toplu referans verince böyle olur \citep{ref1, ref2, ref3}.
-		%
+\bigskip \bigskip
+\small
 
-Koyu yazmak için \textbf{} kullanılır ve küme parantezi içine koyu yazılması gereken ifadeler yazılır.  İtalik yazmak için \emph{} kullanılır ve köşe parantezi içine italik yazılması gereken ifadeler yazılır.  Yazıda superscript yazmak için \textsuperscript{} subscript yazmak için \textsubscript{} kullanılır.  Denklem içinde ise superscript için $^{}$ subscript icin $_{}$ kullanılır.   
+[Placeholder --- Turkish summary will be finalized after completion of Chapters 1--3 and physical field trials. The thesis investigates drift reduction in indoor unmanned systems using a 24-IMU (ICM-42670-P) + 8-magnetometer (MMC5633NJL) STM32H723 acquisition platform, a 20-state Error-State Kalman Filter (ESKF), and an independent dual-anchor Ultra-Wideband (UWB) Phase-Difference-of-Arrival (PDoA) reference architecture.]
 
+\bigskip
+\small \textbf{Anahtar Kelimeler:} Çoklu IMU Füzyonu, Hata Durumu Kalman Filtresi, MEMS Sürüklenmesi, STM32H723, Ultra Geniş Bant (UWB), PDoA Konumlandırma.
 
+\end{thesisozet}
 
-Listeleme örnekleri  Noktalı
+%----------------------------------------------------------------------------------------
+%	ABSTRACT
+%----------------------------------------------------------------------------------------
+\begin{thesisabstract}
+\begin{center}
+	\textbf{\MakeUppercase MS THESIS} \bigskip \\
+	\textbf{\MakeUppercase \thesistitle}\bigskip \bigskip\\
+	\textbf{\thesisauthor} \bigskip\\
+	\textbf{THE GRADUATE SCHOOL OF NATURAL AND APPLIED SCIENCE OF NECMETTİN ERBAKAN UNIVERSITY}\\
+	\textbf{THE DEGREE OF MASTER OF SCIENCE / \thesisdepartment} \bigskip\\
+	\textbf{Advisor: \thesissupervisor} \bigskip\\
+	\textbf{\thesisyear, Pages}\bigskip\\
+	\bigskip
+	\textbf{Jury} \\
+	\textbf{\thesissupervisor} \\
+	\textbf{Prof. Dr. Başkan SOYAD } \\
+	\textbf{Prof. Dr. Jüri Üyesi SOYAD } \\
+\end{center} \par
+\bigskip
+\bigskip
+\small
+
+[Placeholder --- Abstract will be finalized after completing physical site calibration and dynamic reference trajectories. This thesis develops and experimentally validates a deterministic multi-sensor platform (NavKF) combining 24 ICM-42670-P MEMS inertial measurement units, 8 MMC5633NJL magnetometers, and a GNSS module on an STM32H723ZG microcontroller alongside an independent dual-anchor BU04 Ultra-Wideband (UWB) Phase-Difference-of-Arrival (PDoA) localization subsystem. Chapter 4 reports hardware timing benchmarks, common-mode bench vibration characterization, 20-state Error-State Kalman Filter (ESKF) simulation and Raspberry Pi 3 computational profiling, remote UWB discovery and concurrent real-time regression testing, 15-minute simultaneous dual-anchor UWB validation, and cross-device clock synchronization audits.]
+
+\bigskip
+\small \textbf{Keywords:} Clock Synchronization, Error-State Kalman Filter, MEMS Drift Reduction, Multi-IMU Array, Phase-Difference-of-Arrival (PDoA), STM32H723, Ultra-Wideband (UWB).
+\end{thesisabstract}
+
+%----------------------------------------------------------------------------------------
+%	ÖNSÖZ
+%----------------------------------------------------------------------------------------
+\begin{onsoz}
+[Placeholder --- Acknowledgments will be added upon final submission of the thesis.]
+
+\begin{flushright}
+	\thesisauthor \\
+	KONYA-\thesisyear
+\end{flushright}
+\end{onsoz}
+
+\renewcommand{\cftchapfont}{\bfseries}
+\tableofcontents
+\listoffigures
+\listoftables
+
+%----------------------------------------------------------------------------------------
+%	SİMGELER VE KISALTMALAR
+%----------------------------------------------------------------------------------------
+\begin{simge}
+
+\setlength{\parindent}{0pt}
+\noindent\textbf{Simgeler}\\[0.2cm]
+
+\begin{tabular}{@{}lp{11.0cm}@{}}
+$B$ & Horizontal anchor baseline between $A_1$ and $A_2$ (m) \\
+$\mathbf{b}_a, \mathbf{b}_g$ & Accelerometer (mg or m/s$^2$) and gyroscope ($^{\circ}$/s) bias vectors \\
+$D$ & Raw UWB slant range measurement returned by BU04 (m or cm) \\
+$H_1, H_2, h_{\mathrm{tag}}$ & Anchor 1, Anchor 2, and mobile Tag antenna center heights (m) \\
+$\mathbf{J}$ & Planar magnetic field gradient tensor ($\mu$T/m) \\
+$n_{\mathrm{eff}}$ & Effective number of independent sensors under correlation $\rho$ \\
+$P$ & Raw UWB Phase-Difference-of-Arrival (PDoA) phase angle ($^{\circ}$) \\
+$R$ & 8-bit UWB measurement sequence counter ($0\text{--}255$) \\
+$R_{50}, R_{95}$ & 50th and 95th percentile radial repeatability around stationary median (m) \\
+$\rho_a, \rho_g$ & Inter-sensor accelerometer and gyroscope noise correlation coefficients \\
+$\sigma$ & Standard deviation / estimator uncertainty \\
+\end{tabular}
+
+\vspace{0.6cm}
+\noindent\textbf{K\i saltmalar}\\[0.2cm]
+
+\begin{tabular}{@{}lp{11.0cm}@{}}
+ACF & Autocorrelation Function \\
+AoA & Angle of Arrival \\
+CDC & USB Communications Device Class \\
+CRC16 & 16-bit Cyclic Redundancy Check \\
+DMA & Direct Memory Access \\
+ESKF & Error-State Kalman Filter \\
+FSYNC & Frame Synchronization Pulse \\
+GLRT & Generalized Likelihood Ratio Test \\
+GNSS & Global Navigation Satellite System \\
+HAL & Hardware Abstraction Layer \\
+HSI & High-Speed Internal RC Oscillator (STM32H723, 64 MHz nominal) \\
+I2C & Inter-Integrated Circuit Bus \\
+IMU & Inertial Measurement Unit \\
+INS & Inertial Navigation System \\
+MAD & Median Absolute Deviation \\
+MEMS & Micro-Electro-Mechanical Systems \\
+NEES / NIS & Normalized Estimation Error Squared / Normalized Innovation Squared \\
+ODR & Output Data Rate \\
+PDoA & Phase-Difference-of-Arrival \\
+PPS & Pulse Per Second \\
+RMSE & Root Mean Square Error \\
+RTS & Rauch--Tung--Striebel Smoother \\
+SPI & Serial Peripheral Interface \\
+TDMA & Time-Division Multiple Access \\
+TWR & Two-Way Ranging \\
+UART & Universal Asynchronous Receiver-Transmitter \\
+UWB & Ultra-Wideband \\
+WLS & Weighted Least Squares \\
+ZARU / ZUPT & Zero Angular Rate Update / Zero-Velocity Update \\
+\end{tabular}
+
+\end{simge}
+
+\fancyhf{}
+\fancyhead[R]{\thepage}
+
+%========================================================================================
+% CHAPTER 1 — SKELETON
+%========================================================================================
+\chapter{GİRİŞ}\label{chap:giris}
+
+\textit{[Chapter Skeleton --- Narrative prose to be expanded prior to submission.]}
+
+\section{Research Motivation and Background}\label{sec:intro_motivation}
 \begin{itemize}
-\item 1. madde
-\item 2. madde
-\item 3. madde
-\item 4. madde   Madde sayıları azaltılıp çoğaltılabilir.  
+	\item Limitations of low-cost commercial MEMS inertial sensors for indoor dead reckoning (uncompensated accelerometer bias drift $b_a t^2/2$, tilt misalignment $g\,\delta\theta\,t^2/2$, and gyroscope random walk / bias drift $g\,b_g\,t^3/6$).
+	\item Advantages and fundamental constraints of dense multi-IMU sensor arrays (\texttt{GyroUpCard}): $\sqrt{N}$ reduction of independent white noise versus irreducible common-mode systematic errors (mechanical bench tones, shared clock drift, cross-axis misalignment, and thermal bias).
+	\item Need for an independent, non-coupled Ultra-Wideband (UWB) Phase-Difference-of-Arrival (PDoA) localization reference capable of ground-truthing 2D planar and vehicle-mode inertial filters as well as future machine-learning navigation models.
 \end{itemize}
 
-Listeleme örnekleri  Numaralı
+\section{Problem Definition and Research Objectives}\label{sec:intro_objectives}
+\begin{itemize}
+	\item Design and validate a deterministic multi-sensor acquisition platform centered on STM32H723ZG (24 ICM-42670-P IMUs, 8 MMC5633NJL magnetometers, GP-02 GNSS, FreeRTOS-Plus-TCP telemetry, and read-only UART4 UWB runtime bridging).
+	\item Formulate and benchmark a 20-state Error-State Kalman Filter (\texttt{NavESKF}) incorporating rigid-body lever-arm array transport, adaptive GLRT zero-velocity detection, mounting tilt estimation, and real-time Raspberry Pi 3 execution within a 10 ms frame budget.
+	\item Establish, audit, and isolate dual-anchor UWB PDoA streaming (\texttt{A1} + \texttt{A2} tracking mobile tag \texttt{T1}) over a Raspberry Pi Pico W four-UART bridge, quantify clock-domain drifts, and formalize physical calibration requirements before any live sensor fusion.
+\end{itemize}
+
+\section{Thesis Organization}\label{sec:intro_org}
+\begin{itemize}
+	\item Chapter 2 reviews relevant literature in multi-IMU fusion, ESKF/ZUPT aiding, UWB PDoA ranging, and heterogeneous clock synchronization.
+	\item Chapter 3 outlines the hardware topology, embedded firmware architecture, mathematical estimation models, and UWB solver formulation.
+	\item Chapter 4 presents complete experimental test results, hardware benchmarks, overnight and 15-minute audit statistics, clock-drift root-cause verification, and algorithm consistency evaluations.
+	\item Chapter 5 summarizes verified conclusions and outlines surveyed calibration and dynamic evaluation steps for future work.
+\end{itemize}
+
+%========================================================================================
+% CHAPTER 2 — SKELETON
+%========================================================================================
+\chapter{KAYNAK ARAŞTIRMASI}\label{chap:literature}
+
+\textit{[Chapter Skeleton --- Literature citations and comparative survey to be expanded prior to submission.]}
+
+\section{Multi-IMU Sensor Fusion and Virtual Inertial Arrays}\label{sec:lit_multiimu}
+\begin{itemize}
+	\item Sensor array signal-to-noise scaling under uncorrelated vs. spatially correlated vibration noise ($n_{\mathrm{eff}} = N / [1 + (N-1)\rho]$).
+	\item Calibration strategies: multi-pose ellipsoid fitting, Wahba/polar alignment, and lever-arm rigid-body transport.
+\end{itemize}
+
+\section{Error-State Kalman Filtering and Motion Constraints}\label{sec:lit_eskf}
+\begin{itemize}
+	\item Quaternion ESKF parameterization, ZUPT/ZARU observational constraints, and RTS backward smoothing between stationary intervals.
+	\item Vibration-induced false-motion sensitivity in GLRT detectors and statistical consistency metrics (NIS and NEES).
+\end{itemize}
+
+\section{Indoor Ultra-Wideband (UWB) TWR and PDoA Localization}\label{sec:lit_uwb}
+\begin{itemize}
+	\item DW3000 dual-antenna phase-difference interferometry, multipath outliers, elevation-angle coupling on wall-mounted anchors, and TDMA multi-anchor scaling limits.
+\end{itemize}
+
+\section{Clock Synchronization Across Multi-MCU Robotic Platforms}\label{sec:lit_sync}
+\begin{itemize}
+	\item Crystal (XTAL) vs. internal RC oscillator stability (HSI vs. XTAL ppm offsets), PPS hardware input capture, and linear vs. piecewise software clock regression.
+\end{itemize}
+
+%========================================================================================
+% CHAPTER 3 — SKELETON
+%========================================================================================
+\chapter{MATERYAL VE YÖNTEM}\label{chap:method}
+
+\textit{[Chapter Skeleton --- Detailed mathematical derivations and schematics to be expanded from project design documents prior to submission.]}
+
+\section{Hardware Architecture and Sensor Subsystems}\label{sec:meth_hw}
+\begin{itemize}
+	\item Custom \texttt{GyroUpCard} array hosting 24 TDK InvenSense ICM-42670-P 6-axis MEMS IMUs arranged in a $4 \times 6$ electrical matrix ($4$ shared chip-select rows $\times 6$ parallel SPI buses) and 8 MEMSIC MMC5633NJL 3-axis magnetometers multiplexed onto I2C2 via dual TI TCA9546A bus switches (\texttt{U35} at \texttt{0x70}, \texttt{U1} at \texttt{0x74}) \citep{tdk_icm42670p,memsic_mmc5633njl,ti_tca9546a}.
+	\item Mobile compute and telemetry stack: STMicroelectronics NUCLEO-H723ZG MCU connected via direct 100 Mbps Ethernet (\texttt{10.42.0.50:5003}) to a companion Raspberry Pi 3 Model B (\texttt{10.42.0.1}), GP-02 GNSS receiver on \texttt{USART2} with PPS captured on \texttt{TIM2\_CH1} (\texttt{PA0}), and mobile Ai-Thinker BU04 DW3000 UWB module (\texttt{T1}) wired to STM32 \texttt{UART4} (\texttt{PD0/PD1}) \citep{aithinker_bu04_at}.
+	\item Fixed wall station: two Ai-Thinker BU04 modules (\texttt{A1}, \texttt{A2}) wired to a single Raspberry Pi Pico W (RP2040) across four independent UART channels (\texttt{uart0} / \texttt{uart1} hardware PL011 blocks for measurement JSON streams; two PIO state-machine UARTs for AT commands) streaming over USB CDC \citep{pico_sdk}.
+\end{itemize}
+
+\section{Embedded Firmware and Isolated Communication Bridges}\label{sec:meth_fw}
+\begin{itemize}
+	\item Dual acquisition modes in STM32 C11 firmware: a 1600 Hz DMA logger mode over 8 Mbaud \texttt{USART3}, and a FreeRTOS V11.3.3 + FreeRTOS-Plus-TCP V4.4.2 100 Hz streaming mode (non-MPU \texttt{ARM\_CM7/r0p1} port) producing CRC16-protected binary telemetry frames (362 B v1, 418 B v2 with magnetometers, and 478 B v3 with GNSS/PPS block) \citep{freertos_kernel}.
+	\item Build-gated STM32 runtime \texttt{UART4} UWB AT bridge (\texttt{NAVKF\_UWB\_BRIDGE}, TCP port \texttt{5005}, peer-locked to \texttt{10.42.0.1}) defaulting to strict read-only operation (\texttt{ro\_only=1, cfg\_cap=0}), with an opt-in time-bounded maintenance configuration gate (\texttt{NAVKF\_UWB\_BRIDGE\_ALLOW\_CONFIG}) that auto-locks on timeout or disconnect.
+	\item Raspberry Pi host dataflow: \texttt{field\_recorder.py} holding the single port \texttt{5003} STM32 socket, rotating binary \texttt{ride\_NNNN} logs, and fanning out via local TCP tee \texttt{:5103}; \texttt{uwb\_receiver.py} exclusively owning Pico USB CDC, outputting normalized \texttt{schema\_version=1} JSONL logs, and serving TCP tee \texttt{:5106}.
+\end{itemize}
+
+\section{Multi-IMU Calibration and 20-State ESKF Formulation}\label{sec:meth_eskf}
+\begin{itemize}
+	\item Per-chip calibration model $\mathbf{f}_i = \mathbf{C}_i \mathbf{T}_i (\mathbf{a}_i - \mathbf{b}_{a,i})$ via multi-pose ellipsoid fitting, Wahba/polar frame alignment, and rigid-body lever-arm transport $\mathbf{f}_i = \mathbf{f}_c + ([\boldsymbol{\alpha}]_\times + [\boldsymbol{\omega}]_\times^2)\mathbf{r}_i$ combined with Huber M-estimation (\texttt{nav\_calib.py}, \texttt{nav\_array.py}).
+	\item 20-state Error-State Kalman Filter (\texttt{nav\_eskf.py}): $\delta\mathbf{x} = [\delta\mathbf{p},\,\delta\mathbf{v},\,\delta\boldsymbol{\theta},\,\delta\mathbf{b}_a,\,\delta\mathbf{b}_g,\,\delta\mathbf{n}_d,\,\delta\mathbf{m}_b,\,\delta s_z]^\top$, enforcing planar desk constraints ($\mathbf{R}\mathbf{m}_b = \mathbf{n}_d$, $\mathbf{n}_d^\top \mathbf{p} = 0$), 4-sample moving-average GLRT + Mahalanobis stop detector, NIS-gated ZUPT/ZARU/gravity updates, Rauch--Tung--Striebel (RTS) backward smoothing between stops, and loosely coupled GNSS/INS vehicle mode.
+\end{itemize}
+
+\section{Independent Dual-Anchor UWB Localization and Audit Protocol}\label{sec:meth_uwb}
+\begin{itemize}
+	\item Implementation of Methods A--E in Python (\texttt{uwb\_localization.py}) and synchronized client-side geometry in JavaScript (\texttt{geometry.mjs}, \texttt{localization.mjs}) using 3D slant-range height compensation $r_{\mathrm{horiz}} = \sqrt{d^2 - (h_{\mathrm{tag}} - z_{\mathrm{anc}})^2}$ and direction-cosine antenna baseline projection, guarded strictly by \texttt{calibrated=True}.
+	\item Controlled validation methodology preserving UWB complete independence from \texttt{nav\_eskf.py}, separating raw physical clock domains via linear and piecewise least-squares clock-drift regression (\texttt{dataset\_imu\_uwb.py}).
+\end{itemize}
+
+%========================================================================================
+% CHAPTER 4 — FULL EXPERIMENTAL RESULTS & DISCUSSION
+%========================================================================================
+\chapter{ARAŞTIRMA SONUÇLARI VE TARTIŞMA}\label{chap:results}
+
+This chapter presents the complete experimental validation of the NavKF multi-IMU inertial array, the embedded STM32H723 and Raspberry Pi Pico W communication bridges, the 20-state Error-State Kalman Filter (\texttt{NavESKF}), and the independent dual-anchor Ultra-Wideband (UWB) PDoA localization subsystem. Consistent with rigorous scientific verification standards, all results explicitly distinguish between measurements obtained on physical hardware, offline benchmarks evaluated in synthetic simulation, and parameters that remain unverified pending manual site survey and dynamic ground-truth testing.
+
+%----------------------------------------------------------------------------------------
+\section{Experimental Testbed and Embedded Hardware Validation}\label{sec:res_hardware}
+%----------------------------------------------------------------------------------------
+
+The inertial sensing front-end is implemented on the custom \texttt{GyroUpCard} multi-layer PCB shown in \figurename~\ref{fig:gyroupcard_pcb}. Twenty-four ICM-42670-P 6-axis IMUs (\texttt{R1C1..R6C4}) are wired in an electrical matrix comprising 4 shared chip-select rows (\texttt{CS1..CS4}) across 6 independent SPI buses (\texttt{SPI1..SPI6}), allowing simultaneous row-parallel bursts \citep{tdk_icm42670p}. Eight MMC5633NJL 3-axis AMR magnetometers (\texttt{1G1..1G4}, \texttt{2G5..2G8}) surround the array perimeter and connect to \texttt{I2C2} through two TCA9546A switches (\texttt{U35} at \texttt{0x70} and \texttt{U1} at \texttt{0x74}) \citep{memsic_mmc5633njl,ti_tca9546a}.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.72\textwidth]{fig_gyroupcard_pcb.jpg}
+	\caption[Physical layout of the GyroUpCard 24-IMU and 8-magnetometer array PCB.]{\textmd{Top-side KiCad PCB layout of the custom \texttt{GyroUpCard} sensor array showing the $6 \times 4$ matrix of ICM-42670-P IMUs (\texttt{R1C1}--\texttt{R6C4}), perimeter MMC5633NJL magnetometers (\texttt{1G1}--\texttt{1G4}, \texttt{2G5}--\texttt{2G8}), body-frame coordinate axes ($+X$, $+Y$), centroid marker, FFC connector, and power regulation sub-circuits.}}
+	\label{fig:gyroupcard_pcb}
+\end{figure}
+
+Hardware verification progressed across four major embedded milestones summarized in \tablename~\ref{tab:hw_benchmarks}: high-rate 1600 Hz SPI DMA logging, I2C2 magnetometer bring-up, direct 100 Mbps FreeRTOS-Plus-TCP Ethernet telemetry, and GP-02 GNSS/USART2 validation.
+
+\begin{table}[H]
+	\centering
+	\caption[Measured embedded acquisition and telemetry performance on STM32H723ZG.]{\textmd{Summary of hardware-measured acquisition, bus reliability, and telemetry link benchmarks on the STM32H723ZG and Raspberry Pi 3 Model B testbench.}}
+	\label{tab:hw_benchmarks}
+	\scriptsize
+	\setlength{\tabcolsep}{3.5pt}
+	\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{4.8cm}@{}}
+		\toprule
+		\textbf{Subsystem / Mode} & \textbf{Protocol / Rate} & \textbf{Verified Integrity} & \textbf{Measured Timing / Observations} \\
+		\midrule
+		SPI Logger Phase 1 (17.19 MHz, Med GPIO) & DMA 8 bursts / 1600 Hz (10 s) & 24/24 online; 16,000 samples; 0 seq gaps; 0 overruns & Read time median 130 $\mu$s (max 138 $\mu$s $<$ 625 $\mu$s); exhibited SPI spikes (306--646) at Med slew \citep{tdk_icm42670p} \\
+		SPI Logger Phase 2 (17.19 MHz, Low GPIO) & DMA 8 bursts / 1600 Hz (10 s) & 24/24 online; 16,000 samples; \textbf{0 spikes}; 0 WHO bad & Read time median 130 $\mu$s (p99 132 $\mu$s, max 138 $\mu$s); clean low-noise gyro sd 0.074--0.214 $^{\circ}$/s \\
+		SPI Logger Phase 3 (8.59 MHz, Low GPIO) & DMA 8 bursts / 1600 Hz (10 s) & 24/24 online; 16,000 samples; \textbf{0 spikes}; 0 gaps & Read time median 162 $\mu$s (p99 165 $\mu$s, max 171 $\mu$s); +32 $\mu$s slower than 17.19 MHz \\
+		SPI Logger Phase 4 (17.19 MHz, VHigh GPIO) & DMA 8 bursts / 1600 Hz (10 s) & 24/24 online; 16,000 samples; \textbf{0 spikes}; 0 gaps & Read time median 130 $\mu$s (p99 133 $\mu$s, max 138 $\mu$s); confirms slew/frequency margin \\
+		Magnetometer Array (\texttt{I2C2}, 8$\times$MMC5633) & Polling via TCA9546A / 20.0 Hz & \texttt{mag\_valid=0xFF} (8/8 PASS); 603 sweeps / 30 s; 0 I2C errors & Fixed missing LDOs (\texttt{U29--U31}) and Status1 \texttt{Meas\_m\_done} bit; $|B|$ = 45.7--64.0 $\mu$T, noise 0.14--0.32 $\mu$T \\
+		Ethernet Link & Direct 100M Full Duplex (10.42.0.50) & 0\% packet loss (10 pings); steady 19 Mbps (port 5002) & ICMP RTT min/avg/max = 0.174 / 0.204 / 0.375 ms while 24 IMUs stream at 100 Hz \\
+		FreeRTOS TCP Telemetry (\texttt{rtos-tcp}, v3) & Port 5003 (478 B CRC16) / 100.4 Hz & 24/24 IMUs, 8/8 mags; \textbf{0 CRC errors, 0 seq gaps} & Proven lossless across multi-hour runs: \texttt{ride\_0008} (901,625 frames), \texttt{ride\_0010} (80,477), \texttt{ride\_0011} (2,286,620 / 6.37 h) \\
+		GNSS Bench Link (GP-02, \texttt{USART2}) & 115200 8N1 NMEA / 5 Hz config & Verified TX auto-config; 0 invalid sentences & Epochs every 200.7--201.0 ms (15--18 ms latency); indoor patch yielded no satellite fix (PPS unverified) \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+Two critical physical hardware findings emerged from the bring-up experiments reported in \tablename~\ref{tab:hw_benchmarks}:
 \begin{enumerate}
-\item 1. madde
-\item 2. madde
-\item 3. madde
-\item 4. madde   Madde sayıları azaltılıp çoğaltılabilir. 
+	\item \textbf{8 Mbaud UART vs. On-Chip DMA Integrity:} In the 1600 Hz logger run (\texttt{rec\_20261123\_205838.bin}, 26.0 MB across 65,544 sampled frames), all 24 IMUs completed row-parallel DMA acquisition in 130 $\mu$s median (well inside the 625 $\mu$s sample period) with zero MCU ring drops and zero acquisition overruns. Notably, \texttt{Phase 1} (17.19 MHz SPI with \texttt{MEDIUM} GPIO slew) produced 306--646 SPI glitch spikes per IMU and $\approx 14.8\;^{\circ}\mathrm{/s}$ Z-axis gyro noise artifacts, whereas \texttt{Phase 2} (\texttt{LOW} slew), \texttt{Phase 3} (8.59 MHz), and \texttt{Phase 4} (\texttt{VERY\_HIGH} slew) eliminated spikes entirely (\texttt{0} spikes). Outside the MCU, the sustained 8 Mbaud \texttt{USART3} link experienced 1 CRC error (139 skipped bytes out of 26.0 MB), motivating the architectural shift to lossless Ethernet FreeRTOS-Plus-TCP streaming for continuous 100 Hz operation.
+	\item \textbf{Magnetometer Supply Back-Feed Diagnosis:} Initial magnetometer testing yielded \texttt{0x70}/\texttt{0x74} switch ACKs followed by \texttt{I2C2} bus hangs after 25--33 back-to-back transfers and zero responses on \texttt{0x30}. Root-cause investigation identified unpopulated LDO regulators \texttt{U29} (\texttt{+3V3\_MAG}), \texttt{U30}, and \texttt{U31} (\texttt{+3V3\_Swi}), which left the switches weakly back-fed through pull-ups while leaving the eight MMC5633NJL sensors unpowered. Following regulator soldering and a driver fix correcting the poll mask from temperature-done to magnetic-done (\texttt{Meas\_m\_done}), all 8/8 sensors passed built-in self-test with zero \texttt{I2C} errors across 603 continuous 20 Hz sweeps at 0.14--0.32 $\mu$T per-axis noise \citep{memsic_mmc5633njl}.
 \end{enumerate}
 
+%----------------------------------------------------------------------------------------
+\section{Multi-IMU Characterization, Vibration Analysis, and ESKF Evaluation}\label{sec:res_eskf}
+%----------------------------------------------------------------------------------------
 
-Listeleme örnekleri.  Özel. $\backslash item[]$ komutunda köşeli parantez içinde istenilen işaret kullanılabilir.  
-\begin{description}
- \item[a)]  1. Madde
- \item[ii.]  2. Madde  
-\end{description}
-		
-		Yukarıdaki madde işaretlerinin verilişine bir örnekte Bölüm \ref{ipuclari} de verilmişti
+\subsection{Bench Vibration and Common-Mode Noise Characterization}
 
-Yazı içinde kullanılmak üzere bazı özel işaretler.  Eğer denklem yazıyorsanız dolar işaretlerine gerek kalmıyor.  
+Under the 100 Hz navigation sensor profile ($\pm 4\,g$, $\pm 500\;^{\circ}\mathrm{/s}$, 800 Hz internal ODR polled with 25 Hz low-noise filters, flags \texttt{0x14}), a 90 s static bench recording analyzed with \texttt{nav\_allan.py} revealed a fundamental physical asymmetry between the accelerometers and gyroscopes:
+\begin{itemize}
+	\item \textbf{Common-Mode Accelerometer Tone:} Inter-IMU accelerometer noise correlation measured $\rho_a = 0.64\text{--}0.80$, reducing the effective independent sensor count to $n_{\mathrm{eff}} = N / [1 + (N-1)\rho_a] \approx 1.3$ instead of the ideal 24. Accordingly, array averaging reduced accelerometer noise by only $1.2\text{--}2.6\times$ (versus $\sqrt{24} = 4.90\times$ theoretically), with per-chip standard deviations of $0.83\text{--}1.8\;\mathrm{mg}$. Spectral analysis and a cross-check against the 1600 Hz logger capture proved that 85--89\% of fused accelerometer variance originated from an actual narrowband $45.5\text{--}47.5\;\mathrm{Hz}$ mechanical bench vibration (consistent with an adjacent cooling fan), not aliasing.
+	\item \textbf{Nearly Independent Gyroscopes:} Conversely, gyroscope channels remained largely uncorrelated ($\rho_g = 0.01\text{--}0.05$, $n_{\mathrm{eff}} = 11\text{--}18$), achieving $0.035\text{--}0.041\;^{\circ}\mathrm{/s}$ per-chip rest noise and substantial variance reduction across the 24-sensor array.
+\end{itemize}
 
-beta:  $\beta$ 
+This physical finding invalidated per-sample naive covariance scaling in the initial filter: feeding unscaled per-chip noise expectations into per-frame gravity updates made the filter $7\times$ overconfident, causing the unobservable horizontal tilt/bias states to drift up to $17\;\mathrm{mg}$ while completely stationary. Switching gravity and ZARU updates to once-per-window means scaled by measured within-window sample variance confined static $b_a$ estimation to $< 0.7\;\mathrm{mg}$, and adding a 4-sample boxcar prefilter (zero-nulls at 25 and 50 Hz, $-18$ to $-21$ dB attenuation at 46--47 Hz) raised stationary rest detection from $80.4\%$ to $96.3\%$. Verified against a real 90 s stationary hardware capture, the refined \texttt{NavESKF} kept maximum excursion within $|p| \le 0.22\;\mathrm{mm}$ ($1.1\;\mathrm{mm}$ total path). \figurename~\ref{fig:rest_eskf_diag} illustrates an independent 60 s real-hardware rest diagnostic replay (\texttt{logs/nav/20261125\_205634/rest\_diag.png}), showing GLRT and Mahalanobis stop detectors cleanly below threshold throughout vibration, accelerometer biases holding near zero after the 2 s initialization window, and update NIS/dof values consistently bounded below 1.
 
-alfa:  $\alpha$
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.90\textwidth]{fig_rest_eskf_diag.png}
+	\caption[Real 60 s hardware rest capture replayed through ArrayFusion and NavESKF.]{\textmd{Diagnostic replay of a real 60 s stationary 24-IMU hardware capture (\texttt{rest.bin}) processed through \texttt{ArrayFusion} and \texttt{NavESKF}. Panels top to bottom show sub-millimeter forward/RTS position stability ($\pm 0.2\;\mathrm{mm}$, green ZUPT bands), GLRT and absolute Mahalanobis detector ratios staying below unity, gyroscope rocking/yaw, accelerometer bias settling after initialization, position $1\sigma$ growth bound, and normalized innovation squared (NIS/dof $\le 1$) across all update channels.}}
+	\label{fig:rest_eskf_diag}
+\end{figure}
 
-fi:  $\phi$
+\subsection{20-State ESKF Simulation Benchmarks and Raspberry Pi 3 Profiling}
 
-teta:  $\theta$
+Because physical multi-pose calibration and optical motion-capture ground truth were not yet available on the bench, end-to-end closed-loop dynamic filter accuracy was benchmarked across three random seeds using the physics-faithful 24-IMU + 8-magnetometer array simulator (\texttt{tools/test\_nav.py -{-}seeds 3}). The simulator explicitly injects per-chip bias, non-orthogonality/scale, asynchronous ODR clocks, mounting/desk tilt, two faulty sensors, magnetization disturbances, and the measured $46\;\mathrm{Hz}$ bench vibration. Results are summarized in \tablename~\ref{tab:eskf_sim_bench} and plotted in \figurename~\ref{fig:eskf_benchmark}.
 
-Büyük Omega, Ohm işareti:  $\Omega$
+\begin{table}[H]
+	\centering
+	\caption[ESKF 2D desk simulation benchmark summary (median across 3 seeds).]{\textmd{Median localization errors, Normalized Estimation Error Squared (NEES), and single-thread step latency across four 24-IMU desk scenarios comparing the legacy filter (\texttt{fw-nav}) against the proposed 20-state \texttt{NavESKF} (\texttt{test\_nav.py -{-}seeds 3}).}}
+	\label{tab:eskf_sim_bench}
+	\scriptsize
+	\setlength{\tabcolsep}{3.5pt}
+	\resizebox{\textwidth}{!}{%
+	\begin{tabular}{@{}llrrrrrrr@{}}
+		\toprule
+		\textbf{Scenario} & \textbf{Configuration} & \textbf{Stop Max} & \textbf{Stop RMS} & \textbf{Path Fwd} & \textbf{Path RTS} & \textbf{Final Err} & \textbf{NEES} & \textbf{Step Time} \\
+		& & (mm) & (mm) & (mm) & (mm) & (mm) & (--) & (ms/f, PC) \\
+		\midrule
+		Line (1 m $\times$3) & Legacy (\texttt{fw-nav}) & 1000.1 & 707.2 & 625.4 & 625.4 & 0.2 & 4080.66 & 2.62 \\
+		Line (1 m $\times$3) & \texttt{NavESKF} (Quick) & 1.0 & 0.7 & 4.1 & 4.1 & 0.2 & 0.06 & 0.58 \\
+		Line (1 m $\times$3) & \textbf{\texttt{NavESKF} (Calib)} & \textbf{0.6} & \textbf{0.4} & \textbf{4.1} & \textbf{4.1} & \textbf{0.3} & \textbf{0.02} & \textbf{0.66} \\
+		\midrule
+		Square (20 cm) & Legacy (\texttt{fw-nav}) & 271.9 & 192.0 & 184.8 & 184.8 & 5.2 & 128.52 & 2.22 \\
+		Square (20 cm) & \texttt{NavESKF} (Quick) & 0.8 & 0.6 & 1.5 & 1.2 & 0.4 & 0.04 & 0.59 \\
+		Square (20 cm) & \textbf{\texttt{NavESKF} (Calib)} & \textbf{1.2} & \textbf{0.7} & \textbf{1.2} & \textbf{1.2} & \textbf{0.5} & \textbf{0.10} & \textbf{0.66} \\
+		\midrule
+		Mixed (180$^{\circ}$ turns) & Legacy (\texttt{fw-nav}) & 400.1 & 253.7 & 243.0 & 243.0 & 7.9 & 212.46 & 2.35 \\
+		Mixed (180$^{\circ}$ turns) & \texttt{NavESKF} (Quick) & 2.9 & 1.3 & 3.6 & 2.0 & 0.8 & 0.08 & 0.59 \\
+		Mixed (180$^{\circ}$ turns) & \textbf{\texttt{NavESKF} (Calib)} & \textbf{2.4} & \textbf{0.9} & \textbf{1.9} & \textbf{1.8} & \textbf{0.3} & \textbf{0.08} & \textbf{0.67} \\
+		\midrule
+		Slow Glide (1.25 m / 8 s) & Legacy (\texttt{fw-nav}) & 1252.8 & 1252.8 & 784.3 & 784.3 & 1252.8 & 12902.34 & 2.63 \\
+		Slow Glide (1.25 m / 8 s) & \texttt{NavESKF} (Quick) & 9.0 & 9.0 & 32.6 & 8.9 & 8.9 & 1.44 & 0.61 \\
+		Slow Glide (1.25 m / 8 s) & \textbf{\texttt{NavESKF} (Calib)} & \textbf{7.9} & \textbf{7.9} & \textbf{28.3} & \textbf{7.4} & \textbf{7.8} & \textbf{1.13} & \textbf{0.68} \\
+		\bottomrule
+	\end{tabular}}
+\end{table}
 
-Mikro: $\mu$
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.96\textwidth]{fig_eskf_benchmark.png}
+	\caption[ESKF simulation drift suppression and execution latency across scenarios.]{\textmd{Comparison of legacy filter (\texttt{fw-nav}) against the proposed 20-state \texttt{NavESKF} across four simulated scenarios (\texttt{test\_nav.py -{-}seeds 3}): (a) median maximum stop position error on a logarithmic scale demonstrating $>99\%$ drift reduction on line, square, mixed, and slow-glide trajectories; (b) PC filter execution latency showing a $3.4\text{--}4.0\times$ speed-up alongside measured Raspberry Pi 3 real-time budget compliance ($7.32\;\mathrm{ms}$ filter mean vs. $10\;\mathrm{ms}$ period).}}
+	\label{fig:eskf_benchmark}
+\end{figure}
 
-Karekök: $\surd$
+In the legacy filter, relying on accelerometer norm ($\|a\| - g \approx a_h^2 / 2g$) failed to detect gentle accelerations on both the 1 m line ($1000.1\;\mathrm{mm}$ stop error) and the 1.25 m slow glide ($1252.8\;\mathrm{mm}$ error), causing false ZUPTs to freeze the estimate at the origin. Replacing norm thresholding with the combined moving-average GLRT and Mahalanobis specific-force invariance detector plus two-sided RTS segment smoothing cut median stop errors to $0.6\text{--}7.9\;\mathrm{mm}$ with consistent NEES ($0.02\text{--}1.13$). Additional unit verifications confirmed:
+\begin{itemize}
+	\item \textbf{Sensor Calibration and Gyro Scale Coupling:} Simulated multi-pose ellipsoid calibration recovered accelerometer biases within $\le 0.073\;\mathrm{mg}$, scale/misalignment matrix errors within $8.25\times 10^{-4}$, lever arms within $0.45\;\mathrm{mm}$, magnetometer hard-iron bias within $0.11\;\mu\mathrm{T}$, and magnetic alignment within $0.09^{\circ}$ (even recovering an unknown $180^{\circ}$ footprint flip). Explicitly estimating gyroscope $z$-scale $s_z$ reduced cumulative heading error after $1440^{\circ}$ rotation under a $1\%$ scale error from $+13.03^{\circ}$ to $+0.19^{\circ}$.
+	\item \textbf{Vehicle GNSS/INS Benchmark:} In simulated 135 s city rides (mounting at $120^{\circ}$ yaw, $37\;\mathrm{Hz}$ engine noise, 15 s GNSS outage), \texttt{NavESKF.configure(vehicle=True)} aligned yaw in $9.3\;\mathrm{s}$ (5 Hz + PPS) and $11.1\;\mathrm{s}$ (1 Hz without PPS), matching or slightly improving on raw GNSS RMS ($1.85\;\mathrm{m}$ vs. $1.90\;\mathrm{m}$; $1.82\;\mathrm{m}$ vs. $1.83\;\mathrm{m}$), bounding 15 s outage end error to $3.0\;\mathrm{m}$ and $6.6\;\mathrm{m}$, holding late yaw error $\le 1.08^{\circ}$, and registering 0 false stops.
+	\item \textbf{Raspberry Pi 3 Real-Time Execution:} The unoptimized pure-Python filter initially required $12.6\;\mathrm{ms}$ filter $+ 1.1\;\mathrm{ms}$ decode per frame ($>10\;\mathrm{ms}$ at 100 Hz). Switching to scalar-sequential Kalman updates, sparse first-order state transition propagation, 50 Hz desk constraints, lazy snapshot rounding, and background-thread RTS smoothing reduced live Pi 3 execution time to $0.40\;\mathrm{ms}$ decode $+ 7.32\;\mathrm{ms}$ mean filter step ($6.35\;\mathrm{ms}$ median, $\approx 8.2\;\mathrm{ms}$ total with dashboard work), sustaining real-time 100 Hz streaming cleanly on the companion computer.
+\end{itemize}
 
-Derece işareti: $^{\circ}$
+%----------------------------------------------------------------------------------------
+\section{Remote UWB Discovery, Controlled UART4 Bridge, and Concurrent IMU Regression}\label{sec:res_uwb_bridge}
+%----------------------------------------------------------------------------------------
 
-Artı - Eksi: $\pm$
+Integrating the Ai-Thinker BU04 UWB modules remotely without physical bench access required diagnosing an initial identity mismatch in which fixed wall module \texttt{A1} appeared to measure a stationary tag (\texttt{24D5}) at $14.15\text{--}38.88\;\mathrm{Hz}$. A 300 s four-UART hardware stress test on the Raspberry Pi Pico W (\texttt{four-uart-stress-summary.json}) first verified error-free bridge stability: \texttt{A1} delivered 4,246 valid PDoA frames ($14.154\;\mathrm{Hz}$), both AT channels completed 30/30 queries, and UART2 echoes succeeded cleanly with zero framing errors, zero overruns, zero RX drops, and zero USB record gaps across $499,941$ RX bytes. Channel-9 RF isolation of \texttt{A2} then proved that \texttt{A2\_PHYSICAL} itself (\texttt{a64=05280090718024D5}, \texttt{a16=24D5})---mistakenly configured as a PDoA Tag (\texttt{Role:0})---was the sole source of the \texttt{24D5} stream, rather than mobile robot module \texttt{T1\_PHYSICAL}.
 
+To communicate with \texttt{T1\_PHYSICAL} mounted on the mobile robot (wired exclusively to STM32 \texttt{UART4} \texttt{PD0/PD1}), the deterministic TCP-to-UART4 bridge (\texttt{NAVKF\_UWB\_BRIDGE}) was deployed onto the STM32H723ZG. Read-only queries over TCP port \texttt{5005} revealed that \texttt{T1\_PHYSICAL} was saved in NVM as a PDoA Anchor (\texttt{Role:1, AncID:1, Net:1111, KList=[24D5]}), making it peer-incompatible with Anchor \texttt{A1}. Using an explicitly time-bounded maintenance configuration gate (\texttt{NAVKF\_UWB\_BRIDGE\_ALLOW\_CONFIG=ON}, auto-locking via \texttt{CFG\_AUTH} expiry or disconnect), \texttt{T1\_PHYSICAL} was cleanly switched and saved as a Ch 5 PDoA Tag, discovered by \texttt{A1} as \texttt{a64=0528009071802376} (\texttt{a16=2376}), paired to both fixed anchors (\texttt{A1} \texttt{AncID:1} and \texttt{A2} \texttt{AncID:0}), and the STM32 was permanently returned to the default read-only firmware (\texttt{ro\_only=1, cfg\_cap=0}, SHA-256 \texttt{8077fbad...}, rejecting \texttt{CFG\_AUTH} and write AT commands).
 
-Denklem yazmak için iki tane dolar işaretini kullanbilirsiniz.  Arasına matematiksel ifadeleri yazabilirsiniz.    
+To verify that neither \texttt{UART4} interrupts nor TCP port \texttt{5005} transactions disturb real-time 24-IMU acquisition or Ethernet telemetry on port \texttt{5003}, three controlled 305 s regression tests were recorded against \texttt{field\_recorder.py} and verified byte-for-byte against saved disk logs, as detailed in \tablename~\ref{tab:uwb_imu_regression} and \figurename~\ref{fig:uwb_imu_concurrent}.
 
-$E=m.c$
+\begin{table}[H]
+	\centering
+	\caption[Concurrent 24-IMU and FreeRTOS memory regression across UWB bridge states.]{\textmd{Hardware regression comparison between baseline IMU telemetry (\texttt{ride\_0008}), UWB bridge idle (\texttt{Test A}), active AT port-5005 stress (\texttt{Test B}: 839 AT commands, 54.4 KB UART4 RX), and final read-only dual-anchor operation (\texttt{M14}, \texttt{ride\_0011}).}}
+	\label{tab:uwb_imu_regression}
+	\scriptsize
+	\setlength{\tabcolsep}{3.5pt}
+	\resizebox{\textwidth}{!}{%
+	\begin{tabular}{@{}lrrrr@{}}
+		\toprule
+		\textbf{Metric} & \textbf{Baseline} & \textbf{Test A (Idle)} & \textbf{Test B (Active Stress)} & \textbf{M14 (Final RO)} \\
+		& (\texttt{ride\_0008}) & (\texttt{305.009 s}) & (\texttt{305.006 s}) & (\texttt{305.576 s}) \\
+		\midrule
+		Valid IMU Frames (478 B) & 901,625 & 30,634 & 30,631 & 30,677 \\
+		Online / Valid IMUs & 24/24 (\texttt{0xffffff}) & 24/24 (\texttt{0xffffff}) & 24/24 (\texttt{0xffffff}) & 24/24 (\texttt{0xffffff}) \\
+		IMU CRC Errors / Seq Gaps & 0 / 0 & 0 / 0 & 0 / 0 & 0 / 0 \\
+		IMU Wall / HW Sample Rate & 100.4 Hz / 100.0 & 100.433 / 100.0 & 100.424 / 100.0 & 100.39 / 100.0 \\
+		IMU \texttt{acq\_dt\_us} (min / med / p99 / max) & 9866 / 10000 / 10010 / 10134 & 9640 / 10000 / 10014 / 10360 & 9385 / 10000 / 10147 / 10633 & 9732 / 10000 / 10016 / 10268 \\
+		Port 5005 AT Stress & Not present & 0 AT cmds & 839 AT (838 OK, 1 ERR, 0 TO) & Active UWB \texttt{A1+A2} \\
+		\texttt{UART4} RX / Err / Ovr / Drop & -- & 0 / 0 / 0 / 0 & 54,406 B / 0 / 0 / 0 & -- / 0 / 0 / 0 \\
+		Free Heap Current / Min (B) & -- & 30,440 / 27,320 & 30,440 / 24,200 & 30,440 / -- \\
+		\texttt{UWB\_Eth} Stack HWM (of 768 w) & -- & 515 & 421 & 441 \\
+		Free Netbufs After Test & -- & 11 & 11 & 11 \\
+		\bottomrule
+	\end{tabular}}
+\end{table}
 
-Ama denklem ortamının kullanılması daha sağlıklıdır.  
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.90\textwidth]{fig_uwb_imu_concurrent_dt.png}
+	\caption[Concurrent STM32 24-IMU acquisition dt histogram during 305 s UWB PDoA run.]{\textmd{Hardware inter-frame timestamp histogram (\texttt{dt\_us} from STM32 \texttt{TIM2}) over 30,655 concurrent intervals recorded on TCP port \texttt{5103} during M5 UWB PDoA ranging: median $10,000\;\mu\mathrm{s}$, p99 $10,015\;\mu\mathrm{s}$, min/max $9,872/10,128\;\mu\mathrm{s}$, with zero CRC errors and zero sequence gaps across all 24 IMUs.}}
+	\label{fig:uwb_imu_concurrent}
+\end{figure}
 
+Even under sustained port \texttt{5005} stress (839 AT transactions totaling 54,406 UART4 RX bytes across 53 TCP accepts), 24/24 IMU acquisition held its exact $10,000\;\mu\mathrm{s}$ hardware median cadence with zero timeouts, zero UART4 overflows, and full return of dynamic heap memory ($30,440\;\mathrm{B}$) and network buffers ($11$ free). Note that the nominal 100.43 Hz wall-clock rate corresponding to exact $10,000\;\mu\mathrm{s}$ MCU ticks foreshadowed the STM32 HSI clock offset audited in Section~\ref{sec:res_clock}.
 
+%----------------------------------------------------------------------------------------
+\section{Single-Anchor and Simultaneous Dual-Anchor PDoA Evaluation}\label{sec:res_uwb_single_dual}
+%----------------------------------------------------------------------------------------
 
-		
-		Denklemlere ait örnekler aşağıdaki gibi kullanılabilir. 
-		% Örnek 1
-		\ldots Einstein’ın meşhur formülü
-		\begin{equation}
-		e = m \cdot c^2 \; ,
-		\end{equation}
-		pek çok kişinin bildiği ama pek az kişinin anladığı
-		bir fizik formülüdür.
-		% Örnek 2
-		\ldots buradan Kirchhoff’un akım kanunları elde edilir:
-		\begin{equation}
-		\sum_{k=1}^{n} I_k = 0 \; .
-		\end{equation}
-		Kirchhoff’un voltaj kanunlarına gelince \ldots
-		% Örnek 3
-		\ldots nin pekçok uygulaması vardır.
-		\begin{equation}
-		I_D = I_F - I_R
-		\end{equation}
-		denklemi \ldots
-		
-		%
-		\begin{equation}\label{eu_eqn}
-		e^{\pi i} + 1 = 0
-		\end{equation}
-		%
-		\section{Üçüncü Bölüm İkinci Derece Başlık}
-		Buraya yazabilirsiniz
-		\subsection{Üçüncü bölüm üçüncü derece başlık}\label{ucuncuderece}
-		
-		Birinci bölüm üçüncü derece ile ilgili açıklamalar.
-		
-		Şekil ve çizelgelerin gösterimine dair aşağıdaki örnekleri inceleyiniz.
-		
-		Eğer Şekil tek ise;\\
-		
-		\begin{figure}[h]
-			\centering
-			\includegraphics[scale=.6]{figures/fbe}
-			
-            \caption[Örnek Tekli Şekil.]{\textmd{Örnek Tekli Şekil \citep{ref1}}.}
+Following successful pairing of mobile tag \texttt{T1} (\texttt{2376}) to both wall anchors, two controlled RF experiments were executed remotely:
+\begin{enumerate}
+	\item \textbf{Single-Anchor M5 (\texttt{A1} \texttt{AncID:1} $\rightarrow$ \texttt{2376}, 305.25 s):} Fixed anchor \texttt{A1} recorded 4,725 valid PDoA frames with zero invalid frames, zero Tag-$R$ sequence gaps, and zero Pico UART/USB drops at a mean update rate of $15.497\;\mathrm{Hz}$ while \texttt{A2} remained isolated on Channel 9. Because a lone anchor with \texttt{AncID:1} operates without an active \texttt{AncID:0} superframe coordinator, inter-frame intervals exhibited quantized hopping along integer multiples of the $12.5\;\mathrm{ms}$ sub-slot clock (\figurename~\ref{fig:uwb_m5_scatter}~(right), median $49.01\;\mathrm{ms}$, p95 $156.96\;\mathrm{ms}$, max $492.98\;\mathrm{ms}$). Vendor local coordinates shown in \figurename~\ref{fig:uwb_m5_scatter}~(left) clustered around $(-1.13, +3.20)\;\mathrm{m}$ with stationary precision $R_{50} = 0.2062\;\mathrm{m}$ and $R_{95} = 0.5675\;\mathrm{m}$ (strictly uncalibrated repeatability, not surveyed accuracy), while raw distance $D$ showed a multimodal distribution ($\mathrm{med}=3.50\;\mathrm{m}$, $\mathrm{std}=0.2793\;\mathrm{m}$, clusters near $2.95\;\mathrm{m}$, $3.55\;\mathrm{m}$, and $4.08\;\mathrm{m}$) and high raw phase dispersion ($\mathrm{med}=-55.0^{\circ}$, $\mathrm{std}=52.20^{\circ}$).
+	\item \textbf{Simultaneous Dual-Anchor M6 (\texttt{A1} \texttt{AncID:1} + \texttt{A2} \texttt{AncID:0} $\rightarrow$ \texttt{2376}):} SDK source inspection (\texttt{STM32F103-BU0x\_SDK}, \texttt{cmd\_fn.c}) verified that stock BU04 V1.0.0 firmware enforces \texttt{AncID <= 1} (\texttt{PDOA\_DEFAULT\_NUM\_SLOTS = 2}, \texttt{MAX\_KNOWN\_TAG\_LIST\_SIZE = 1}), supporting at most two simultaneous wall anchors \citep{aithinker_bu04_at}. When \texttt{A2} (\texttt{AncID:0}) ran solo for 15 s, it sustained $37.867\;\mathrm{Hz}$ ($567$ frames, $0$ gaps, $D\;\mathrm{med}=2.95\;\mathrm{m}$, $\mathrm{std}=0.0312\;\mathrm{m}$). Crucially, activating both \texttt{A1} (\texttt{AncID:1}) and \texttt{A2} (\texttt{AncID:0}) simultaneously over 30 s (\figurename~\ref{fig:uwb_m6_dual_anchor}) yielded \textbf{1,134 frames on \texttt{A1} ($37.807\;\mathrm{Hz}$)} and \textbf{1,133 frames on \texttt{A2} ($37.773\;\mathrm{Hz}$)} with zero invalid frames, zero $R$-sequence discontinuities, and median host skew of $0.048\;\mathrm{ms}$ ($48\;\mu\mathrm{s}$). Activating the \texttt{AncID:0} coordinator stabilized \texttt{A1}'s earlier superframe hopping, raising its output rate from $15.5\;\mathrm{Hz}$ to $37.8\;\mathrm{Hz}$. A subsequent 305.58 s continuous dual-anchor M14 regression yielded 11,005 valid \texttt{A1} frames ($\mathrm{std}=0.4966\;\mathrm{m}$) and 10,739 valid \texttt{A2} frames ($\mathrm{std}=0.0378\;\mathrm{m}$), both with zero sequence gaps.
+\end{enumerate}
 
-            % \caption 
-            % [] =>içerisine,  Şekiller listesinde görülmesini istediğimiz şekil metni yazılır
+\begin{figure}[H]
+	\centering
+	\begin{minipage}[b]{0.48\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{fig_uwb_m5_scatter.png}
+	\end{minipage}
+	\hfill
+	\begin{minipage}[b]{0.48\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{fig_uwb_m5_dt_lattice.png}
+	\end{minipage}
+	\caption[Single-anchor M5 static uncalibrated scatter and 12.5 ms timing lattice.]{\textmd{Single-anchor \texttt{A1} (\texttt{AncID:1}) 305.25 s static ranging to mobile Tag \texttt{T1 (2376)} ($n=4,725$ valid frames): (left) vendor local $(X, Y)$ repeatability around median $(-1.130, 3.200)\;\mathrm{m}$ with $R_{50} = 0.206\;\mathrm{m}$ and $R_{95} = 0.568\;\mathrm{m}$; (right) Pico inter-frame $\Delta t$ scatter and histogram revealing discrete $12.5\;\mathrm{ms}$ sub-slot quantization due to operation without an active \texttt{AncID:0} superframe coordinator.}}
+	\label{fig:uwb_m5_scatter}
+\end{figure}
 
-            % {} =>içerisine,  Şekilin  altında görülmesini istediğimiz şekil metni yazılır
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.92\textwidth]{fig_uwb_m6_dual_anchor.png}
+	\caption[Simultaneous dual-anchor PDoA ranging (A1 AncID:1 + A2 AncID:0 -> T1 2376).]{\textmd{Simultaneous 30 s dual-anchor PDoA capture (\texttt{M6}): \texttt{A1} ($n=1,134$, $37.81\;\mathrm{Hz}$, $D\;\mathrm{med}=2.98\;\mathrm{m}$, $\mathrm{std}=0.476\;\mathrm{m}$, $P\;\mathrm{med}=-56^{\circ}$) and \texttt{A2} ($n=1,133$, $37.77\;\mathrm{Hz}$, $D\;\mathrm{med}=2.95\;\mathrm{m}$, $\mathrm{std}=0.031\;\mathrm{m}$, $P\;\mathrm{med}=+51^{\circ}$) both range cleanly to \texttt{T1 (2376)} with zero 8-bit $R$ sequence discontinuities.}}
+	\label{fig:uwb_m6_dual_anchor}
+\end{figure}
 
-            % Bu sayede yaptığımız atıf resmin altında gözükür ancak Şekliller listesinde görülmez.
-   
-			\label{tekli}
-			
-		\end{figure}
-		
-		\begin{figure}[h]
-			\centering
-			 \includegraphics[angle=-90, trim=100 100 70 160,clip, width=4cm]{figures/resim.pdf}
-			\caption{\textmd{Örnek pdf formatından tekli şekil.}}
-			\label{tekli2}
-			
-		\end{figure}
+%----------------------------------------------------------------------------------------
+\section{Forensic Audit of Dual-Anchor Integrity and 15-Minute Stationary Study}\label{sec:res_audit15}
+%----------------------------------------------------------------------------------------
 
+\subsection{Independent Physical Streams and Reception Skew Mechanism}
 
-		Şekil \ref{tekli} de tekli bir resim görülmektedir. Bu resim Necmettin Erbakan Üniversitesinin hususi logosudur.  Şekil \ref{tekli2} de pdf olarak verilen bir resim gösterilmiştir.  
-		
-		
-		Eğer Şekil birden fazla ise;\\
-		
-		Birden fazla şeklin yanyana gösterilmesine ait örnekler Bölüm \ref{sonuclar} de gösterilmiştir.
-		
-		Aşağıda da farklı çizelge örnekleri gösterilmiştir.\\
-		
-		\begin{table}[h]
-			\centering
-			\caption{\textmd{Çizelge Adı-1}}
-			\label{etiket1}
-			\begin{tabular}{|l|l|l|l|l|}
-				\hline
-				& A & B  & C  & D  \\ \hline
-				1 & 1 & 2  & 3  & 4  \\ \hline
-				2 & 5 & 6  & 7  & 8  \\ \hline
-				3 & 9 & 10 & 11 & 12 \\ \hline
-			\end{tabular}
-		\end{table}
-		
-		Çizelge \ref{etiket1} de normal bir çizelge örnegi mevcuttur. \& işareti ile yanyana koyulan ters eğik çizgiler,  sütun ve satır ayırıcı olarak kullanılmaktadır. "hline" komutu ise yatay çizgi çizmek içindir. köşeli parantez içinde yer alan "h" harfi çizelgenin başka yere kaymadan "buraya" yerleşmesini sağlamak içindir.
-		
-	
-		
-		Çizelge örnekleri için https://www.tablesgenerator.com/ sitesine bakabilirsiniz.
-		
-		
-		\subsubsection{Birinci bölüm dördüncü derece başlık}\label{subsubsec:dorduncuderece}
-		
-		Birinci bölüm dördüncü derece ile ilgili açıklamalar.
-		
-		\section{Başlık}\label{baslik}
-		Bölüm bilgilerini buraya yazabilirsiniz \\
-		
-		
-		\chapter{ARAŞTIRMA SONUÇLARI VE TARTIŞMA}\label{sec:research}
-		
-		Araştırma sonuçları ve tartışma bölümünü yazmaya buradan başlayınız.
-		
-		\section{Dördüncü Bölüm İkinci Derece Başlık}\label{sec:ikinciderece}
-		
-		Birinci bölüm ikinci derece ile ilgili açıklamalar.
-		
-		\subsection{Dördüncü bölüm üçüncü derece başlık}\label{subsec:ucuncuderece}
-		
-		\textbf{Birinci bölüm üçüncü derece ile ilgili açıklamalar.}
-		
-		\begin{table}[h]
-			\centering
-			\caption{\textmd{Çizelge Açıklamalar}}
-			\label{my-label}
-			\begin{tabular}{|l|l|l|l|l|}
-				\hline
-				& A & B  & C  & D  \\ \hline
-				1 & 1 & 2  & 3  & 4  \\ \hline
-				2 & 5 & 6  & 7  & 8  \\ \hline
-				3 & 9 & 10 & 11 & 12 \\ \hline
-			\end{tabular}
-		\end{table}
-		
-		\subsubsection{Dördüncü bölüm dördüncü derece başlık}\label{subsubsec:dorduncuderece-arastirma}
-		
-		Birinci bölüm dördüncü derece ile ilgili açıklamalar.
-		
-		
-		\chapter{SONUÇ VE ÖNERİLER}\label{sonuclar}
-		
-		Sonuç ve Öneriler bölümünü yazmaya buradan başlayınız.
-		
-		\begin{figure}[h]
-			\centering
-			\begin{minipage}{0.3\textwidth}
-				\centering
-				\includegraphics[width=0.9\linewidth, height=5cm]{figures/fbe.png} 
-				\textmd{Caption1}
-			\end{minipage}
-			\begin{minipage}{0.3\textwidth}
-				\centering
-				\includegraphics[width=0.9\linewidth, height=5cm]{figures/nec}
-				\textmd{Caption 2}
-			\end{minipage}
-			
-			\caption{\textmd{Birden Fazla Resim Gösterimi}}
-			\label{birdenfazla}
-		\end{figure}
-		
-		\section{Sonuçlar}\label{sec:sonuclar}
-		
-		Sonuçlar
-		
-		\section{Öneriler}\label{sec:oneriler}
-		
-		Öneriler
-      
+A forensic source and byte-level audit was performed to verify that dual-anchor telemetry originates from physically independent RF receivers rather than software duplication and to determine the exact origin of the $37\text{--}48.5\;\mu\mathrm{s}$ inter-anchor skew:
+\begin{itemize}
+	\item \textbf{Physical Hardware Separation:} In Pico firmware \texttt{uwb\_diag.c}, \texttt{A1} measurement RX binds exclusively to hardware PL011 \texttt{uart0} (\texttt{GP1 RX}, ISR \texttt{uart0\_rx}) while \texttt{A2} binds to \texttt{uart1} (\texttt{GP5 RX}, ISR \texttt{uart1\_rx}), each stamping \texttt{time\_us\_64()} independently and maintaining separate \texttt{link->seq} counters. Across all 1,040 tightly paired frames in \texttt{m6\_dual\_anchor.jsonl}, \textbf{0 / 1,040} shared identical ASCII payloads, and internal BU04 tick counters maintained a constant offset $T_{A1} - T_{A2} = -18,268\;\mathrm{ms}$ reflecting their respective power-on times.
+	\item \textbf{True Origin of 37--48.5 $\mu$s Skew:} \texttt{pico\_rx\_us} timestamps the \textit{start of UART2 serial transmission} of each 117--118 B JSON report ($\approx 10.07\text{--}10.16\;\mathrm{ms}$ on the $115200\;\mathrm{baud}$ wire). Thus, the $91.7\%$ pairing rate ($1,040/1,134$) within $\pm 221\;\mu\mathrm{s}$ (median $|\Delta t| = 48.5\;\mu\mathrm{s}$ in M6 and $37.0\;\mu\mathrm{s}$ in the 15-min audit) confirms that both fixed anchors flush their TDMA superframe reports synchronously at the end of a shared 25 ms exchange cycle rather than possessing sub-microsecond hardware RF synchronization.
+	\item \textbf{Meaning of Sequence Counter $R$:} Inspecting raw JSON lines across $38\;\mathrm{ms}$, $75\;\mathrm{ms}$, and $252\;\mathrm{ms}$ inter-packet gaps revealed consecutive increments $\Delta R = +1$. Therefore, $R$ increments \textit{only per emitted measurement report}, meaning \texttt{seq\_gaps\_R == 0} strictly proves zero UART/USB/host transport loss---it does \textbf{not} prove zero dropped RF exchanges or UWB slot collisions.
+\end{itemize}
 
-    		
-  
-    \bibliographystyle{apaturk}
-    \bibliography{sample_biblio}
- 
-    
+\subsection{15-Minute Simultaneous Stationary Audit Results}
 
-   
-    \end{document}                       %% Done.
-    
-    
+A continuous $900.324\;\mathrm{s}$ (15-minute) simultaneous dual-anchor + IMU experiment was executed under identical ambient operating conditions (\texttt{audit15\_uwb.jsonl} + \texttt{audit15\_imu.csv}), capturing $38,336$ valid UWB frames and $90,425$ concurrent 24-IMU frames ($0$ IMU CRC errors, $0$ IMU gaps, $0$ UWB parser errors). Per-anchor statistics and temporal autocorrelation values are consolidated in \tablename~\ref{tab:audit15_stats} and plotted across the full 900 s timeline in \figurename~\ref{fig:a15_plots}.
+
+\begin{table}[H]
+	\centering
+	\caption[15-minute (900.324 s) simultaneous stationary UWB audit statistics.]{\textmd{Full statistical comparison of \texttt{A1\_PHYSICAL} (\texttt{AncID:1}) and \texttt{A2\_PHYSICAL} (\texttt{AncID:0}) over a 900.324 s simultaneous stationary experiment (\texttt{38,336} UWB + \texttt{90,425} IMU frames, 0 sequence gaps on \texttt{R} or \texttt{USB}).}}
+	\label{tab:audit15_stats}
+	\scriptsize
+	\setlength{\tabcolsep}{4pt}
+	\resizebox{\textwidth}{!}{%
+	\begin{tabular}{@{}lrr@{}}
+		\toprule
+		\textbf{Statistic (900.324 s Window)} & \textbf{\texttt{A1\_PHYSICAL} (\texttt{AncID:1})} & \textbf{\texttt{A2\_PHYSICAL} (\texttt{AncID:0})} \\
+		\midrule
+		Valid / Invalid / $R$-Gaps / Dups & 7,969 / 0 / 0 / 0 & 30,367 / 0 / 0 / 0 \\
+		Observed Tag Short ID (\texttt{a16}) & \texttt{2376} (100\%) & \texttt{2376} (100\%) \\
+		Effective Update Rate (Hz) & 8.851 (med $\Delta t=87.0\;\mathrm{ms}$) & 33.729 (med $\Delta t=26.0\;\mathrm{ms}$) \\
+		Range $D$ Mean / Median (m) & 2.7375 / 2.8400 & 2.8310 / 2.8600 \\
+		Range $D$ Min / Max (m) & 1.44 / 3.40 & 1.80 / 3.10 \\
+		Range $D$ Std / MAD / $1.4826\cdot\mathrm{MAD}$ (m) & 0.2631 / 0.0500 / 0.0741 & 0.1451 / 0.0200 / 0.0297 \\
+		Range Outliers ($>3\cdot\mathrm{MAD}$ / $>30\;\mathrm{cm}$ / $>50\;\mathrm{cm}$) & 23.00\% / 18.47\% / 9.69\% & 9.96\% / 5.70\% / 3.34\% \\
+		Range Temporal Drift (m/min) & $+0.00083$ & $+0.00054$ \\
+		PDoA Phase $P$ Median / Mean ($^{\circ}$) & $-97.0$ / $-95.75$ & $+116.0$ / $+113.98$ \\
+		PDoA Phase $P$ Std / MAD ($^{\circ}$) & 12.83 / 6.0 & 10.80 / 6.0 \\
+		Local Coordinate Median $(X, Y)$ (m) & $(-1.65, +2.25)$ & $(+2.05, +1.97)$ \\
+		Local Repeatability $R_{50}$ / $R_{95}$ / RMS (m) & 0.0500 / 0.1105 / 0.0614 & 0.0424 / 0.1273 / 0.0660 \\
+		ACF Lag-1: Raw $D$ / Raw $P$ & 0.0036 / 0.0024 & 0.0107 / 0.0324 \\
+		ACF Lag-1: Local $X$ / Local $Y$ & 0.9545 / 0.9465 & 0.9559 / 0.9557 \\
+		ACF Lag-10: Local $X$ / Local $Y$ & 0.6239 / 0.5842 & 0.6510 / 0.6493 \\
+		\midrule
+		Cross-Anchor Correlation (4,022 pairs $\le 10\;\mathrm{ms}$) & \multicolumn{2}{c}{Abs skew med $= 37.0\;\mu\mathrm{s}$; Range $r = -0.263$; PDoA $r = +0.0499$} \\
+		\bottomrule
+	\end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.92\textwidth]{fig_a15_rate_vs_time.png}\\[0.25cm]
+	\includegraphics[width=0.92\textwidth]{fig_a15_distance_vs_time.png}\\[0.25cm]
+	\includegraphics[width=0.92\textwidth]{fig_a15_pdoa_vs_time.png}
+	\caption[15-minute simultaneous dual-anchor UWB update rate, range, and PDoA time series.]{\textmd{Time evolution of the 900.324 s simultaneous stationary experiment (\texttt{audit15}): (top) 5 s binned update rates showing persistent asymmetric throughput on \texttt{A1} ($8.85\;\mathrm{Hz}$) vs. \texttt{A2} ($33.73\;\mathrm{Hz}$); (middle) raw slant distance $D$ with heavy downward multipath/outlier excursions on \texttt{A1} ($23.0\% > 3\cdot\mathrm{MAD}$) and moderate dips on \texttt{A2} ($9.96\%$); (bottom) raw PDoA phase $P$ showing stationary core dispersion ($\mathrm{MAD} = 6.0^{\circ}$ on both units).}}
+	\label{fig:a15_plots}
+\end{figure}
+
+Three significant experimental insights emerge from \tablename~\ref{tab:audit15_stats} and \figurename~\ref{fig:a15_plots}:
+\begin{enumerate}
+	\item \textbf{Asymmetric \texttt{A1} vs. \texttt{A2} Variance Explained:} Both anchors ran identical V1.0.0 firmware configurations (\texttt{Filter:1, Q=0.018, R=0.642, anndelay=16336}), logged zero invalid frames, and showed near-zero correlation between range errors and inter-frame intervals ($r = -0.05$). Across the daytime 15-minute run vs. overnight M6, both antennas exhibited a symmetric angular shift in raw phase ($\pm 19^{\circ}$ relative change: \texttt{A1} $-56^{\circ} \rightarrow -97^{\circ}$, \texttt{A2} $+51^{\circ} \rightarrow +116^{\circ}$), confirming an intermediate disturbance or physical orientation geometry difference on \texttt{T1}/\texttt{A1} rather than a failing transceiver. Because \texttt{A1}'s update rate dropped to $8.85\;\mathrm{Hz}$ and both links exhibited discrete negative range outliers down to $1.44\text{--}1.80\;\mathrm{m}$ (multipath/early-path false detections), \textbf{fixed overnight inverse-variance weights ($3.14\;\mathrm{cm}$ vs. $27.93\;\mathrm{cm}$) must not be hard-coded}; instead, robust MAD-gated or Huber covariance inflation is essential.
+	\item \textbf{Internal BU04 Filtering Exposed via Autocorrelation:} Raw range $D$ and raw phase $P$ show practically zero lag-1 autocorrelation ($0.0024\text{--}0.0324$), whereas vendor local coordinates $X$ and $Y$ display strong positive temporal correlation across 1--20 lags ($0.955$ at lag 1, $0.584\text{--}0.651$ at lag 10, $0.255\text{--}0.363$ at lag 20). This proves that the BU04 internal Kalman filter (\texttt{Filter:1}) smooths $(X_{\mathrm{cm}}, Y_{\mathrm{cm}})$ (creating an uncompensated lag during rapid maneuvers) while emitting unfiltered raw $D$ and $P$ fields---validating our downstream choice of raw $D$/$P$ inputs for \texttt{uwb\_localization.py}.
+	\item \textbf{Sub-millimeter Drift Stability Across 15 Minutes:} Over 900.3 s, core median distance drift remained negligible ($+0.83\;\mathrm{mm/min}$ on \texttt{A1}; $+0.54\;\mathrm{mm/min}$ on \texttt{A2}), establishing excellent thermal stability of the UWB ranging baseline once outliers are rejected.
+\end{enumerate}
+
+%----------------------------------------------------------------------------------------
+\section{Multi-Clock Synchronization and Drift Root-Cause Investigation}\label{sec:res_clock}
+%----------------------------------------------------------------------------------------
+
+During early UWB+IMU dataset synchronization (\texttt{M12}, 30 s, 3,012 IMU + 2,144 UWB frames), regression of STM32 timestamps against the Raspberry Pi monotonic host clock detected an unusually large relative frequency offset of $+4337.05\;\mathrm{ppm}$ ($+0.434\%$), raising concern over possible firmware timer prescaler bugs or counter truncation. A full source-to-silicon and 900.3 s empirical audit resolved this conclusively:
+\begin{itemize}
+	\item \textbf{Hardware Root Cause Identified in Clock Tree:} Inspection of \texttt{Core/Src/main.c} (lines 157--169) and \texttt{Core/Src/tim.c} (line 44) proved that STM32H723 PLL1 and all peripheral clocks---including \texttt{TIM2} (\texttt{Prescaler = 274}, nominal $1\;\mathrm{MHz}$ / $1\;\mu\mathrm{s}$ tick) and FreeRTOS SysTick---are driven by the \textbf{uncalibrated internal 64 MHz HSI RC oscillator} (\texttt{RCC\_OSCILLATORTYPE\_HSI}, \texttt{RCC\_PLLSOURCE\_HSI}), not an external quartz crystal (HSE). An uncalibrated RC offset of $\approx +0.44\%$ lies strictly within STM32H7 factory HSI tolerance ($\pm 1\text{--}1.5\%$).
+	\item \textbf{64-Bit Counter Wrap Verification:} In \texttt{app/bsp/imu\_tdk\_port.c}, \texttt{inv\_imu\_get\_time\_us()} extends 32-bit \texttt{TIM2->CNT} to 64 bits via interrupt-masked overflow counting (\texttt{tim2\_overflows}). Auditing the 6.37-hour \texttt{ride\_0011} recording (2,286,620 frames across five full 32-bit wraps occurring every $\approx 71.3\;\mathrm{min}$) verified zero rollover discontinuities and an exact mean step $\Delta t = 10,000.000\;\mu\mathrm{s}$ in HSI microseconds.
+\end{itemize}
+
+Cross-clock regression statistics over the full 900.324 s experiment (\texttt{audit15}) are compared in \tablename~\ref{tab:clock_sync} and visualized in \figurename~\ref{fig:a15_clocksync}.
+
+\begin{table}[H]
+	\centering
+	\caption[Cross-device clock synchronization audit across 30 s (M12) and 900 s (Audit15).]{\textmd{Measured clock-mapping slopes, frequency drift (ppm), and network residual errors comparing STM32 (\texttt{TIM2} on HSI RC) and Raspberry Pi Pico W (\texttt{time\_us\_64} on 12 MHz XTAL) against Pi Linux \texttt{CLOCK\_MONOTONIC}.}}
+	\label{tab:clock_sync}
+	\scriptsize
+	\setlength{\tabcolsep}{4pt}
+	\resizebox{\textwidth}{!}{%
+	\begin{tabular}{@{}lrrrr@{}}
+		\toprule
+		\textbf{Clock Pair \& Window} & \textbf{Samples} & \textbf{Fitted Slope} & \textbf{Drift (ppm)} & \textbf{Residual RMSE (p05 / p95)} \\
+		\midrule
+		STM32 vs. Pi (M12, 30 s) & 3,012 & 1.00433705 & $+4337.05$ & 2.458 ms (--) \\
+		Pico vs. Pi (M12, 30 s) & 2,144 & 1.00000462 & $+4.62$ & 1.410 ms (--) \\
+		\midrule
+		STM32 vs. Pi (900.3 s global) & 90,425 & 1.00437305 & $+4373.05$ & 7.082 ms ($-11.09$ / $+9.03$) \\
+		STM32 vs. Pi (180 s sub-windows 1--5) & $\approx 18,085$ ea & -- & $+4252.4\text{ to }+4448.3$ & 2.121--7.961 ms \\
+		Pico vs. Pi (900.3 s global) & 38,336 & 0.99999171 & $-8.29$ & 1.264 ms ($-2.30$ / $+1.54$) \\
+		\bottomrule
+	\end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.92\textwidth]{fig_a15_clocksync_residuals.png}
+	\caption[900 s clock-synchronization residuals: STM32 HSI thermal wander vs Pico XTAL.]{\textmd{Linear clock-mapping residuals over 900.324 s: (top) STM32 \texttt{TIM2} vs. Pi Linux monotonic time ($+4373.05\;\mathrm{ppm}$ global drift, $\mathrm{RMSE}=7.082\;\mathrm{ms}$) displaying slow $\pm 11\;\mathrm{ms}$ thermal RC wander plus one transient $225.7\;\mathrm{ms}$ OS network stall near $t \approx 758\;\mathrm{s}$; (bottom) crystal-clocked Pico W vs. Pi ($-8.29\;\mathrm{ppm}$, $\mathrm{RMSE}=1.264\;\mathrm{ms}$) exhibiting essentially flat timing bounded by USB/OS jitter.}}
+	\label{fig:a15_clocksync}
+\end{figure}
+
+Comparing the two curves in \figurename~\ref{fig:a15_clocksync} clearly separates physical clock wander from Pi transport jitter: STM32 hardware interval jitter itself measured only $\mathrm{std}=4.04\;\mu\mathrm{s}$ (min $9,881\;\mu\mathrm{s}$, median $10,000\;\mu\mathrm{s}$, max $10,119\;\mu\mathrm{s}$), whereas Linux TCP/tee socket arrival jitter averaged $\mathrm{IQR}=0.34\;\mathrm{ms}$ with a worst-case $238.9\;\mathrm{ms}$ scheduler stall near $t=758\;\mathrm{s}$. Over 15 minutes, slow HSI temperature drift introduced a $\pm 11\;\mathrm{ms}$ S-shaped residual curve across a single global regression ($\mathrm{RMSE}=7.082\;\mathrm{ms}$, $\approx 1$ IMU period), whereas 180 s piecewise sub-windows reduced residuals to $2.12\text{--}3.52\;\mathrm{ms}$ (excluding the $t=758\;\mathrm{s}$ stall). Consequently, future supervised ML synchronization must apply piecewise-linear window fitting rather than a single session-wide slope.
+
+%----------------------------------------------------------------------------------------
+\section{Localization Solver Consistency and Dashboard Reliability Audit}\label{sec:res_loc_audit}
+%----------------------------------------------------------------------------------------
+
+To ensure mathematical parity between offline Python ground-truth generation (\texttt{tools/uwb\_localization.py}) and real-time browser visualization (\texttt{tools/assets/uwb/geometry.mjs}, \texttt{localization.mjs}), all solvers were evaluated on an identical synthetic 3D target $\mathbf{p}_{\mathrm{true}} = (1.500, 3.200, 0.400)\;\mathrm{m}$ observed by wall anchors at $\mathbf{a}_1 = (0, 0, 2.200)\;\mathrm{m}$ and $\mathbf{a}_2 = (4.000, 0, 2.200)\;\mathrm{m}$ ($\Delta z = -1.800\;\mathrm{m}$ elevation drop, forward orientation $0^{\circ}$, exact 3D PDoA cone geometry). Measured positioning errors are listed in \tablename~\ref{tab:uwb_solver_audit}.
+
+\begin{table}[H]
+	\centering
+	\caption[Synthetic 3D evaluation of Python and JavaScript UWB localization methods.]{\textmd{Exact 2D recovery comparison across implemented Python and JavaScript UWB solvers for synthetic 3D target $(1.5000, 3.2000, 0.4000)\;\mathrm{m}$ viewed from elevated wall anchors ($z=2.20\;\mathrm{m}$).}}
+	\label{tab:uwb_solver_audit}
+	\scriptsize
+	\setlength{\tabcolsep}{4pt}
+	\resizebox{\textwidth}{!}{%
+	\begin{tabular}{@{}llrrl@{}}
+		\toprule
+		\textbf{Implementation \& Method} & \textbf{Estimate $(\hat{x}, \hat{y})$ (m)} & \textbf{2D Error (m)} & \textbf{Elevation / Guard Behavior} \\
+		\midrule
+		Python Method A (Vendor \texttt{Xcm, Ycm}, \texttt{A1}/\texttt{A2}) & (1.5000, 3.6715) & 0.4715 & Uncompensated ($\Delta z$ inflates $Y$) \\
+		Python Method B (3D Cone + Range, \texttt{A1} or \texttt{A2}) & (1.5000, 3.2000) & \textbf{0.0000} & Exact 3D direction-cosine plane projection \\
+		Python Method C (Dual-Range Bilateration) & (1.5000, 3.2000) & \textbf{0.0000} & Exact; fixed \texttt{calibrated=True} guard added \\
+		Python Method D (3D Joint WLS + Cov) & (1.5000, 3.2000) & \textbf{0.0000} & Exact; rejects async skew $> 0.25\;\mathrm{s}$ \\
+		\midrule
+		JS Single-Anchor \texttt{solvePosition(A1)} & (1.3366, 3.2716) & 0.1784 & Planar azimuth approximation vs. 3D cone \\
+		JS Single-Anchor \texttt{solvePosition(A2)} & (1.7145, 3.3565) & 0.2655 & Planar azimuth approximation vs. 3D cone \\
+		JS Dual-Range \texttt{bilaterateRanges} & (1.5000, 3.2000) & \textbf{0.0000} & Exact circle-circle intersection + halfspace \\
+		JS Joint \texttt{solvePosition(A1+A2)} ($\sigma_d=0.1, \sigma_\theta=5^{\circ}$) & (1.5025, 3.2173) & 0.0175 & Weighted residual from planar angle approx. \\
+		JS Angle-Only \texttt{solvePosition} & (1.5000, 3.6715) & 0.4715 & Uncompensated intersection when $r$ ignored \\
+		\bottomrule
+	\end{tabular}}
+\end{table}
+
+\tablename~\ref{tab:uwb_solver_audit} confirms $0.0000\;\mathrm{m}$ exact analytical recovery in Python Methods B, C, and D as well as JavaScript \texttt{bilaterateRanges}, whereas ignoring the $1.8\;\mathrm{m}$ vertical offset (\texttt{Method A} or angle-only solve) introduces a $0.4715\;\mathrm{m}$ overshoot along $+Y$. Treating the raw antenna AoA directly as a horizontal azimuth introduces a $0.178\text{--}0.266\;\mathrm{m}$ single-anchor cone distortion that collapses to $17.5\;\mathrm{mm}$ under dual-anchor range-dominated JS joint WLS ($\sigma_d=0.1\;\mathrm{m}$, $\sigma_\theta=5^{\circ}$). Several critical software hardening fixes were also verified during the dashboard and supervision audit:
+\begin{itemize}
+	\item \textbf{Strict Uncalibrated Rejection:} Added an explicit calibration guard to Python \texttt{method\_c\_dual\_range\_bilateration}, wired method selection (\texttt{auto}/\texttt{method\_b}/\texttt{method\_c}) cleanly in \texttt{localization.mjs}, and cleared stale test calibration state so live telemetry remains marked \texttt{UNCALIBRATED} until surveyed coordinates exist.
+	\item \textbf{Persistent Supervision and FD-Leak Fix on Pi 3:} Enabled \texttt{loginctl enable-linger navkf} without root intervention and deployed user-level systemd services \texttt{navkf-uwb-receiver.service} (\texttt{:5106}) and \texttt{navkf-uwb-dashboard8090.service} (\texttt{:8090}) while leaving root \texttt{:8080} untouched. Fixed \texttt{RotatingJsonlWriter} in \texttt{tools/uwb\_receiver.py} to resume file indexing from $\max(\mathrm{existing})+1$ (eliminating unlinked \texttt{(deleted)} file descriptors that could exhaust disk silently on crashes) and suppressed \texttt{BrokenPipeError} tracebacks in \texttt{tools/eth\_imu\_dashboard.py}. Live \texttt{SIGKILL} fault-injection confirmed automatic recovery within $3\;\mathrm{s}$, sustaining active Pi 3 overhead at $\approx 10.4\%$ CPU ($25.9\;\mathrm{MB}$ RSS) for the UWB receiver and $\approx 6.2\%$ CPU ($42.5\;\mathrm{MB}$ RSS) for the \texttt{:8090} dashboard.
+\end{itemize}
+
+All post-audit offline regression checks pass on the final repository state: Python UWB suite (\texttt{19/19} tests \texttt{OK} in $4.57\;\mathrm{s}$), JavaScript geometry test (\texttt{1/1} pass), \texttt{test\_nav.py -{-}seeds 3} (\texttt{13/13} unit checks and all 4 ESKF simulation threshold gates \texttt{PASS}), and clean \texttt{tools/nav\_eskf.py} isolation (\texttt{git diff} empty).
+
+%----------------------------------------------------------------------------------------
+\section{Verified Capabilities, Physical Limitations, and Pending Calibration Scope}\label{sec:res_limits}
+%----------------------------------------------------------------------------------------
+
+To maintain strict boundary separation between demonstrated hardware findings and work awaiting manual intervention on the test floor, \tablename~\ref{tab:verification_matrix} summarizes the validation status across every subsystem.
+
+\begin{table}[H]
+	\centering
+	\caption[Boundary summary of hardware-verified results vs. pending physical tasks.]{\textmd{Clear engineering boundary distinguishing hardware-measured facts from simulation-only and physically unverified items awaiting manual calibration.}}
+	\label{tab:verification_matrix}
+	\scriptsize
+	\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}p{5.2cm}@{}}
+		\toprule
+		\textbf{Subsystem} & \textbf{Verified on Physical Hardware} & \textbf{Simulation-Only / Physically Pending} \\
+		\midrule
+		24-IMU + 8-Mag + STM32 TCP & 1600 Hz DMA ($130\;\mu\mathrm{s}$); 8/8 MMC5633 at 20 Hz; lossless 100.43 Hz v3 TCP (\texttt{>2.28M} frames) & Full physical 16-pose ellipsoid + spin calibration (\texttt{poses.bin}, \texttt{spin.bin}) \\
+		20-State \texttt{NavESKF} & 90 s real rest drift $\le 0.22\;\mathrm{mm}$; Pi 3 $7.32\;\mathrm{ms}$ mean runtime; 46 Hz vibration filter & Real-world dynamic desk/vehicle accuracy against external ground truth \\
+		GNSS GP-02 Vehicle Mode & Serial TX config (5 Hz, 115200 baud) & Outdoor satellite lock, hardware \texttt{TIM2\_CH1} PPS capture, field road ride \\
+		Dual-Anchor UWB PDoA & Pico 4-UART bridge; STM32 \texttt{UART4} bridge (\texttt{:5005}); \texttt{T1 (2376)} pairing; 900 s \texttt{A1+A2} audit & Surveyed floor anchor $(x,y,z,\mathrm{yaw})$, $-60^{\circ}\text{--}+60^{\circ}$ PDoA curve, moving UWB trajectories \\
+		Clock Synchronization & Exact STM32 HSI ($+4373\;\mathrm{ppm}$) vs. Pico XTAL ($-8.3\;\mathrm{ppm}$) characterization & Piecewise alignment validation on dynamic motion for ML labeling \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+To close the remaining physical gap cleanly once on-site access resumes, a three-dataset validation protocol has been formalized in \texttt{docs/UWB\_CALIBRATION\_GUIDE.md}:
+\begin{enumerate}
+	\item Measure anchor dual-patch midpoints to $\pm 2\;\mathrm{mm}$ via plumb bob, horizontal baseline $B$, wall orientation $\mathrm{yaw}_{1,2}$, tag height $h_{\mathrm{tag}}$, and robot lever arm.
+	\item Capture \textbf{Dataset A} (9 stationary floor fiducials covering a centerline range sweep $y=1.5\text{--}5.0\;\mathrm{m}$ and $-45^{\circ}\text{--}+45^{\circ}$ azimuth sweep) exclusively for fitting range biases and PDoA phase offsets.
+	\item Evaluate generalization strictly on a disjoint \textbf{Dataset B} (4 held-out stationary points, computing RMSE, MAE, $\mathrm{CEP}_{50}$, and $\mathrm{CEP}_{95}$ across Methods A--D) and \textbf{Dataset C} (moving straight-line and $2\;\mathrm{m}\times 2\;\mathrm{m}$ dynamic trajectories), keeping UWB strictly decoupled from \texttt{NavESKF} as an independent reference benchmark.
+\end{enumerate}
+
+%========================================================================================
+% CHAPTER 5 — SKELETON
+%========================================================================================
+\chapter{SONUÇ VE ÖNERİLER}\label{chap:conclusion}
+
+\textit{[Chapter Skeleton --- Final conclusions and quantitative ground-truth comparisons to be completed after physical calibration trials.]}
+
+\section{Conclusions}\label{sec:conc_summary}
+\begin{itemize}
+	\item The hardware acquisition architecture scales deterministically across 24 IMUs, 8 magnetometers, GP-02 GNSS, and mobile UWB AT pass-through with zero IMU CRC or sequence errors at 100 Hz.
+	\item Accounting for physical $45.5\text{--}47.5\;\mathrm{Hz}$ common-mode bench vibration and unmodeled mounting tilt reduces simulated desk drift by over two orders of magnitude ($1000.1 \rightarrow 0.6\;\mathrm{mm}$ on 1 m translational tests) while remaining within real-time Raspberry Pi 3 computational limits ($7.32\;\mathrm{ms}$ mean).
+	\item Remote identity isolation, controlled STM32 \texttt{UART4} runtime bridging, 900 s simultaneous dual-anchor experiments, and HSI vs. XTAL clock-drift forensics establish a verified, non-intrusive dual-anchor UWB PDoA reference backbone ready for physical survey calibration.
+\end{itemize}
+
+\section{Recommendations for Future Work}\label{sec:conc_future}
+\begin{itemize}
+	\item Execute the disjoint Dataset A/B/C manual calibration and validation protocol in the laboratory before enabling calibrated UWB world fixes for ESKF and ML ground-truthing.
+	\item Investigate physical placement/orientation of \texttt{A1} to mitigate daytime multipath outliers ($23\% > 3\cdot\mathrm{MAD}$) and validate MAD/Huber outlier gating in \texttt{method\_d\_joint\_wls}.
+	\item Implement piecewise-linear synchronization or transition STM32 clocking to an external crystal (HSE) / hardware PPS edge to achieve sub-millisecond multi-modal timestamp alignment.
+	\item Evaluate custom DW3000 TDMA scheduling beyond the stock \texttt{AncID <= 1} two-anchor limit if 3+ anchor coverage is required for larger indoor rooms, and validate the offline-built Pico W Wi-Fi TCP gateway (\texttt{:5201}) when physical BOOTSEL recovery is available.
+\end{itemize}
+
+\bibliographystyle{apaturk}
+\bibliography{references}
+
+\end{document}
