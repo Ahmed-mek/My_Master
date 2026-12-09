@@ -1,8 +1,0 @@
-\contentsline {figure}{\numberline {\c {S}ekil 4.1.}\indent {~Physical layout of the GyroUpCard 24-IMU and 8-magnetometer array PCB.}}{8}{}%
-\contentsline {figure}{\numberline {\c {S}ekil 4.2.}\indent {~Real 60 s hardware rest capture replayed through ArrayFusion and NavESKF.}}{12}{}%
-\contentsline {figure}{\numberline {\c {S}ekil 4.3.}\indent {~ESKF simulation drift suppression and execution latency across scenarios.}}{14}{}%
-\contentsline {figure}{\numberline {\c {S}ekil 4.4.}\indent {~Concurrent STM32 24-IMU acquisition dt histogram during 305 s UWB PDoA run.}}{16}{}%
-\contentsline {figure}{\numberline {\c {S}ekil 4.5.}\indent {~Single-anchor M5 static uncalibrated scatter and 12.5 ms timing lattice.}}{18}{}%
-\contentsline {figure}{\numberline {\c {S}ekil 4.6.}\indent {~Simultaneous dual-anchor PDoA ranging (A1 AncID:1 + A2 AncID:0 -> T1 2376).}}{19}{}%
-\contentsline {figure}{\numberline {\c {S}ekil 4.7.}\indent {~15-minute simultaneous dual-anchor UWB update rate, range, and PDoA time series.}}{22}{}%
-\contentsline {figure}{\numberline {\c {S}ekil 4.8.}\indent {~900 s clock-synchronization residuals: STM32 HSI thermal wander vs Pico XTAL.}}{25}{}%

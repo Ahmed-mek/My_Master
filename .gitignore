@@ -1,0 +1,3 @@
+# LaTeX build artifacts (keep generated PDFs under version control)
+build/*
+!build/*.pdf

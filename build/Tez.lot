@@ -1,7 +1,0 @@
-\contentsline {table}{\numberline {Çizelge 4.1.}\indent {~Measured embedded acquisition and telemetry performance on STM32H723ZG.}}{9}{}%
-\contentsline {table}{\numberline {Çizelge 4.2.}\indent {~ESKF 2D desk simulation benchmark summary (median across 3 seeds).}}{13}{}%
-\contentsline {table}{\numberline {Çizelge 4.3.}\indent {~Concurrent 24-IMU and FreeRTOS memory regression across UWB bridge states.}}{16}{}%
-\contentsline {table}{\numberline {Çizelge 4.4.}\indent {~15-minute (900.324 s) simultaneous stationary UWB audit statistics.}}{21}{}%
-\contentsline {table}{\numberline {Çizelge 4.5.}\indent {~Cross-device clock synchronization audit across 30 s (M12) and 900 s (Audit15).}}{24}{}%
-\contentsline {table}{\numberline {Çizelge 4.6.}\indent {~Synthetic 3D evaluation of Python and JavaScript UWB localization methods.}}{26}{}%
-\contentsline {table}{\numberline {Çizelge 4.7.}\indent {~Boundary summary of hardware-verified results vs. pending physical tasks.}}{27}{}%
