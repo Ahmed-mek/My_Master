@@ -1,0 +1,1645 @@
+{
+  "accelerometer_poses_comparison": {
+    "raw": {
+      "median_cond_J": 1.0,
+      "max_cond_J": 1.0,
+      "mean_24_mag_rmse_mg": 18.032,
+      "median_healthy19_mag_rmse_mg": 9.558,
+      "u61_mag_rmse_mg": 161.37,
+      "u52_mag_rmse_mg": 73.596,
+      "u47_mag_rmse_mg": 9.71,
+      "inter_sensor_vec_agree_rms_mg": 96.55,
+      "inter_sensor_angle_before_align_rms_deg": 5.068,
+      "inter_sensor_angle_after_align_rms_deg": 5.068
+    },
+    "bias_only": {
+      "median_cond_J": 1.71,
+      "max_cond_J": 1.72,
+      "mean_24_mag_rmse_mg": 0.971,
+      "median_healthy19_mag_rmse_mg": 0.857,
+      "u61_mag_rmse_mg": 2.365,
+      "u52_mag_rmse_mg": 1.09,
+      "u47_mag_rmse_mg": 0.748,
+      "inter_sensor_vec_agree_rms_mg": 7.919,
+      "inter_sensor_angle_before_align_rms_deg": 0.452,
+      "inter_sensor_angle_after_align_rms_deg": 0.452
+    },
+    "diag_scale_bias": {
+      "median_cond_J": 67.16,
+      "max_cond_J": 70.46,
+      "mean_24_mag_rmse_mg": 0.374,
+      "median_healthy19_mag_rmse_mg": 0.379,
+      "u61_mag_rmse_mg": 0.282,
+      "u52_mag_rmse_mg": 0.313,
+      "u47_mag_rmse_mg": 0.447,
+      "inter_sensor_vec_agree_rms_mg": 7.901,
+      "inter_sensor_angle_before_align_rms_deg": 0.452,
+      "inter_sensor_angle_after_align_rms_deg": 0.452
+    },
+    "upper_tri": {
+      "median_cond_J": 303.33,
+      "max_cond_J": 368.1,
+      "mean_24_mag_rmse_mg": 0.265,
+      "median_healthy19_mag_rmse_mg": 0.261,
+      "u61_mag_rmse_mg": 0.257,
+      "u52_mag_rmse_mg": 0.2,
+      "u47_mag_rmse_mg": 0.349,
+      "inter_sensor_vec_agree_rms_mg": 6.445,
+      "inter_sensor_angle_before_align_rms_deg": 0.635,
+      "inter_sensor_angle_after_align_rms_deg": 0.369
+    },
+    "huber_affine": {
+      "median_cond_J": 303.33,
+      "max_cond_J": 368.1,
+      "mean_24_mag_rmse_mg": 0.265,
+      "median_healthy19_mag_rmse_mg": 0.261,
+      "u61_mag_rmse_mg": 0.257,
+      "u52_mag_rmse_mg": 0.2,
+      "u47_mag_rmse_mg": 0.349,
+      "inter_sensor_vec_agree_rms_mg": 6.445,
+      "inter_sensor_angle_before_align_rms_deg": 0.635,
+      "inter_sensor_angle_after_align_rms_deg": 0.369
+    }
+  },
+  "accelerometer_per_imu_huber_affine": [
+    {
+      "idx": 0,
+      "name": "R1C1/U45",
+      "b_raw_mps2": [
+        -0.00155,
+        -0.0029,
+        0.21681
+      ],
+      "M_a_fwd": [
+        [
+          0.99998,
+          -0.000602,
+          -0.002223
+        ],
+        [
+          0.0,
+          0.999159,
+          0.004364
+        ],
+        [
+          0.0,
+          0.0,
+          1.009232
+        ]
+      ],
+      "A_inv": [
+        [
+          1.00002,
+          0.000602,
+          0.002201
+        ],
+        [
+          0.0,
+          1.000841,
+          -0.004327
+        ],
+        [
+          0.0,
+          0.0,
+          0.990853
+        ]
+      ],
+      "cond_J": 300.22,
+      "mag_rmse_mg": 0.303,
+      "se_b_mg": [
+        1.07,
+        3.28,
+        8.04
+      ]
+    },
+    {
+      "idx": 1,
+      "name": "R2C1/U49",
+      "b_raw_mps2": [
+        0.01403,
+        0.00811,
+        0.05306
+      ],
+      "M_a_fwd": [
+        [
+          0.999952,
+          -0.001495,
+          -0.001327
+        ],
+        [
+          0.0,
+          0.999588,
+          -0.001972
+        ],
+        [
+          0.0,
+          0.0,
+          1.005284
+        ]
+      ],
+      "A_inv": [
+        [
+          1.000048,
+          0.001496,
+          0.001323
+        ],
+        [
+          0.0,
+          1.000412,
+          0.001963
+        ],
+        [
+          0.0,
+          0.0,
+          0.994744
+        ]
+      ],
+      "cond_J": 300.23,
+      "mag_rmse_mg": 0.214,
+      "se_b_mg": [
+        0.71,
+        2.37,
+        5.51
+      ]
+    },
+    {
+      "idx": 2,
+      "name": "R3C1/U53",
+      "b_raw_mps2": [
+        -0.02687,
+        0.02789,
+        0.3544
+      ],
+      "M_a_fwd": [
+        [
+          1.000493,
+          0.014314,
+          0.016381
+        ],
+        [
+          0.0,
+          0.999411,
+          -0.008093
+        ],
+        [
+          0.0,
+          0.0,
+          0.998216
+        ]
+      ],
+      "A_inv": [
+        [
+          0.999508,
+          -0.014315,
+          -0.016518
+        ],
+        [
+          0.0,
+          1.000589,
+          0.008113
+        ],
+        [
+          0.0,
+          0.0,
+          1.001787
+        ]
+      ],
+      "cond_J": 288.85,
+      "mag_rmse_mg": 0.29,
+      "se_b_mg": [
+        0.76,
+        3.06,
+        6.91
+      ]
+    },
+    {
+      "idx": 3,
+      "name": "R4C1/U57",
+      "b_raw_mps2": [
+        0.02592,
+        0.0032,
+        0.28007
+      ],
+      "M_a_fwd": [
+        [
+          1.000229,
+          0.006781,
+          0.009798
+        ],
+        [
+          0.0,
+          0.99836,
+          -0.004817
+        ],
+        [
+          0.0,
+          0.0,
+          1.004362
+        ]
+      ],
+      "A_inv": [
+        [
+          0.999772,
+          -0.00679,
+          -0.009786
+        ],
+        [
+          0.0,
+          1.001643,
+          0.004804
+        ],
+        [
+          0.0,
+          0.0,
+          0.995656
+        ]
+      ],
+      "cond_J": 300.29,
+      "mag_rmse_mg": 0.294,
+      "se_b_mg": [
+        0.97,
+        3.31,
+        7.69
+      ]
+    },
+    {
+      "idx": 4,
+      "name": "R5C1/U61",
+      "b_raw_mps2": [
+        0.18018,
+        0.08197,
+        4.35538
+      ],
+      "M_a_fwd": [
+        [
+          1.000909,
+          -0.005817,
+          -0.006464
+        ],
+        [
+          0.0,
+          1.000948,
+          0.002663
+        ],
+        [
+          0.0,
+          0.0,
+          1.016725
+        ]
+      ],
+      "A_inv": [
+        [
+          0.999092,
+          0.005807,
+          0.006337
+        ],
+        [
+          0.0,
+          0.999053,
+          -0.002617
+        ],
+        [
+          0.0,
+          0.0,
+          0.983551
+        ]
+      ],
+      "cond_J": 309.01,
+      "mag_rmse_mg": 0.257,
+      "se_b_mg": [
+        0.96,
+        2.95,
+        6.98
+      ]
+    },
+    {
+      "idx": 5,
+      "name": "R6C1/U65",
+      "b_raw_mps2": [
+        -0.01315,
+        0.02491,
+        0.15724
+      ],
+      "M_a_fwd": [
+        [
+          0.999543,
+          -0.007289,
+          -0.008498
+        ],
+        [
+          0.0,
+          0.998945,
+          0.006424
+        ],
+        [
+          0.0,
+          0.0,
+          1.013681
+        ]
+      ],
+      "A_inv": [
+        [
+          1.000457,
+          0.0073,
+          0.008341
+        ],
+        [
+          0.0,
+          1.001056,
+          -0.006344
+        ],
+        [
+          0.0,
+          0.0,
+          0.986504
+        ]
+      ],
+      "cond_J": 310.33,
+      "mag_rmse_mg": 0.193,
+      "se_b_mg": [
+        0.75,
+        2.18,
+        5.32
+      ]
+    },
+    {
+      "idx": 6,
+      "name": "R1C2/U46",
+      "b_raw_mps2": [
+        -0.01223,
+        0.02378,
+        0.39819
+      ],
+      "M_a_fwd": [
+        [
+          0.999709,
+          0.005585,
+          0.00514
+        ],
+        [
+          0.0,
+          0.999378,
+          -0.001282
+        ],
+        [
+          0.0,
+          0.0,
+          1.00634
+        ]
+      ],
+      "A_inv": [
+        [
+          1.000291,
+          -0.00559,
+          -0.005117
+        ],
+        [
+          0.0,
+          1.000623,
+          0.001274
+        ],
+        [
+          0.0,
+          0.0,
+          0.9937
+        ]
+      ],
+      "cond_J": 300.13,
+      "mag_rmse_mg": 0.353,
+      "se_b_mg": [
+        1.16,
+        3.83,
+        9.26
+      ]
+    },
+    {
+      "idx": 7,
+      "name": "R2C2/U50",
+      "b_raw_mps2": [
+        -0.00998,
+        0.01792,
+        0.34279
+      ],
+      "M_a_fwd": [
+        [
+          0.999972,
+          0.004162,
+          0.002749
+        ],
+        [
+          0.0,
+          1.000217,
+          -0.006308
+        ],
+        [
+          0.0,
+          0.0,
+          0.996452
+        ]
+      ],
+      "A_inv": [
+        [
+          1.000028,
+          -0.004161,
+          -0.002785
+        ],
+        [
+          0.0,
+          0.999783,
+          0.006329
+        ],
+        [
+          0.0,
+          0.0,
+          1.003561
+        ]
+      ],
+      "cond_J": 291.27,
+      "mag_rmse_mg": 0.282,
+      "se_b_mg": [
+        0.7,
+        3.05,
+        6.83
+      ]
+    },
+    {
+      "idx": 8,
+      "name": "R3C2/U54",
+      "b_raw_mps2": [
+        0.00887,
+        0.00624,
+        0.03506
+      ],
+      "M_a_fwd": [
+        [
+          0.999981,
+          0.00505,
+          0.012671
+        ],
+        [
+          0.0,
+          0.998551,
+          -0.001471
+        ],
+        [
+          0.0,
+          0.0,
+          1.007244
+        ]
+      ],
+      "A_inv": [
+        [
+          1.000019,
+          -0.005057,
+          -0.012587
+        ],
+        [
+          0.0,
+          1.001451,
+          0.001462
+        ],
+        [
+          0.0,
+          0.0,
+          0.992808
+        ]
+      ],
+      "cond_J": 303.83,
+      "mag_rmse_mg": 0.306,
+      "se_b_mg": [
+        1.05,
+        3.46,
+        8.11
+      ]
+    },
+    {
+      "idx": 9,
+      "name": "R4C2/U58",
+      "b_raw_mps2": [
+        0.03484,
+        0.02232,
+        0.09297
+      ],
+      "M_a_fwd": [
+        [
+          1.000025,
+          -0.003299,
+          -0.007552
+        ],
+        [
+          0.0,
+          0.998203,
+          0.008416
+        ],
+        [
+          0.0,
+          0.0,
+          1.018191
+        ]
+      ],
+      "A_inv": [
+        [
+          0.999975,
+          0.003304,
+          0.007389
+        ],
+        [
+          0.0,
+          1.0018,
+          -0.00828
+        ],
+        [
+          0.0,
+          0.0,
+          0.982134
+        ]
+      ],
+      "cond_J": 311.65,
+      "mag_rmse_mg": 0.345,
+      "se_b_mg": [
+        1.35,
+        3.85,
+        9.61
+      ]
+    },
+    {
+      "idx": 10,
+      "name": "R5C2/U62",
+      "b_raw_mps2": [
+        0.03495,
+        0.0056,
+        0.29283
+      ],
+      "M_a_fwd": [
+        [
+          0.998788,
+          -0.020556,
+          -0.024594
+        ],
+        [
+          0.0,
+          1.000247,
+          0.00978
+        ],
+        [
+          0.0,
+          0.0,
+          1.017325
+        ]
+      ],
+      "A_inv": [
+        [
+          1.001213,
+          0.020576,
+          0.024006
+        ],
+        [
+          0.0,
+          0.999753,
+          -0.009611
+        ],
+        [
+          0.0,
+          0.0,
+          0.98297
+        ]
+      ],
+      "cond_J": 310.31,
+      "mag_rmse_mg": 0.269,
+      "se_b_mg": [
+        1.12,
+        3.08,
+        7.47
+      ]
+    },
+    {
+      "idx": 11,
+      "name": "R6C2/U66",
+      "b_raw_mps2": [
+        0.00025,
+        0.01874,
+        0.28924
+      ],
+      "M_a_fwd": [
+        [
+          1.000075,
+          -0.004462,
+          -0.000946
+        ],
+        [
+          0.0,
+          0.999808,
+          0.001745
+        ],
+        [
+          0.0,
+          0.0,
+          1.008883
+        ]
+      ],
+      "A_inv": [
+        [
+          0.999925,
+          0.004463,
+          0.00093
+        ],
+        [
+          0.0,
+          1.000192,
+          -0.00173
+        ],
+        [
+          0.0,
+          0.0,
+          0.991196
+        ]
+      ],
+      "cond_J": 306.56,
+      "mag_rmse_mg": 0.261,
+      "se_b_mg": [
+        0.93,
+        2.94,
+        6.95
+      ]
+    },
+    {
+      "idx": 12,
+      "name": "R1C3/U47",
+      "b_raw_mps2": [
+        -0.00747,
+        0.04411,
+        0.27412
+      ],
+      "M_a_fwd": [
+        [
+          1.000187,
+          0.013234,
+          0.023166
+        ],
+        [
+          0.0,
+          0.997734,
+          -0.003292
+        ],
+        [
+          0.0,
+          0.0,
+          1.001998
+        ]
+      ],
+      "A_inv": [
+        [
+          0.999813,
+          -0.013262,
+          -0.023159
+        ],
+        [
+          0.0,
+          1.002271,
+          0.003293
+        ],
+        [
+          0.0,
+          0.0,
+          0.998006
+        ]
+      ],
+      "cond_J": 368.1,
+      "mag_rmse_mg": 0.349,
+      "se_b_mg": [
+        1.46,
+        4.67,
+        10.73
+      ]
+    },
+    {
+      "idx": 13,
+      "name": "R2C3/U51",
+      "b_raw_mps2": [
+        -0.01034,
+        0.01326,
+        0.09146
+      ],
+      "M_a_fwd": [
+        [
+          0.999618,
+          -0.004329,
+          -0.001254
+        ],
+        [
+          0.0,
+          1.00028,
+          0.001816
+        ],
+        [
+          0.0,
+          0.0,
+          1.006441
+        ]
+      ],
+      "A_inv": [
+        [
+          1.000382,
+          0.004329,
+          0.001238
+        ],
+        [
+          0.0,
+          0.99972,
+          -0.001804
+        ],
+        [
+          0.0,
+          0.0,
+          0.9936
+        ]
+      ],
+      "cond_J": 302.84,
+      "mag_rmse_mg": 0.318,
+      "se_b_mg": [
+        1.18,
+        3.66,
+        8.54
+      ]
+    },
+    {
+      "idx": 14,
+      "name": "R3C3/U55",
+      "b_raw_mps2": [
+        -0.03254,
+        -0.00061,
+        0.04001
+      ],
+      "M_a_fwd": [
+        [
+          0.999101,
+          -0.018276,
+          -0.022629
+        ],
+        [
+          0.0,
+          1.001136,
+          0.007963
+        ],
+        [
+          0.0,
+          0.0,
+          1.012842
+        ]
+      ],
+      "A_inv": [
+        [
+          1.0009,
+          0.018272,
+          0.022218
+        ],
+        [
+          0.0,
+          0.998865,
+          -0.007853
+        ],
+        [
+          0.0,
+          0.0,
+          0.987321
+        ]
+      ],
+      "cond_J": 304.05,
+      "mag_rmse_mg": 0.219,
+      "se_b_mg": [
+        0.84,
+        2.37,
+        5.92
+      ]
+    },
+    {
+      "idx": 15,
+      "name": "R4C3/U59",
+      "b_raw_mps2": [
+        -0.01028,
+        0.01312,
+        0.28676
+      ],
+      "M_a_fwd": [
+        [
+          0.999781,
+          0.002308,
+          0.004208
+        ],
+        [
+          0.0,
+          0.999373,
+          -0.005386
+        ],
+        [
+          0.0,
+          0.0,
+          1.005605
+        ]
+      ],
+      "A_inv": [
+        [
+          1.000219,
+          -0.00231,
+          -0.004198
+        ],
+        [
+          0.0,
+          1.000627,
+          0.005359
+        ],
+        [
+          0.0,
+          0.0,
+          0.994427
+        ]
+      ],
+      "cond_J": 298.14,
+      "mag_rmse_mg": 0.257,
+      "se_b_mg": [
+        0.82,
+        2.91,
+        6.7
+      ]
+    },
+    {
+      "idx": 16,
+      "name": "R5C3/U63",
+      "b_raw_mps2": [
+        0.05906,
+        0.01137,
+        0.28128
+      ],
+      "M_a_fwd": [
+        [
+          0.999834,
+          -0.004439,
+          0.000493
+        ],
+        [
+          0.0,
+          1.000508,
+          -0.00327
+        ],
+        [
+          0.0,
+          0.0,
+          1.004226
+        ]
+      ],
+      "A_inv": [
+        [
+          1.000166,
+          0.004438,
+          -0.000476
+        ],
+        [
+          0.0,
+          0.999493,
+          0.003254
+        ],
+        [
+          0.0,
+          0.0,
+          0.995792
+        ]
+      ],
+      "cond_J": 300.86,
+      "mag_rmse_mg": 0.18,
+      "se_b_mg": [
+        0.61,
+        2.11,
+        4.72
+      ]
+    },
+    {
+      "idx": 17,
+      "name": "R6C3/U67",
+      "b_raw_mps2": [
+        0.03369,
+        0.00254,
+        0.0402
+      ],
+      "M_a_fwd": [
+        [
+          0.999734,
+          -0.000311,
+          -0.004846
+        ],
+        [
+          0.0,
+          0.999324,
+          -0.000337
+        ],
+        [
+          0.0,
+          0.0,
+          1.009843
+        ]
+      ],
+      "A_inv": [
+        [
+          1.000266,
+          0.000312,
+          0.0048
+        ],
+        [
+          0.0,
+          1.000677,
+          0.000334
+        ],
+        [
+          0.0,
+          0.0,
+          0.990253
+        ]
+      ],
+      "cond_J": 305.94,
+      "mag_rmse_mg": 0.227,
+      "se_b_mg": [
+        0.8,
+        2.6,
+        6.11
+      ]
+    },
+    {
+      "idx": 18,
+      "name": "R1C4/U48",
+      "b_raw_mps2": [
+        0.00947,
+        -0.02091,
+        0.27391
+      ],
+      "M_a_fwd": [
+        [
+          1.000062,
+          0.003777,
+          0.008339
+        ],
+        [
+          0.0,
+          0.999866,
+          -0.005433
+        ],
+        [
+          0.0,
+          0.0,
+          1.001745
+        ]
+      ],
+      "A_inv": [
+        [
+          0.999938,
+          -0.003778,
+          -0.008344
+        ],
+        [
+          0.0,
+          1.000134,
+          0.005425
+        ],
+        [
+          0.0,
+          0.0,
+          0.998258
+        ]
+      ],
+      "cond_J": 294.93,
+      "mag_rmse_mg": 0.308,
+      "se_b_mg": [
+        0.95,
+        3.41,
+        7.81
+      ]
+    },
+    {
+      "idx": 19,
+      "name": "R2C4/U52",
+      "b_raw_mps2": [
+        0.07149,
+        0.22627,
+        2.07688
+      ],
+      "M_a_fwd": [
+        [
+          0.999294,
+          0.00311,
+          0.000438
+        ],
+        [
+          0.0,
+          0.998533,
+          0.001262
+        ],
+        [
+          0.0,
+          0.0,
+          1.009605
+        ]
+      ],
+      "A_inv": [
+        [
+          1.000707,
+          -0.003117,
+          -0.00043
+        ],
+        [
+          0.0,
+          1.001469,
+          -0.001252
+        ],
+        [
+          0.0,
+          0.0,
+          0.990486
+        ]
+      ],
+      "cond_J": 305.5,
+      "mag_rmse_mg": 0.2,
+      "se_b_mg": [
+        0.7,
+        2.16,
+        5.42
+      ]
+    },
+    {
+      "idx": 20,
+      "name": "R3C4/U56",
+      "b_raw_mps2": [
+        -0.03453,
+        0.03254,
+        0.197
+      ],
+      "M_a_fwd": [
+        [
+          1.000274,
+          0.009882,
+          0.015166
+        ],
+        [
+          0.0,
+          0.999487,
+          -0.005607
+        ],
+        [
+          0.0,
+          0.0,
+          0.999617
+        ]
+      ],
+      "A_inv": [
+        [
+          0.999726,
+          -0.009884,
+          -0.015223
+        ],
+        [
+          0.0,
+          1.000513,
+          0.005613
+        ],
+        [
+          0.0,
+          0.0,
+          1.000383
+        ]
+      ],
+      "cond_J": 293.9,
+      "mag_rmse_mg": 0.238,
+      "se_b_mg": [
+        0.65,
+        2.54,
+        5.81
+      ]
+    },
+    {
+      "idx": 21,
+      "name": "R4C4/U60",
+      "b_raw_mps2": [
+        0.00705,
+        -0.00482,
+        0.14554
+      ],
+      "M_a_fwd": [
+        [
+          0.999761,
+          -0.008308,
+          -0.007927
+        ],
+        [
+          0.0,
+          0.999925,
+          0.002679
+        ],
+        [
+          0.0,
+          0.0,
+          1.010365
+        ]
+      ],
+      "A_inv": [
+        [
+          1.000239,
+          0.008311,
+          0.007826
+        ],
+        [
+          0.0,
+          1.000075,
+          -0.002652
+        ],
+        [
+          0.0,
+          0.0,
+          0.989741
+        ]
+      ],
+      "cond_J": 305.47,
+      "mag_rmse_mg": 0.227,
+      "se_b_mg": [
+        0.84,
+        2.59,
+        6.21
+      ]
+    },
+    {
+      "idx": 22,
+      "name": "R5C4/U64",
+      "b_raw_mps2": [
+        -0.00574,
+        0.00151,
+        0.21536
+      ],
+      "M_a_fwd": [
+        [
+          0.999772,
+          0.000835,
+          0.006146
+        ],
+        [
+          0.0,
+          0.999342,
+          -0.00139
+        ],
+        [
+          0.0,
+          0.0,
+          1.007929
+        ]
+      ],
+      "A_inv": [
+        [
+          1.000228,
+          -0.000836,
+          -0.006101
+        ],
+        [
+          0.0,
+          1.000658,
+          0.00138
+        ],
+        [
+          0.0,
+          0.0,
+          0.992133
+        ]
+      ],
+      "cond_J": 301.66,
+      "mag_rmse_mg": 0.258,
+      "se_b_mg": [
+        0.88,
+        2.91,
+        6.92
+      ]
+    },
+    {
+      "idx": 23,
+      "name": "R6C4/U68",
+      "b_raw_mps2": [
+        0.00728,
+        0.02719,
+        0.06305
+      ],
+      "M_a_fwd": [
+        [
+          0.999978,
+          0.002128,
+          0.003577
+        ],
+        [
+          0.0,
+          0.998241,
+          0.001535
+        ],
+        [
+          0.0,
+          0.0,
+          1.008285
+        ]
+      ],
+      "A_inv": [
+        [
+          1.000022,
+          -0.002132,
+          -0.003544
+        ],
+        [
+          0.0,
+          1.001763,
+          -0.001525
+        ],
+        [
+          0.0,
+          0.0,
+          0.991783
+        ]
+      ],
+      "cond_J": 304.2,
+      "mag_rmse_mg": 0.219,
+      "se_b_mg": [
+        0.78,
+        2.45,
+        5.91
+      ]
+    }
+  ],
+  "poses_dynamic_gyro_relative": {
+    "n_moving_frames_gt25dps": 1200,
+    "max_rate_dps": 344.1,
+    "median_abs_rel_scale_dev_pct": 0.061,
+    "max_abs_rel_scale_dev_pct": 0.357,
+    "median_dyn_resid_dps": 1.307,
+    "note": "Relative to Healthy-19 median only; true absolute gyro scale requires a known angular-rate reference."
+  },
+  "identifiability_synthetic_conditioning": {
+    "6_faces_exact": {
+      "bias_only": {
+        "n_poses": 24,
+        "cond_J": 1.0,
+        "rank_deficient_flag": false,
+        "max_bias_se_mg": 2.371,
+        "max_scale_se_pct": 0.0,
+        "resid_rmse_mg": 6.272
+      },
+      "diag_scale_bias": {
+        "n_poses": 24,
+        "cond_J": 9.97,
+        "rank_deficient_flag": false,
+        "max_bias_se_mg": 0.307,
+        "max_scale_se_pct": 0.031,
+        "resid_rmse_mg": 0.746
+      },
+      "upper_tri": {
+        "n_poses": 24,
+        "cond_J": 1160.43,
+        "rank_deficient_flag": false,
+        "max_bias_se_mg": 0.581,
+        "max_scale_se_pct": 30.063,
+        "resid_rmse_mg": 0.699
+      }
+    },
+    "6_faces_5deg_tilt": {
+      "bias_only": {
+        "n_poses": 24,
+        "cond_J": 1.1,
+        "rank_deficient_flag": false,
+        "max_bias_se_mg": 2.422,
+        "max_scale_se_pct": 0.0,
+        "resid_rmse_mg": 6.351
+      },
+      "diag_scale_bias": {
+        "n_poses": 24,
+        "cond_J": 10.45,
+        "rank_deficient_flag": false,
+        "max_bias_se_mg": 0.624,
+        "max_scale_se_pct": 0.063,
+        "resid_rmse_mg": 1.499
+      },
+      "upper_tri": {
+        "n_poses": 24,
+        "cond_J": 1673.57,
+        "rank_deficient_flag": false,
+        "max_bias_se_mg": 81.384,
+        "max_scale_se_pct": 50.449,
+        "resid_rmse_mg": 1.349
+      }
+    },
+    "12_poses_balanced": {
+      "bias_only": {
+        "n_poses": 24,
+        "cond_J": 1.45,
+        "rank_deficient_flag": false,
+        "max_bias_se_mg": 2.084,
+        "max_scale_se_pct": 0.0,
+        "resid_rmse_mg": 5.174
+      },
+      "diag_scale_bias": {
+        "n_poses": 24,
+        "cond_J": 12.49,
+        "rank_deficient_flag": false,
+        "max_bias_se_mg": 0.623,
+        "max_scale_se_pct": 0.07,
+        "resid_rmse_mg": 1.415
+      },
+      "upper_tri": {
+        "n_poses": 24,
+        "cond_J": 13.86,
+        "rank_deficient_flag": false,
+        "max_bias_se_mg": 0.582,
+        "max_scale_se_pct": 0.163,
+        "resid_rmse_mg": 1.072
+      }
+    },
+    "18_poses_balanced": {
+      "bias_only": {
+        "n_poses": 36,
+        "cond_J": 1.01,
+        "rank_deficient_flag": false,
+        "max_bias_se_mg": 1.48,
+        "max_scale_se_pct": 0.0,
+        "resid_rmse_mg": 4.891
+      },
+      "diag_scale_bias": {
+        "n_poses": 36,
+        "cond_J": 9.93,
+        "rank_deficient_flag": false,
+        "max_bias_se_mg": 0.455,
+        "max_scale_se_pct": 0.058,
+        "resid_rmse_mg": 1.427
+      },
+      "upper_tri": {
+        "n_poses": 36,
+        "cond_J": 9.93,
+        "rank_deficient_flag": false,
+        "max_bias_se_mg": 0.314,
+        "max_scale_se_pct": 0.076,
+        "resid_rmse_mg": 0.932
+      }
+    }
+  },
+  "lever_arm_and_alignment": {
+    "centroid_sum_r_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "max_corner_radius_mm": 29.15,
+    "centripetal_at_200dps_corner_mg": 36.22,
+    "euler_tangential_at_50rads2_corner_mg": 148.65,
+    "gravity_alignment_DoF_note": "Static gravity at 1 pose constrains only 2 rotational DoF (roll & pitch relative to g). Multi-pose accel with sufficient +/-X, +/-Y, +/-Z coverage constrains relative 3-DoF inter-IMU rotation R_{i,ref} after bias removal, leaving 1 global Z-axis mounting yaw unobservable without rotation."
+  },
+  "thermal_and_gyro_horizon": {
+    "train_split": "ride_0013 Seg 0 [0:776000] (7760s cold-start warm-up T=21.8->30.4C array)",
+    "test_splits": [
+      "ride_0008 Seg 0 [0:478000] (4780s T=25.5->30.5C)",
+      "ride_0011 [12000:2286000] (22740s isothermal T=28.3->30.0C)"
+    ],
+    "accel_mg_cross_eval": {
+      "constant": {
+        "raw_08": 11.833,
+        "drift_08": 2.756,
+        "raw_11": 3.538,
+        "drift_11": 2.104
+      },
+      "ols_linear": {
+        "raw_08": 11.816,
+        "drift_08": 2.017,
+        "raw_11": 3.583,
+        "drift_11": 2.104
+      },
+      "poly2": {
+        "raw_08": 11.803,
+        "drift_08": 1.943,
+        "raw_11": 3.594,
+        "drift_11": 2.147
+      },
+      "huber_linear": {
+        "raw_08": 11.816,
+        "drift_08": 2.03,
+        "raw_11": 3.585,
+        "drift_11": 2.105
+      }
+    },
+    "accel_differential_common_tilt_removed_mg": {
+      "constant": {
+        "drift_08": 2.453,
+        "drift_11": 1.716
+      },
+      "ols_linear": {
+        "drift_08": 1.024,
+        "drift_11": 1.785
+      },
+      "poly2": {
+        "drift_08": 0.95,
+        "drift_11": 1.833
+      },
+      "huber_linear": {
+        "drift_08": 1.089,
+        "drift_11": 1.785
+      }
+    },
+    "gyro_mdps_cross_eval": {
+      "constant": {
+        "raw_08": 123.476,
+        "drift_08": 91.202,
+        "raw_11": 28.693,
+        "drift_11": 27.748
+      },
+      "ols_linear": {
+        "raw_08": 120.675,
+        "drift_08": 41.585,
+        "raw_11": 30.723,
+        "drift_11": 23.074
+      },
+      "poly2": {
+        "raw_08": 115.177,
+        "drift_08": 40.362,
+        "raw_11": 35.26,
+        "drift_11": 27.044
+      },
+      "huber_linear": {
+        "raw_08": 120.193,
+        "drift_08": 46.884,
+        "raw_11": 30.926,
+        "drift_11": 23.259
+      }
+    },
+    "warmup_vs_settled_test_ride0008": {
+      "gyro_huber_drift_rmse_warmup_mdps": 26.72,
+      "gyro_huber_drift_rmse_settled_mdps": 26.48,
+      "accel_huber_drift_rmse_warmup_mg": 1.09,
+      "accel_huber_drift_rmse_settled_mg": 1.912
+    },
+    "physical_warning_accel_creep": "In ride_0013 Seg 0, all Healthy-19 accel axes creeped together by [-7.3, +0.2, -5.0] mg over +8.6C while in ride_0008 Seg 0 ax stayed constant (-0.2 mg) over +5.0C. Removing array common-mode shows true per-chip differential thermal accel sensitivity is small (<0.3 mg/C) except stressed chips U61 (-3.4 mg/C) and U52 (-2.5 mg/C).",
+    "gyro_bias_validity_horizon": {
+      "ride_0011_isothermal_unseen": {
+        "10": {
+          "n_origins": 76,
+          "rmse_uncomp_mdps": 2.76,
+          "p95_uncomp_mdps": 5.56,
+          "equiv_heading_drift_deg_1imu": 0.03,
+          "rmse_temp_comp_mdps": 2.75,
+          "p95_temp_comp_mdps": 5.54,
+          "equiv_heading_drift_deg_tempcomp": 0.03
+        },
+        "30": {
+          "n_origins": 76,
+          "rmse_uncomp_mdps": 3.17,
+          "p95_uncomp_mdps": 6.28,
+          "equiv_heading_drift_deg_1imu": 0.1,
+          "rmse_temp_comp_mdps": 3.15,
+          "p95_temp_comp_mdps": 6.21,
+          "equiv_heading_drift_deg_tempcomp": 0.09
+        },
+        "60": {
+          "n_origins": 76,
+          "rmse_uncomp_mdps": 3.67,
+          "p95_uncomp_mdps": 7.33,
+          "equiv_heading_drift_deg_1imu": 0.22,
+          "rmse_temp_comp_mdps": 3.63,
+          "p95_temp_comp_mdps": 7.29,
+          "equiv_heading_drift_deg_tempcomp": 0.22
+        },
+        "300": {
+          "n_origins": 75,
+          "rmse_uncomp_mdps": 4.6,
+          "p95_uncomp_mdps": 9.1,
+          "equiv_heading_drift_deg_1imu": 1.38,
+          "rmse_temp_comp_mdps": 4.53,
+          "p95_temp_comp_mdps": 8.99,
+          "equiv_heading_drift_deg_tempcomp": 1.36
+        },
+        "900": {
+          "n_origins": 73,
+          "rmse_uncomp_mdps": 5.42,
+          "p95_uncomp_mdps": 11.28,
+          "equiv_heading_drift_deg_1imu": 4.88,
+          "rmse_temp_comp_mdps": 5.24,
+          "p95_temp_comp_mdps": 10.6,
+          "equiv_heading_drift_deg_tempcomp": 4.72
+        },
+        "3600": {
+          "n_origins": 64,
+          "rmse_uncomp_mdps": 9.03,
+          "p95_uncomp_mdps": 19.37,
+          "equiv_heading_drift_deg_1imu": 32.51,
+          "rmse_temp_comp_mdps": 8.12,
+          "p95_temp_comp_mdps": 17.57,
+          "equiv_heading_drift_deg_tempcomp": 29.22
+        },
+        "10800": {
+          "n_origins": 40,
+          "rmse_uncomp_mdps": 19.57,
+          "p95_uncomp_mdps": 40.45,
+          "equiv_heading_drift_deg_1imu": 211.36,
+          "rmse_temp_comp_mdps": 15.89,
+          "p95_temp_comp_mdps": 35.35,
+          "equiv_heading_drift_deg_tempcomp": 171.57
+        },
+        "21600": {
+          "n_origins": 4,
+          "rmse_uncomp_mdps": 39.64,
+          "p95_uncomp_mdps": 87.3,
+          "equiv_heading_drift_deg_1imu": 856.2,
+          "rmse_temp_comp_mdps": 30.98,
+          "p95_temp_comp_mdps": 67.08,
+          "equiv_heading_drift_deg_tempcomp": 669.17
+        }
+      },
+      "ride_0008_warmup_unseen": {
+        "10": {
+          "n_origins": 16,
+          "rmse_uncomp_mdps": 4.24,
+          "p95_uncomp_mdps": 8.07,
+          "equiv_heading_drift_deg_1imu": 0.04,
+          "rmse_temp_comp_mdps": 3.94,
+          "p95_temp_comp_mdps": 7.64,
+          "equiv_heading_drift_deg_tempcomp": 0.04
+        },
+        "30": {
+          "n_origins": 16,
+          "rmse_uncomp_mdps": 5.38,
+          "p95_uncomp_mdps": 10.23,
+          "equiv_heading_drift_deg_1imu": 0.16,
+          "rmse_temp_comp_mdps": 4.74,
+          "p95_temp_comp_mdps": 9.19,
+          "equiv_heading_drift_deg_tempcomp": 0.14
+        },
+        "60": {
+          "n_origins": 16,
+          "rmse_uncomp_mdps": 7.13,
+          "p95_uncomp_mdps": 13.55,
+          "equiv_heading_drift_deg_1imu": 0.43,
+          "rmse_temp_comp_mdps": 5.9,
+          "p95_temp_comp_mdps": 12.2,
+          "equiv_heading_drift_deg_tempcomp": 0.35
+        },
+        "300": {
+          "n_origins": 15,
+          "rmse_uncomp_mdps": 20.91,
+          "p95_uncomp_mdps": 35.99,
+          "equiv_heading_drift_deg_1imu": 6.27,
+          "rmse_temp_comp_mdps": 15.07,
+          "p95_temp_comp_mdps": 28.19,
+          "equiv_heading_drift_deg_tempcomp": 4.52
+        },
+        "900": {
+          "n_origins": 13,
+          "rmse_uncomp_mdps": 42.83,
+          "p95_uncomp_mdps": 80.02,
+          "equiv_heading_drift_deg_1imu": 38.55,
+          "rmse_temp_comp_mdps": 30.52,
+          "p95_temp_comp_mdps": 66.9,
+          "equiv_heading_drift_deg_tempcomp": 27.46
+        },
+        "3600": {
+          "n_origins": 4,
+          "rmse_uncomp_mdps": 68.93,
+          "p95_uncomp_mdps": 145.4,
+          "equiv_heading_drift_deg_1imu": 248.15,
+          "rmse_temp_comp_mdps": 74.94,
+          "p95_temp_comp_mdps": 156.25,
+          "equiv_heading_drift_deg_tempcomp": 269.78
+        }
+      },
+      "ride_0013_cold_start_self": {
+        "10": {
+          "n_origins": 26,
+          "rmse_uncomp_mdps": 4.6,
+          "p95_uncomp_mdps": 8.49,
+          "equiv_heading_drift_deg_1imu": 0.05
+        },
+        "30": {
+          "n_origins": 26,
+          "rmse_uncomp_mdps": 6.51,
+          "p95_uncomp_mdps": 11.13,
+          "equiv_heading_drift_deg_1imu": 0.2
+        },
+        "60": {
+          "n_origins": 26,
+          "rmse_uncomp_mdps": 9.37,
+          "p95_uncomp_mdps": 15.25,
+          "equiv_heading_drift_deg_1imu": 0.56
+        },
+        "300": {
+          "n_origins": 25,
+          "rmse_uncomp_mdps": 28.57,
+          "p95_uncomp_mdps": 39.7,
+          "equiv_heading_drift_deg_1imu": 8.57
+        },
+        "900": {
+          "n_origins": 23,
+          "rmse_uncomp_mdps": 57.32,
+          "p95_uncomp_mdps": 82.1,
+          "equiv_heading_drift_deg_1imu": 51.59
+        },
+        "3600": {
+          "n_origins": 14,
+          "rmse_uncomp_mdps": 86.87,
+          "p95_uncomp_mdps": 166.41,
+          "equiv_heading_drift_deg_1imu": 312.72
+        }
+      }
+    }
+  }
+}

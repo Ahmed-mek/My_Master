@@ -1,0 +1,8 @@
+\contentsline {section}{\numberline {1}Engineering Architecture \& Methods Diagrams}{3}{}%
+\contentsline {section}{\numberline {1}Multi-IMU Calibration, Systematic Error Compensation, and Navigation Attribution}{9}{}%
+\contentsline {subsection}{\numberline {1.1}Infrastructure Audit and Physical CAD Coordinate Verification}{9}{}%
+\contentsline {subsection}{\numberline {1.2}Root-Cause Forensics of Problematic Sensors (\texttt {U61}, \texttt {U52}, \texttt {U47}, \texttt {U45}, \texttt {U65})}{10}{}%
+\contentsline {subsection}{\numberline {1.3}Accelerometer Calibration Model Order, Conditioning, and Alignment Identifiability}{12}{}%
+\contentsline {subsection}{\numberline {1.4}Cross-Dataset Thermal Models and Empirical Gyroscope Bias Validity Horizon}{13}{}%
+\contentsline {subsection}{\numberline {1.5}Multi-IMU Fusion Scaling Before vs.\ After Calibration and Fault-Aware Adaptive BLUE}{14}{}%
+\contentsline {subsection}{\numberline {1.6}Open-Loop Drift Attribution, Multi-Window Benchmarks, and Unmodified \texttt {NavESKF} Validation}{15}{}%

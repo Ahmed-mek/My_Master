@@ -1,0 +1,166 @@
+% NavKF Thesis V06 Chapter 4 Addition: Multi-IMU Calibration, Systematic Error Compensation, & Navigation Attribution
+% Compatible with pdflatex [utf8]{inputenc} + necmettin.sty (pure ASCII + LaTeX macros)
+
+%----------------------------------------------------------------------------------------
+\section{Multi-IMU Calibration, Systematic Error Compensation, and Navigation Attribution}\label{sec:res_v06_calib_nav}
+%----------------------------------------------------------------------------------------
+
+While Section~\ref{sec:res_imu24_fusion} demonstrated substantial random-noise attenuation through multi-IMU fusion, unaided strapdown inertial navigation remains governed primarily by deterministic and quasi-static systematic errors---zero-$g$ bias offsets, axis scale-factor mismatches, cross-axis shear/misalignment, temperature-dependent drift, and intermittent two-state Random Telegraph Signal (RTS) anomalies. This section investigates and resolves these systematic error mechanisms offline across all $5,005,571$ hardware binary frames while preserving production \texttt{tools/nav\_eskf.py}, raw capture archives, and physical bench hardware completely untouched.
+
+\subsection{Infrastructure Audit and Physical CAD Coordinate Verification}\label{subsec:v06_audit_cad}
+
+Direct inspection of the tracking CAD archive (\texttt{GyroUpCard.kicad\_pcb}), silkscreen markings (\figurename~\ref{fig:navkf_top_bottom_v9}), and ICM-42670-P datasheet package geometry \citep{tdk_icm42670p} confirms that all 24 MEMS dies (\texttt{U45}--\texttt{U68}) share identical nominal orientation ($\mathrm{rot}_{\mathrm{PCB}} = 0.0^{\circ}$, Pin-1 corner at upper-left local $(-1.2625, -0.75)\;\mathrm{mm}$) with zero trace-swapped axes across SPI buses \texttt{SPI1}--\texttt{SPI6} and row selects \texttt{CS1}--\texttt{CS4}. Relative to the array centroid $\oplus$ at $(65.0, 30.0)\;\mathrm{mm}$ ($\sum_{i=1}^{24}\mathbf{r}_i = \mathbf{0}$), chips occupy a regular $10.00\;\mathrm{mm}$ pitch grid ($\mathbf{r}_i = ((b - 2.5)\times 10,\,(r - 1.5)\times 10,\,0)\;\mathrm{mm}$, maximum corner radius $r_{\max} = 29.15\;\mathrm{mm}$), where PCB $+X$ points rightward along \texttt{R1}$\rightarrow$\texttt{R6}, $+Y$ points upward along \texttt{C1}$\rightarrow$\texttt{C4} away from bottom connector \texttt{J1}, and $+Z$ points outward normal to the top IC face (\figurename~\ref{fig:v06_tikz_pcb}). Dynamic rotation at extreme corner sensors (\texttt{U45, U48, U65, U68}) introduces centripetal acceleration $\|\boldsymbol{\omega}\|^2 r_{\max} = 36.22\;\mathrm{m}g$ at $200\;^{\circ}/\mathrm{s}$ and Euler tangential acceleration $\|\dot{\boldsymbol{\omega}}\| r_{\max} = 148.65\;\mathrm{m}g$ at $50\;\mathrm{rad/s}^2$, necessitating rigid-body lever-arm transport back to the array centroid prior to virtual fusion (\figurename~\ref{fig:v06_tikz_accel_model}). Auditing existing software components (\texttt{nav\_array.py}, \texttt{nav\_calib.py}, \texttt{nav\_allan.py}, \texttt{imu\_characterize.py}, \texttt{imu\_fusion\_experiments.py}, and \texttt{nav\_experiment\_harness.py}) confirmed that multi-pose ellipsoid calibration existed mathematically but lacked relaxed handheld segmentation checks, Jacobian conditioning protection for missing $-Z$ holds, cross-dataset thermal validation, and real-time gating for sub-threshold RTS bursts.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.49\textwidth]{figures/fig_navkf_top_v9.png}\hfill
+	\includegraphics[width=0.49\textwidth]{figures/fig_navkf_bottom_v9.png}
+	\caption[Rendered 3D top and bottom hardware views of the NavKF V9.0 sensor carrier board.]{\textmd{3D CAD inspection of the \texttt{NavKF V9.0} multi-sensor board: top assembly showing the unrotated $6 \times 4$ \texttt{ICM-42670-P} matrix (\texttt{U45}--\texttt{U68}), perimeter magnetometers, silkscreen axes ($+X$, $+Y$), and $+Z$ chip-top orientation (left); bottom view showing carrier routing and \texttt{J1} FFC edge location (right).}}
+	\label{fig:navkf_top_bottom_v9}
+\end{figure}
+
+\subsection{Root-Cause Forensics of Problematic Sensors (\texttt{U61}, \texttt{U52}, \texttt{U47}, \texttt{U45}, \texttt{U65})}\label{subsec:v06_forensics}
+
+Targeted hardware forensics (\texttt{tools/imu\_outlier\_forensics.py}) first eliminated SPI transport errors, full-scale decoding errors, and silicon stuck-bit faults: across \texttt{rest.bin} ($6,023$ frames, $\pm 4\,g/\pm 500^{\circ}/\mathrm{s}$), \texttt{poses.bin} ($4,963$ frames, $\pm 4\,g/\pm 500^{\circ}/\mathrm{s}$), \texttt{ride\_0011} ($2,286,620$ frames, $\pm 16\,g/\pm 1000^{\circ}/\mathrm{s}$), and \texttt{ride\_0013} ($1,811,303$ frames), all four captures logged zero CRC errors, zero sequence gaps, and $24/24$ valid masks every frame. Across the multi-orientation \texttt{poses.bin} dataset, bit-mask verification found zero lower-8-bit anomalies (\texttt{lower\_8bit\_stuck\_anomalies = \{\}}) on all 144 ADC channels. Moreover, TDK factory self-tests passed $3/3$ across all five target IMUs, and scaling shifts between $\pm 4\,g$ (\texttt{rest.bin}) and $\pm 16\,g$ (\texttt{ride\_0011}) matched an array-wide $+70.9\text{--}+72.7\;\mathrm{m}g$ $x$-projection offset ($\approx 0.41^{\circ}$ bench pitch difference between sessions), confirming accurate register sensitivity conversion ($8192$ vs.\ $2048\;\mathrm{LSB}/g$).
+
+Multi-pose vector decomposition and $6.35\;\mathrm{h}$ time-domain jump detection isolate three physically distinct root causes (\tablename~\ref{tab:v06_outlier_forensics}, \figurename~\ref{fig:v06_tikz_outlier_physics}, and \figurename~\ref{fig:v06_outlier_forensics}):
+\begin{enumerate}
+	\item \textbf{Type~A --- Constant Additive Zero-$g$ Mechanical Stress Offsets (\texttt{U61}, \texttt{U52}):} Relative to the Healthy-19 ensemble across 11 orientations in \texttt{poses.bin}, \texttt{U61} (\texttt{R5C1}) carries a constant $+427.13\;\mathrm{m}g$ offset vector ($b_z = +4.184\;\mathrm{m/s}^2$) with negligible misalignment ($0.142^{\circ}$) and only $+0.492\%$ $z$-scale deviation, leaving just $0.0243\;\mathrm{m/s}^2$ ($2.48\;\mathrm{m}g$) fit residual after calibration---consistent with severe solder/package stress rather than saturation, paired with $-3.3951\;\mathrm{m}g/^{\circ}\mathrm{C}$ thermal sensitivity and $+63\;\mathrm{m}g$ thermal/date hysteresis between \texttt{rest.bin} ($1460.9\;\mathrm{m}g$) and \texttt{ride\_0011} ($1511.2\;\mathrm{m}g$). Similarly, \texttt{U52} (\texttt{R2C4}) carries a $+196.36\;\mathrm{m}g$ vector offset ($b_y = +0.2035\;\mathrm{m/s}^2$, $b_z = +1.9133\;\mathrm{m/s}^2$) plus true $0.805^{\circ}$ die tilt ($0.0186\;\mathrm{m/s}^2$ residual); its previously reported $1.931^{\circ}$ single-pose tilt was artificially inflated by the uncalibrated $+0.20\;\mathrm{m/s}^2$ $y$-bias. Both chips are \emph{recoverable via multi-pose linear calibration} (\texttt{M4} reduces \texttt{poses.bin} residual RMSE from $161.37 \rightarrow 0.257\;\mathrm{m}g$ on \texttt{U61} and $73.60 \rightarrow 0.200\;\mathrm{m}g$ on \texttt{U52}).
+	\item \textbf{Type~B --- Bimodal Two-State Random Telegraph Signal (\texttt{U47}, mild \texttt{U45}):} Although \texttt{U47} (\texttt{R1C3}) exhibits normal mean gravity ($+1038.6\;\mathrm{m}g$, pose bias norm $9.68\;\mathrm{m}g$), time-series inspection on \texttt{ride\_0011} proves \texttt{U47} switches stochastically between two discrete states separated by $9.74\;\mathrm{m}g$ on accel $Z$ ($862$ steps $>6\sigma$ across $10\;\mathrm{s}$ windows, max step $9.512\;\mathrm{m}g$, $1\;\mathrm{s}$ $p_{99.5}-p_{0.5}$ span $10.96\;\mathrm{m}g$, coupled with $110.78\;\mathrm{m}^{\circ}/\mathrm{s}$ $g_z$ span). Edge chip \texttt{U45} (\texttt{R1C1}, $15.0\;\mathrm{mm}$ from the breakaway score line) displays a milder $\approx 2.0\;\mathrm{m}g$ $Z$-axis telegraph pattern ($1,088$ steps, max $1.931\;\mathrm{m}g$) alongside $16.01\;^{\circ}/\mathrm{h}$ $B_{gz}$. Because stochastic RTS steps vary in sign and dwell over minutes/hours, \emph{static calibration cannot remove them}; runtime adaptive innovation gating is mandatory.
+	\item \textbf{Type~C --- Clean Die with Elevated Broadband ARW (\texttt{U65}):} Corner chip \texttt{U65} (\texttt{R6C1}) shows negligible accel bias ($3.14\;\mathrm{m}g$), minimal tilt ($0.090^{\circ}$), and tight $1\;\mathrm{s}$ accel span ($1.646\;\mathrm{m}g$), but elevated broadband gyro white noise ($\mathrm{ARW} = 0.490\;^{\circ}/\sqrt{\mathrm{h}}$ vs.\ $0.28\;^{\circ}/\sqrt{\mathrm{h}}$). It remains healthy and contributes valid variance-weighted information under covariance BLUE ($\Sigma_{\mathrm{tr}}^{-1}$).
+\end{enumerate}
+
+\begin{table}[H]
+	\centering
+	\caption[Physical root-cause classification and quantitative forensics of target problematic IMUs.]{\textmd{Hardware forensics separating additive solder/stress offsets (\texttt{U61, U52}), stochastic two-state RTS defects (\texttt{U47, U45}), and elevated broadband white noise (\texttt{U65}) across \texttt{poses.bin} and \texttt{ride\_0011} ($\pm 16\,g$).}}
+	\label{tab:v06_outlier_forensics}
+	\scriptsize
+	\resizebox{\textwidth}{!}{%
+	\begin{tabular}{@{}llrrrrrrl@{}}
+		\toprule
+		\textbf{IMU (Grid)} & \textbf{Defect Class} & \textbf{Poses $\|\mathbf{b}_{\mathrm{rel}}\|$} & \textbf{Rot vs.\ H19} & \textbf{Poses M4 Resid} & \textbf{r11 Max Step $a_z$} & \textbf{r11 $>6\sigma$ Jumps} & \textbf{Thermal $k_{az}$} & \textbf{Recommended Policy} \\
+		 & & ($\mathrm{m}g$) & ($^{\circ}$) & ($\mathrm{m}g$) & ($\mathrm{m}g$) & ($10\;\mathrm{s}$ wins) & ($\mathrm{m}g/^{\circ}\mathrm{C}$) & \\
+		\midrule
+		\texttt{U61 (R5C1)} & Type A (Z-stress bias) & $427.13$ & $0.142$ & $0.257$ & $0.630$ & $[3, 8, 148]$ & $-3.3951$ & Keep $+$ cal $\mathbf{b}_a$; monitor hysteresis \\
+		\texttt{U52 (R2C4)} & Type A (Stress + tilt) & $196.36$ & $0.805$ & $0.200$ & $2.440$ & $[6, 3, 150]$ & $-2.489$ & Keep $+$ cal $\mathbf{A}, \mathbf{b}_a$ ($1.38\%$ cross) \\
+		\texttt{U47 (R1C3)} & Type B (Bimodal RTS) & $9.68$ & $0.515$ & $0.349$ & $\mathbf{9.512}$ & $[564, 6, \mathbf{862}]$ & $\sim -0.5$ & Dynamic $3.5\sigma$ Adaptive BLUE gate \\
+		\texttt{U45 (R1C1)} & Type B (Mild Z RTS) & $4.46$ & $0.704$ & $0.247$ & $1.931$ & $[20, 11, \mathbf{1088}]$ & $-0.6$ & Downweight via $\Sigma_{\mathrm{tr}}^{-1}$ + RTS gate \\
+		\texttt{U65 (R6C1)} & Type C (White ARW) & $3.14$ & $0.090$ & $0.283$ & $3.040$ & $[1, 5, 550]$ & $-0.5$ & Keep active weighted by $\Sigma_{\mathrm{tr}}^{-1}$ \\
+		\bottomrule
+	\end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\textwidth]{figures/fig_v06_01_outlier_forensics.png}
+	\caption[Multi-IMU outlier forensics across poses.bin orientations and 6.35 h stationary time series.]{\textmd{Forensic isolation of \texttt{U61, U52, U47, U45, U65}: multi-pose vector decomposition shows constant pose-invariant offsets on \texttt{U61} and \texttt{U52}, while $6.35\;\mathrm{h}$ \texttt{ride\_0011} rolling windows reveal the $9.74\;\mathrm{m}g$ bimodal telegraph switching on \texttt{U47} and $2.0\;\mathrm{m}g$ edge jumps on \texttt{U45}.}}
+	\label{fig:v06_outlier_forensics}
+\end{figure}
+
+\subsection{Accelerometer Calibration Model Order, Conditioning, and Alignment Identifiability}\label{subsec:v06_accel_calib}
+
+Auditing \texttt{poses.bin} ($49.62\;\mathrm{s}$) reveals why production \texttt{nav\_calib.find\_static\_segments} extracted only $1$ segment ($+Z$): rapid handheld rotation prevented long dwell periods. Relaxed hold extraction ($|\boldsymbol{\omega}| < 4.5\;^{\circ}/\mathrm{s}$, $\sigma_a < 0.25\;\mathrm{m/s}^2$, $\sigma_g < 3.0\;^{\circ}/\mathrm{s}$) yields $11$ holds covering $+Z, -X, +X, +Y, -Y$, yet \textbf{zero steady $-Z$ holds} exist ($171$ dynamic spin frames reach $a_z < -7.5\;\mathrm{m/s}^2$ at $106.05\;^{\circ}/\mathrm{s}$ median angular speed). Missing $-Z$ observation couples vertical scale error $s_z$ directly into vertical zero-$g$ bias $b_z$, explaining a shared $+26\;\mathrm{m}g$ common offset across Healthy-19.
+
+\tablename~\ref{tab:v06_accel_models} compares weighted Levenberg--Marquardt calibration across parameterizations $\mathbf{a}_{\mathrm{raw},i} = \mathbf{M}_{a,i}\mathbf{f}_i + \mathbf{b}_{a,i} + \mathbf{n}_i$ ($\mathbf{A}_i = \mathbf{R}_{\mathrm{align},i}\mathbf{M}_{a,i}^{-1}$, \figurename~\ref{fig:v06_accel_ident} and \figurename~\ref{fig:v06_tikz_identifiability}). Bias-only calibration ($\mathrm{cond}=1.71$) immediately removes $98.5\%$ of gross outlier error (\texttt{U61} $161.37 \rightarrow 2.365\;\mathrm{m}g$, \texttt{U52} $73.60 \rightarrow 1.090\;\mathrm{m}g$); 6-parameter diagonal scale+bias ($\mathrm{cond}=67.16$) cuts \texttt{Healthy-19} RMSE from $0.857 \rightarrow 0.379\;\mathrm{m}g$; and 9-parameter Huber LM upper-triangular affine calibration ($\mathrm{cond}=303.33$, \texttt{max=368.10}) combined with relative inter-chip gravity rotation cuts array inter-sensor vector agreement from $96.55 \rightarrow 6.445\;\mathrm{m}g$ ($5.068^{\circ} \rightarrow 0.369^{\circ}$). Dynamic handheld rotation checks during the $1,200$ moving frames of \texttt{poses.bin} ($|\boldsymbol{\omega}| > 25\;^{\circ}/\mathrm{s}$, peak $344.1\;^{\circ}/\mathrm{s}$) show $0.061\%$ median ($0.357\%$ max) relative inter-gyro scale agreement ($1.307\;^{\circ}/\mathrm{s}$ median residual), while establishing cleanly that true absolute gyroscope scale requires an external known rotation-rate fixture.
+
+\begin{table}[H]
+	\centering
+	\caption[Accelerometer calibration model accuracy vs.\ synthetic Jacobian identifiability conditioning.]{\textmd{Top: Observed \texttt{poses.bin} hold residuals and inter-chip vector agreement across five model complexities. Bottom: Synthetic Monte Carlo Jacobian conditioning demonstrating why 6 orthogonal poses only identify 6p diagonal calibration cleanly while 12 wedge poses unlock well-conditioned 9p affine calibration.}}
+	\label{tab:v06_accel_models}
+	\scriptsize
+	\resizebox{\textwidth}{!}{%
+	\begin{tabular}{@{}lrrrrrrr@{}}
+		\toprule
+		\textbf{Hardware Model (\texttt{poses.bin})} & \textbf{Params} & \textbf{Med / Max $\mathrm{cond}(\mathbf{J})$} & \textbf{H19 RMSE ($\mathrm{m}g$)} & \textbf{U61 ($\mathrm{m}g$)} & \textbf{U52 ($\mathrm{m}g$)} & \textbf{Vec Agree ($\mathrm{m}g$)} & \textbf{Angle ($^{\circ}$)} \\
+		\midrule
+		\texttt{M0 Raw Uncalibrated} & 0 & $1.00 / 1.00$ & $9.558$ & $161.370$ & $73.596$ & $96.550$ & $5.068$ \\
+		\texttt{M1 Bias-Only} & 3 & $1.71 / 1.72$ & $0.857$ & $2.365$ & $1.090$ & $7.919$ & $0.452$ \\
+		\texttt{M2 Diag Scale + Bias} & 6 & $67.16 / 70.46$ & $0.379$ & $0.282$ & $0.313$ & $7.901$ & $0.452$ \\
+		\texttt{M3 Upper-Tri Affine} & 9 & $303.33 / 368.10$ & $0.261$ & $0.257$ & $0.200$ & $6.445$ & $0.369$ \\
+		\texttt{M4 Huber LM Affine} & 9 & $303.33 / 368.10$ & $\mathbf{0.261}$ & $\mathbf{0.257}$ & $\mathbf{0.200}$ & $\mathbf{6.445}$ & $\mathbf{0.369}$ \\
+		\midrule
+		\textbf{Synthetic Protocol (Monte Carlo)} & \textbf{Model} & \textbf{$\mathrm{cond}(\mathbf{J})$} & \textbf{Max $\mathrm{SE}(b)$ ($\mathrm{m}g$)} & \textbf{Max $\mathrm{SE}(s)$ (\%)} & \textbf{Resid ($\mathrm{m}g$)} & \multicolumn{2}{l}{\textbf{Identifiability Conclusion}} \\
+		\midrule
+		6 Axis-Aligned Faces ($\pm 5^{\circ}$ tilt) & 6p Diag & $10.45$ & $0.624$ & $0.063\%$ & $1.499$ & \multicolumn{2}{l}{Safe! Well-conditioned orthogonal calibration} \\
+		6 Axis-Aligned Faces ($\pm 5^{\circ}$ tilt) & 9p Upper-Tri & $\mathbf{1673.57}$ & $81.384$ & $\mathbf{50.449\%}$ & $1.349$ & \multicolumn{2}{l}{\textbf{Blocked!} Shear nullspace ($\mathrm{cond} > 500$ guard)} \\
+		12 Poses (6 Faces $+$ 6 $45^{\circ}$ Wedges) & 9p Upper-Tri & $\mathbf{13.86}$ & $0.582$ & $0.163\%$ & $1.072$ & \multicolumn{2}{l}{Optimal full 9p affine + relative $R_{i,\mathrm{ref}}$} \\
+		18 Balanced Sphere Poses & 9p Upper-Tri & $9.93$ & $0.314$ & $0.076\%$ & $0.932$ & \multicolumn{2}{l}{Best precision (only $+1$ global yaw free)} \\
+		\bottomrule
+	\end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\textwidth]{figures/fig_v06_02_accel_models_and_identifiability.png}
+	\caption[Accelerometer calibration model comparison and synthetic pose-count conditioning.]{\textmd{Left/Center: Per-IMU residual norm errors across \texttt{M0}--\texttt{M4} on \texttt{poses.bin} and inter-chip vector dispersion collapse ($96.55 \rightarrow 6.45\;\mathrm{m}g$). Right: Synthetic $\mathrm{cond}(\mathbf{J})$ vs.\ pose geometry confirming why 6 orthogonal poses must remain restricted to 6p diagonal calibration unless $45^{\circ}$ wedge poses are acquired.}}
+	\label{fig:v06_accel_ident}
+\end{figure}
+
+\subsection{Cross-Dataset Thermal Models and Empirical Gyroscope Bias Validity Horizon}\label{subsec:v06_thermal_horizon}
+
+To strictly prevent same-session data leakage or spurious floor-bump regressions, thermal models were trained exclusively on unbroken cold-start \texttt{ride\_0013} Segment~0 (frames \texttt{[0:776,000]}, $7,760\;\mathrm{s}$, $21.78 \rightarrow 30.41^{\circ}\mathrm{C}$ array rise) and evaluated untouched on unseen warm-up \texttt{ride\_0008} Segment~0 (\texttt{[0:478,000]}, $4,780\;\mathrm{s}$, $+5.01^{\circ}\mathrm{C}$) and unseen isothermal \texttt{ride\_0011} (\texttt{[12k:2.286M]}, $22,740\;\mathrm{s}$, $28.3 \rightarrow 30.0^{\circ}\mathrm{C}$) (\figurename~\ref{fig:v06_tikz_temp_split} and \figurename~\ref{fig:v06_gyro_horizon}). Removing array-wide bench tilt revealed small true differential accelerometer sensitivity ($< 0.3\;\mathrm{m}g/^{\circ}\mathrm{C}$ on Healthy-19 vs.\ $-3.3951\;\mathrm{m}g/^{\circ}\mathrm{C}$ on \texttt{U61}, cutting differential accel drift in \texttt{ride\_0008} from $2.453 \rightarrow 1.089\;\mathrm{m}g$ under Huber linear compensation). On gyroscopes, frozen \texttt{ride\_0013} Huber linear slopes halved unseen \texttt{ride\_0008} warm-up drift ($91.202 \rightarrow 46.884\;\mathrm{m}^{\circ}/\mathrm{s}$; OLS $41.585\;\mathrm{m}^{\circ}/\mathrm{s}$) while modestly improving isothermal \texttt{ride\_0011} ($27.748 \rightarrow 23.259\;\mathrm{m}^{\circ}/\mathrm{s}$); quadratic \texttt{Poly-2} overfit during temperature extrapolation and degraded unseen \texttt{ride\_0011} ($23.074 \rightarrow 27.044\;\mathrm{m}^{\circ}/\mathrm{s}$, raw $35.260\;\mathrm{m}^{\circ}/\mathrm{s}$), justifying strict rejection of quadratic models. Rolling holdout evaluation across $\tau \in [10, 21600]\;\mathrm{s}$ (\figurename~\ref{fig:v06_tikz_gyro_horizon}) establishes exact operational validity horizons: single-chip isothermal bias drift stays at $3.67\;\mathrm{m}^{\circ}/\mathrm{s}$ at $\tau = 60\;\mathrm{s}$ ($0.22^{\circ}$ heading error) and $5.42\;\mathrm{m}^{\circ}/\mathrm{s}$ at $900\;\mathrm{s}$ ($4.88^{\circ}$), whereas $+5^{\circ}\mathrm{C}$ warm-up elevates uncompensated drift to $20.91\;\mathrm{m}^{\circ}/\mathrm{s}$ at $300\;\mathrm{s}$ and $42.83\;\mathrm{m}^{\circ}/\mathrm{s}$ at $900\;\mathrm{s}$, underscoring a mandatory $\ge 15\text{--}20\;\mathrm{min}$ thermal soak before physical multi-pose calibration and $\le 60\;\mathrm{s}$ ZARU refreshes in inertial loops.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\textwidth]{figures/fig_v06_03_gyro_horizon_and_temp.png}
+	\caption[Cross-dataset thermal generalization, floor creep removal, and gyro validity horizon.]{\textmd{Out-of-sample cross-dataset evaluation (\texttt{ride\_0013} Seg~0 $\rightarrow$ unseen \texttt{ride\_0008} Seg~0 and \texttt{ride\_0011}): linear Huber thermal slopes cut warm-up gyro drift by $\approx 49\text{--}54\%$ without quadratic extrapolation penalty on settled captures, while rolling origin sweeps quantify exact ZARU re-zeroing windows.}}
+	\label{fig:v06_gyro_horizon}
+\end{figure}
+
+\subsection{Multi-IMU Fusion Scaling Before vs.\ After Calibration and Fault-Aware Adaptive BLUE}\label{subsec:v06_fusion_adaptive}
+
+Evaluating calibrated $N \in \{1, 2, 4, 6, 8, 12, 16, 24\}$ cohorts strictly out-of-sample on \texttt{ride\_0011} ($1.05\;\mathrm{M}$ train / $1.05\;\mathrm{M}$ test) and unseen warm-up \texttt{ride\_0008} confirms that systematic compensation unlocks clean array scaling (\tablename~\ref{tab:v06_fusion_nav} and \figurename~\ref{fig:v06_fusion_compare}). Without static re-zeroing on unseen \texttt{ride\_0011}, arithmetic averaging fails completely on raw data ($58.68\;\mathrm{m}g$ $|a|-g$ RMSE at $N=24$, dominated by \texttt{U61}/\texttt{U52}); applying offline \texttt{M4} calibration cuts RMSE $10.7\times$ to $5.47\;\mathrm{m}g$ ($2.54\;\mathrm{m}g$ Huber), and excluding post-cal hysteresis chips \texttt{U61, U52} ($N=22$) locks array gravity error at $2.34\;\mathrm{m}g$ ($25.1\times$ better). Adding frozen \texttt{ride\_0013} Huber thermal slopes reduces $N=24$ gyroscope drift on unseen $+5^{\circ}\mathrm{C}$ \texttt{ride\_0008} by $-31.7\%$ ($52.86 \rightarrow 36.08\;\mathrm{m}^{\circ}/\mathrm{s}$).
+
+To reject stochastic telegraph steps without discarding chips permanently, V06 introduces Fault-Aware Adaptive Covariance BLUE (\figurename~\ref{fig:v06_tikz_adaptive_blue}): healthy blocks use cached Tikhonov-regularized weights ($\sigma_g = 0.00902\;^{\circ}/\mathrm{s}$, $\sigma_a = 0.1677\;\mathrm{m}g$ at $\rho_{\mathrm{eff}} = 0.0443$), while per-$1\;\mathrm{s}$ block RMS deviations exceeding $3.5\sigma$ dynamically attenuate offending channels across four discrete tiers ($\{1.0, 0.25, 0.05, 0.005\}$). On the $N=22$ cohort retaining \texttt{U47}, Adaptive BLUE achieves $0.0276\;\mathrm{m}g$ $B_{az}$---matching clean 19-IMU exclusions ($0.0285\;\mathrm{m}g$). Under injected \texttt{U47}-magnitude $10\;\mathrm{m}g$ RTS accel steps, Adaptive BLUE limits fused RMSE to $\mathbf{0.0209\;\mathrm{m}g}$ ($14.5\times$ below Mean $0.3038\;\mathrm{m}g$, $12.6\times$ below coordinate Huber $0.2636\;\mathrm{m}g$); under a $+1.0\;^{\circ}/\mathrm{s}$ gyro step, error falls $28.1\times$ to $\mathbf{0.00067\;^{\circ}/\mathrm{s}}$.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\textwidth]{figures/fig_v06_04_fusion_before_after_calib.png}
+	\caption[Multi-IMU fusion before vs.\ after calibration, thermal compensation, and Adaptive BLUE fault rejection.]{\textmd{V06 fusion results across $N=1\text{--}24$: (A) $10\text{--}25\times$ gravity-magnitude error collapse on unseen \texttt{ride\_0011} after \texttt{M4} calibration, (B) out-of-sample $G_z$ standard deviation scaling ($\rho_{\mathrm{eff}}=0.021$), (C) $10\;\mathrm{m}g$ RTS fault rejection by Adaptive BLUE ($0.0209\;\mathrm{m}g$ vs.\ $0.2636\;\mathrm{m}g$ Huber), and (D) $-31.7\%$ $+5^{\circ}\mathrm{C}$ warm-up drift reduction via frozen thermal slopes.}}
+	\label{fig:v06_fusion_compare}
+\end{figure}
+
+\subsection{Open-Loop Drift Attribution, Multi-Window Benchmarks, and Unmodified \texttt{NavESKF} Validation}\label{subsec:v06_nav_attr}
+
+Running unmodified production \texttt{NavESKF} via \texttt{tools/\allowbreak{}nav\_v06\_experiments.py} exactly reproduces the V05 $120\;\mathrm{s}$ open-loop hardware anchor (\texttt{ride\_0011\allowbreak{}[100k:112k]}: $63.8703\;\mathrm{m}$) and reveals the governing physics across five disjoint hardware windows, a calibration-duration sweep, and dynamic simulation (\tablename~\ref{tab:v06_fusion_nav}, \figurename~\ref{fig:v06_tikz_error_attr}, and \figurename~\ref{fig:v06_nav_drift}):
+\begin{itemize}
+	\item \textbf{Dominant $t^3$/$t^2$ Error Physics:} Analytical mechanization and noise-free synthetic \texttt{NavESKF} runs establish that $120\;\mathrm{s}$ open-loop drift is governed by quadratic initial leveling/accel residuals ($\frac{1}{2}\delta a\,t^2 \Rightarrow 68.51\;\mathrm{m}$ per $1\;\mathrm{m}g$) and cubic gyroscope bias uncertainty ($\frac{1}{6}g\,\delta b_g\,t^3 \Rightarrow 73.38\;\mathrm{m}$ per $1.5\;\mathrm{m}^{\circ}/\mathrm{s}$), whereas $+4337\;\mathrm{ppm}$ STM32 HSI clock drift induces only a $0.87\text{--}1.30\%$ scale gain ($244.59 \rightarrow 247.76\;\mathrm{m}$ at $5\;\mathrm{m}^{\circ}/\mathrm{s}$). Accordingly, extending \texttt{quick\_cal} static initialization from $0.50\;\mathrm{s} \rightarrow 1.80\;\mathrm{s} \rightarrow 5.00\;\mathrm{s} \rightarrow 10.00\;\mathrm{s} \rightarrow 30.00\;\mathrm{s}$ collapses $120\;\mathrm{s}$ drift \textbf{$40\times$ ($149.55 \rightarrow 63.87 \rightarrow 10.61 \rightarrow 5.06 \rightarrow 3.75\;\mathrm{m}$)}. Excluding \texttt{U61, U52} (\texttt{22-IMU Cal+Temp}) yields the lowest 5-window open-loop median ($27.93\;\mathrm{m}$, min $5.16\;\mathrm{m}$), while ZUPT maintains $\mathbf{0.0000\;\mathrm{m}}$ throughout; meanwhile, \texttt{M4}'s $+26\;\mathrm{m}g$ missing~$-Z$ $Z$-bias pushes vertical $Z$ drift to $193.5\text{--}215.3\;\mathrm{m}$, proving the physical urgency of acquiring the guided \texttt{NEG\_Z\_POS} orientation via the new \texttt{/calib} wizard.
+	\item \textbf{Dynamic Trajectory Improvements:} Inside dynamic \texttt{nav\_sim} trajectories, full $24$-IMU calibration lowers \texttt{mixed} forward RMSE $2.8\times$ ($0.524 \rightarrow 0.188\;\mathrm{cm}$, final error $0.206 \rightarrow 0.014\;\mathrm{cm}$) and halves trajectory error under $+6^{\circ}\mathrm{C}$ thermal + $10\;\mathrm{m}g$ RTS stress on both \texttt{mixed} ($0.530 \rightarrow 0.252\;\mathrm{cm}$) and slow-\texttt{glide} ($4.349 \rightarrow 2.121\;\mathrm{cm}$, final $14.26 \rightarrow 6.18\;\mathrm{cm}$).
+\end{itemize}
+
+\begin{table}[H]
+	\centering
+	\caption[V06 fault-resilient fusion, open-loop drift attribution, and dynamic NavESKF summary.]{\textmd{Quantitative summary of V06 Adaptive BLUE fault rejection ($N=24$), real hardware $120\;\mathrm{s}$ open-loop \texttt{NavESKF} replay (exact $63.8703\;\mathrm{m}$ anchor + 5-window medians + $T_{\mathrm{init}}$ sweep), and dynamic \texttt{nav\_sim} evaluation with \texttt{tools/nav\_eskf.py} unmodified.}}
+	\label{tab:v06_fusion_nav}
+	\scriptsize
+	\resizebox{\textwidth}{!}{%
+	\begin{tabular}{@{}lrrrr@{}}
+		\toprule
+		\textbf{Fusion Fault Test ($N=24$, Out-of-Sample)} & \textbf{Arith.\ Mean} & \textbf{Static BLUE} & \textbf{Huber M} & \textbf{Adaptive BLUE (V06)} \\
+		\midrule
+		Accel $+10\;\mathrm{m}g$ RTS Step (\texttt{U47} mode, $\mathrm{m}g$ RMSE) & $0.3038$ & $0.1616$ & $0.2636$ & $\mathbf{0.0209}$ ($14.5\times$) \\
+		Gyro $+1.0\;^{\circ}/\mathrm{s}$ Step Fault ($^{\circ}/\mathrm{s}$ RMSE) & $0.01880$ & $0.01046$ & $0.00408$ & $\mathbf{0.00067}$ ($28.1\times$) \\
+		\midrule
+		\textbf{Hardware Open-Loop \texttt{NavESKF} Config ($120\;\mathrm{s}$)} & \textbf{Anchor 100k ($\mathrm{m}$)} & \textbf{5-Win Med ($\mathrm{m}$)} & \textbf{5-Win Range ($\mathrm{m}$)} & \textbf{Init Sweep (100k, $\mathrm{m}$)} \\
+		\midrule
+		\texttt{1-IMU U54 Uncal} / \texttt{U45 Uncal} ($N=1$) & $331.44 / 323.41$ & $331.44 / 323.41$ & $[165.7, 661.7]$ & $T_{\mathrm{init}}=0.50\;\mathrm{s} \Rightarrow 149.55$ \\
+		\texttt{24-IMU Uncal Quick} (Exact V05 Baseline) & $63.8703$ & $31.32$ & $[6.74, 63.87]$ & $T_{\mathrm{init}}=1.80\;\mathrm{s} \Rightarrow 63.87$ \\
+		\texttt{22-IMU Cal M4 + Temp} (Excl \texttt{U61, U52}) & $64.0337$ & $\mathbf{27.93}$ & $[5.16, 64.03]$ & $T_{\mathrm{init}}=5.00\;\mathrm{s} \Rightarrow 10.61$ \\
+		\texttt{19-IMU Cal M4 + Temp} (Excl 5 Prob) & $54.4312$ & $54.29$ & $[33.68, 58.61]$ & $T_{\mathrm{init}}=10.0\;\mathrm{s} \Rightarrow 5.06$ \\
+		\texttt{24-IMU Cal M4 + ZUPT} (Desktop Mode) & $\mathbf{0.0000}$ & $\mathbf{0.0000}$ & $[0.00, 0.00]$ & $T_{\mathrm{init}}=30.0\;\mathrm{s} \Rightarrow \mathbf{3.75}$ \\
+		\midrule
+		\textbf{Dynamic \texttt{nav\_sim} (\texttt{mixed} / Stress)} & \textbf{1-U45 Uncal} & \textbf{24-Uncal Quick} & \textbf{24-Cal All} & \textbf{19-Cal Excl 5} \\
+		\midrule
+		Nominal \texttt{mixed} Fwd RMSE / Final ($\mathrm{cm}$) & $0.524 / 0.206$ & $0.525 / 0.206$ & $\mathbf{0.188 / 0.014}$ & $0.179 / 0.071$ \\
+		Stress \texttt{mixed} ($+6^\circ\mathrm{C}+$RTS) Fwd ($\mathrm{cm}$) & --- & $0.530$ & $\mathbf{0.252}$ & $0.256$ \\
+		Stress \texttt{glide} ($+6^\circ\mathrm{C}+$RTS) Fwd ($\mathrm{cm}$) & --- & $4.349$ & $\mathbf{2.121}$ & $2.128$ \\
+		\bottomrule
+	\end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\textwidth]{figures/fig_v06_05_navigation_drift_and_attribution.png}
+	\caption[NavKF V06 open-loop drift attribution, multi-window benchmarks, and dynamic simulation.]{\textmd{(A) Horizon growth on \texttt{ride\_0011[100k:112k]} matching cubic $t^3$ scaling vs.\ $0.0000\;\mathrm{m}$ ZUPT floor; (B) 5-window $120\;\mathrm{s}$ distribution showing lowest median ($27.93\;\mathrm{m}$) after removing \texttt{U61, U52}; (C) $40\times$ drift collapse from $0.5 \rightarrow 30\;\mathrm{s}$ initial static averaging; (D) dynamic \texttt{nav\_sim} forward RMSE across \texttt{square}, \texttt{mixed}, and \texttt{glide}.}}
+	\label{fig:v06_nav_drift}
+\end{figure}

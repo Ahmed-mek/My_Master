@@ -19,6 +19,10 @@
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{url}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc,decorations.pathreplacing,patterns,backgrounds}
 \usepackage[none]{hyphenat}\tolerance=2000 \emergencystretch=3em \hyphenpenalty=10000 \hbadness=10000
 
 \usepackage{necmettin}
@@ -317,27 +321,392 @@ ZARU / ZUPT & Zero Angular Rate Update / Zero-Velocity Update \\
 \begin{itemize}
 	\item Custom \texttt{GyroUpCard} array hosting 24 TDK InvenSense ICM-42670-P 6-axis MEMS IMUs arranged in a $4 \times 6$ electrical matrix ($4$ shared chip-select rows $\times 6$ parallel SPI buses) and 8 MEMSIC MMC5633NJL 3-axis magnetometers multiplexed onto I2C2 via dual TI TCA9546A bus switches (\texttt{U35} at \texttt{0x70}, \texttt{U1} at \texttt{0x74}) \citep{tdk_icm42670p,memsic_mmc5633njl,ti_tca9546a}.
 	\item Mobile compute and telemetry stack: STMicroelectronics NUCLEO-H723ZG MCU connected via direct 100 Mbps Ethernet (\texttt{10.42.0.50:5003}) to a companion Raspberry Pi 3 Model B (\texttt{10.42.0.1}), GP-02 GNSS receiver on \texttt{USART2} with PPS captured on \texttt{TIM2\_CH1} (\texttt{PA0}), and mobile Ai-Thinker BU04 DW3000 UWB module (\texttt{T1}) wired to STM32 \texttt{UART4} (\texttt{PD0/PD1}) \citep{aithinker_bu04_at}.
-	\item Fixed wall station: two Ai-Thinker BU04 modules (\texttt{A1}, \texttt{A2}) wired to a single Raspberry Pi Pico W (RP2040) across four independent UART channels (\texttt{uart0} / \texttt{uart1} hardware PL011 blocks for measurement JSON streams; two PIO state-machine UARTs for AT commands) streaming over USB CDC \citep{pico_sdk}.
+	\item Fixed wall station: two Ai-Thinker BU04 modules (\texttt{A1}, \texttt{A2}) wired to a single Raspberry Pi Pico W (RP2040) across four independent UART channels (\texttt{uart0} / \texttt{uart1} hardware PL011 blocks for measurement JSON streams; two PIO state-machine UARTs for AT commands) streaming over USB CDC \citep{pico_sdk}. System-level wiring, bus architecture, and the physical \texttt{GyroUpCard V9.0} IC geometry are shown in \figurename~\ref{fig:v06_tikz_sysarch} and \figurename~\ref{fig:v06_tikz_pcb}.
 \end{itemize}
+
+%========================================================================================
+% DIAGRAM 1: Complete NavKF Hardware & Dataflow Architecture
+%========================================================================================
+\begin{figure}[H]
+\centering
+\resizebox{0.98\textwidth}{!}{%
+\begin{tikzpicture}[
+    node distance=5mm and 8mm,
+    font=\scriptsize,
+    box/.style={draw=#1!70!black, fill=#1!8, rounded corners=3pt, thick, align=center, inner sep=4pt, minimum height=9mm},
+    arr/.style={-{Stealth[length=2.1mm]}, thick, color=#1!75!black},
+    darr/.style={{Stealth[length=2mm]}-{Stealth[length=2mm]}, thick, color=#1!75!black},
+    dasharr/.style={-{Stealth[length=2mm]}, thick, dashed, color=#1!75!black},
+    group/.style={draw=#1!60!black, dashed, rounded corners=4pt, fill=#1!3, inner sep=6pt}
+]
+% --- Group 1: Mobile Robot Platform ---
+\node[box=blue, minimum width=36mm] (imu_arr) {\textbf{24$\times$ ICM-42670-P}\\$4\;\mathrm{CS}\times 6\;\mathrm{SPI}$ Matrix\\800 Hz ODR / 25 Hz LPF};
+\node[box=teal, below=4mm of imu_arr, minimum width=36mm] (mag_arr) {\textbf{8$\times$ MMC5633NJL}\\I2C2 + 2$\times$ TCA9546A\\20 Hz Sweep};
+\node[box=orange, below=4mm of mag_arr, minimum width=36mm] (gnss) {\textbf{GP-02 GNSS + PPS}\\USART2 (115.2k, 5 Hz)\\PPS $\rightarrow$ TIM2\_CH1};
+\node[box=purple, below=4mm of gnss, minimum width=36mm] (t1_uwb) {\textbf{BU04 Tag T1} (\texttt{2376})\\UART4 PD0/PD1 (115.2k)\\AT / Ranging Mode};
+
+\node[box=blue, right=14mm of $(imu_arr.east)!0.5!(t1_uwb.east)$, minimum width=35mm, minimum height=46mm] (stm32) {%
+\textbf{NUCLEO-H723ZG}\\(STM32H723, HSI)\\[4pt]
+TIM2 100 Hz Poll\\SPI DMA + BDMA\\FreeRTOS V11.3.3\\FreeRTOS+TCP V4.4.2\\[4pt]
+v3 478 B CRC16 Frame\\TCP \texttt{:5003} IMU/Mag/GNSS\\TCP \texttt{:5005} RO AT Bridge};
+
+\draw[arr=blue] (imu_arr.east) -- node[above,font=\tiny]{SPI1--6} ($(stm32.west |- imu_arr.east)$);
+\draw[arr=teal] (mag_arr.east) -- node[above,font=\tiny]{I2C2} ($(stm32.west |- mag_arr.east)$);
+\draw[arr=orange] (gnss.east) -- node[above,font=\tiny]{NMEA+PPS} ($(stm32.west |- gnss.east)$);
+\draw[darr=purple] (t1_uwb.east) -- node[above,font=\tiny]{UART4} ($(stm32.west |- t1_uwb.east)$);
+
+% --- Group 2: Companion Raspberry Pi 3B ---
+\node[box=teal, right=20mm of stm32.north east, anchor=north west, minimum width=41mm] (field_rec) {\textbf{\texttt{field\_recorder.py}}\\Owns STM32 \texttt{:5003}\\Writes \texttt{ride\_NNNN} (.bin)\\TCP Tee \texttt{:5103} (100 Hz)};
+\node[box=teal, below=5mm of field_rec, minimum width=41mm] (uwb_rec) {\textbf{\texttt{uwb\_receiver.py}}\\Owns Pico USB CDC (115.2k)\\Normalizes \texttt{schema\_v1} JSONL\\TCP Tee \texttt{:5106}};
+\node[box=gray, below=5mm of uwb_rec, minimum width=41mm] (dashboards) {\textbf{Live Web UIs \& Estimators}\\\texttt{:8080} 24-IMU ESKF + \texttt{/calib}\\\texttt{:8090/uwb} Independent UWB\\(Zero UWB$\rightarrow$ESKF Coupling)};
+
+\draw[arr=blue] (stm32.east |- field_rec.west) -- node[above,font=\tiny]{\texttt{10.42.0.50:5003}} (field_rec.west);
+\draw[darr=purple] (stm32.east |- dashboards.west) -- node[above,font=\tiny]{\texttt{:5005} AT} (dashboards.west);
+\draw[arr=teal] (field_rec.east) -- ++(6mm,0) |- node[pos=0.25,right,font=\tiny]{\texttt{:5103}} (dashboards.east);
+\draw[dasharr=purple] (uwb_rec.south) -- node[right,font=\tiny]{Tee \texttt{:5106}} (dashboards.north);
+
+% --- Group 3: Fixed Wall UWB Station ---
+\node[box=purple, right=18mm of field_rec.east, minimum width=38mm] (picow) {\textbf{Raspberry Pi Pico W}\\(RP2040, \texttt{navkf\_pico\_uwb\_diag})\\UART0 / UART1 (Meas)\\PIO0 SM0--3 (AT) + USB CDC\\(Hardened Wi-Fi TCP \texttt{:5201} Staged)};
+\node[box=red, below=9mm of picow.south west, anchor=north west, minimum width=17mm] (a1) {\textbf{A1} (\texttt{AncID 1})\\(0, 0, 2.22) m};
+\node[box=red, below=9mm of picow.south east, anchor=north east, minimum width=17mm] (a2) {\textbf{A2} (\texttt{AncID 0})\\(2, 0, 2.22) m};
+
+\draw[darr=teal] (uwb_rec.east) -- ++(7mm,0) |- node[pos=0.25,left,font=\tiny]{USB CDC} (picow.west);
+\draw[darr=red] (a1.north) -- node[left,font=\tiny]{UART0+PIO} (picow.south -| a1.north);
+\draw[darr=red] (a2.north) -- node[right,font=\tiny]{UART1+PIO} (picow.south -| a2.north);
+\draw[dasharr=red] (t1_uwb.south) -- ++(0,-14.5mm) -| node[pos=0.28,below,font=\tiny]{Ch5 6.5 GHz UWB PDoA RF Link (Independent Reference Only)} ($(a1.south)!0.5!(a2.south)$);
+
+\begin{scope}[on background layer]
+    \node[group=blue, fit=(imu_arr)(mag_arr)(gnss)(t1_uwb)(stm32), label={[font=\scriptsize\bfseries,text=blue!70!black]above:Mobile Robot Sensor \& MCU Assembly}] {};
+    \node[group=teal, fit=(field_rec)(uwb_rec)(dashboards), label={[font=\scriptsize\bfseries,text=teal!70!black]above:Companion Raspberry Pi 3B (\texttt{10.42.0.1})}] {};
+    \node[group=purple, fit=(picow)(a1)(a2), label={[font=\scriptsize\bfseries,text=purple!70!black]above:Fixed Wall UWB Station}] {};
+\end{scope}
+\end{tikzpicture}}
+\caption[NavKF complete embedded, transport, and decoupled localization architecture.]{\textmd{End-to-end NavKF system architecture separating the 24-IMU mobile robot (\texttt{STM32H723}, \texttt{10.42.0.50:5003/5005}), the Raspberry Pi 3B fan-out host (\texttt{field\_recorder.py} \texttt{:5103}, \texttt{uwb\_receiver.py} \texttt{:5106}, dashboards \texttt{:8080}, \texttt{:8090/uwb}, and \texttt{/calib}), and the fixed dual-anchor wall station (\texttt{Pico W} + \texttt{A1}/\texttt{A2}). UWB measurements remain strictly decoupled from \texttt{NavESKF}.}}
+\label{fig:v06_tikz_sysarch}
+\end{figure}
+
+%========================================================================================
+% DIAGRAM 2: GyroUpCard V9.0 24-IMU PCB Coordinate Frame, Matrix & Flagged Outliers
+%========================================================================================
+\begin{figure}[H]
+\centering
+\resizebox{0.97\textwidth}{!}{%
+\begin{tikzpicture}[font=\scriptsize]
+% Main PCB outline (centroid=(0,0))
+\draw[thick, fill=green!25!black!10, draw=green!45!black, rounded corners=2pt] (-4.1, -3.0) rectangle (4.0, 3.0);
+\draw[thick, dashed, draw=gray!80] (-3.1, -2.1) rectangle (3.1, 2.1);
+\draw[thick, dashed, draw=orange!70!black] (-4.1, -3.08) -- (4.0, -3.08) node[midway, below, font=\tiny, text=orange!70!black] {Breakaway Score Line ($d_{\mathrm{score}} = 15\;\mathrm{mm}$ from Row C1)};
+\draw[thick, fill=green!25!black!8, draw=green!45!black, rounded corners=2pt] (-4.1, -5.05) rectangle (4.0, -3.16);
+\draw[fill=gray!20, draw=black, thick] (-1.8, -4.75) rectangle (1.8, -4.15);
+\node[font=\tiny\bfseries] at (0, -4.45) {FFC Connector J1 (Bottom Edge)};
+
+\foreach \x/\y/\lbl in {-3.55/2.55/H2, 3.55/2.55/H1, -3.55/-2.55/H4, 3.55/-2.55/H3, -3.55/-4.65/H6, 3.55/-4.65/H5} {
+    \draw[fill=white, draw=black!70, thick] (\x,\y) circle (1.5mm);
+    \node[font=\tiny] at (\x, \y-0.27) {\lbl};
+}
+
+% Silkscreen +X and +Y placed completely clear of chips & mounting holes!
+\draw[-{Stealth[length=2.3mm]}, very thick, red!75!black] (-2.85, -2.55) -- (0.35, -2.55) node[right, font=\tiny\bfseries] {$+X$ (\texttt{R1}$\rightarrow$\texttt{R6}, SPI1--6)};
+\draw[-{Stealth[length=2.3mm]}, very thick, green!55!black] (-4.42, -1.7) -- (-4.42, 1.5);
+\node[rotate=90, above, font=\tiny\bfseries, text=green!55!black] at (-4.45, -0.1) {$+Y$ (\texttt{C1}$\rightarrow$\texttt{C4}, CS1--4)};
+
+% Centroid Symbol (0, 0)
+\draw[thick] (0,0) circle (1.9mm);
+\fill (0,0) -- (1.9mm,0) arc (0:90:1.9mm) -- cycle;
+\fill (0,0) -- (-1.9mm,0) arc (180:270:1.9mm) -- cycle;
+
+% Magnetometer ring
+\foreach \x/\y/\nm in {-3.45/1.85/U23, -3.45/0.65/U6, -3.45/-0.65/U4, -3.45/-1.85/U2, 3.5/1.85/U40, 3.5/0.65/U38, 3.5/-0.65/U36, 3.5/-1.85/U32} {
+    \draw[fill=teal!15, draw=teal!65!black] (\x-0.24, \y-0.17) rectangle (\x+0.24, \y+0.17);
+    \node[font=\tiny] at (\x, \y) {\nm};
+}
+
+% 24 IMUs
+\foreach \r in {0,1,2,3} {
+    \foreach \b in {0,1,2,3,4,5} {
+        \pgfmathtruncatemacro{\unum}{45 + 4*\b + \r}
+        \pgfmathsetmacro{\px}{\b - 2.5}
+        \pgfmathsetmacro{\py}{\r - 1.5}
+        \def\cfill{blue!8} \def\cdraw{blue!65!black}
+        \ifnum\unum=61 \def\cfill{red!22} \def\cdraw{red!80!black} \fi
+        \ifnum\unum=52 \def\cfill{orange!25} \def\cdraw{orange!85!black} \fi
+        \ifnum\unum=47 \def\cfill{purple!22} \def\cdraw{purple!80!black} \fi
+        \ifnum\unum=45 \def\cfill{yellow!35} \def\cdraw{orange!70!black} \fi
+        \ifnum\unum=65 \def\cfill{yellow!35} \def\cdraw{orange!70!black} \fi
+        \draw[fill=\cfill, draw=\cdraw, thick, rounded corners=1pt] (\px-0.37, \py-0.27) rectangle (\px+0.37, \py+0.27);
+        \fill[black] (\px-0.29, \py+0.19) circle (0.45mm);
+        \pgfmathtruncatemacro{\bp}{\b+1}
+        \pgfmathtruncatemacro{\rp}{\r+1}
+        \node[font=\tiny\bfseries] at (\px, \py+0.07) {U\unum};
+        \node[font=\tiny, text=black!70] at (\px, \py-0.13) {\tiny R\bp C\rp};
+    }
+}
+
+% Right Legend + explicit +Z out-of-page glyph
+\node[draw=gray!70, fill=white, rounded corners=3pt, align=left, font=\scriptsize, inner sep=6pt, anchor=west] (leg) at (4.35, -0.3) {%
+    \textbf{GyroUpCard V9.0 Legend}\\[4pt]
+    $\odot$ $+Z$: Out of chip face toward viewer\\
+    $\bullet$ Pin-1 dot: upper-left ($0^\circ$ rot all 24)\\
+    $\oplus$ Array Centroid Origin $(0,0,0)$\\
+    Pitch: $10.00\;\mathrm{mm}$ grid ($r_{\max}=29.15\;\mathrm{mm}$)\\[5pt]
+    \textcolor{red!80!black}{\textbf{U61 (R5C1)}}: $+450\text{--}513\;\mathrm{m}g$ Z-bias, $-3.4\;\mathrm{m}g/^\circ\mathrm{C}$\\
+    \textcolor{orange!85!black}{\textbf{U52 (R2C4)}}: $+221\text{--}237\;\mathrm{m}g$ Z-bias, $0.81^\circ$ tilt\\
+    \textcolor{purple!80!black}{\textbf{U47 (R1C3)}}: $9.74\;\mathrm{m}g$ two-state RTS, Rank 24\\
+    \textcolor{orange!70!black}{\textbf{U45, U65}}: Corner Row C1 (RTS / elevated ARW)
+};
+\end{tikzpicture}}
+\caption[GyroUpCard V9.0 24-IMU PCB coordinate convention, electrical matrix, and anomalous IC locations.]{\textmd{Exact KiCad V9.0 footprint layout of the 24 ICM-42670-P array (\texttt{R1..R6} = \texttt{SPI1..6} along $+X$, \texttt{C1..C4} = \texttt{CS1..4} along $+Y$, Pin-1 upper-left on all chips, $+Z$ out of top face). Anomalous chips cluster near edge/score-line mechanics (\texttt{U45, U61, U65} on Row \texttt{C1} $15\;\mathrm{mm}$ from the breakaway score line).}}
+\label{fig:v06_tikz_pcb}
+\end{figure}
 
 \section{Embedded Firmware and Isolated Communication Bridges}\label{sec:meth_fw}
 \begin{itemize}
 	\item Dual acquisition modes in STM32 C11 firmware: a 1600 Hz DMA logger mode over 8 Mbaud \texttt{USART3}, and a FreeRTOS V11.3.3 + FreeRTOS-Plus-TCP V4.4.2 100 Hz streaming mode (non-MPU \texttt{ARM\_CM7/r0p1} port) producing CRC16-protected binary telemetry frames (362 B v1, 418 B v2 with magnetometers, and 478 B v3 with GNSS/PPS block) \citep{freertos_kernel}.
 	\item Build-gated STM32 runtime \texttt{UART4} UWB AT bridge (\texttt{NAVKF\_UWB\_BRIDGE}, TCP port \texttt{5005}, peer-locked to \texttt{10.42.0.1}) defaulting to strict read-only operation (\texttt{ro\_only=1, cfg\_cap=0}), with an opt-in time-bounded maintenance configuration gate (\texttt{NAVKF\_UWB\_BRIDGE\_ALLOW\_CONFIG}) that auto-locks on timeout or disconnect.
-	\item Raspberry Pi host dataflow: \texttt{field\_recorder.py} holding the single port \texttt{5003} STM32 socket, rotating binary \texttt{ride\_NNNN} logs, and fanning out via local TCP tee \texttt{:5103}; \texttt{uwb\_receiver.py} exclusively owning Pico USB CDC, outputting normalized \texttt{schema\_version=1} JSONL logs, and serving TCP tee \texttt{:5106}.
+	\item Raspberry Pi host dataflow: \texttt{field\_recorder.py} holding the single port \texttt{5003} STM32 socket, rotating binary \texttt{ride\_NNNN} logs, and fanning out via local TCP tee \texttt{:5103}; \texttt{uwb\_receiver.py} exclusively owning Pico USB CDC, outputting normalized \texttt{schema\_version=1} JSONL logs, and serving TCP tee \texttt{:5106}; the companion offline Pico W Wi-Fi gateway firmware (\texttt{v1.0.1}, \texttt{TCP:5201}) is structured as illustrated in \figurename~\ref{fig:v06_tikz_pico_gw}.
 \end{itemize}
+
+%========================================================================================
+% DIAGRAM 13: Hardened Pico W Four-UART Wi-Fi Gateway & USB Fallback Architecture
+%========================================================================================
+\begin{figure}[H]
+\centering
+\resizebox{0.98\textwidth}{!}{%
+\begin{tikzpicture}[
+    font=\scriptsize,
+    blk/.style={draw=#1!70!black, fill=#1!8, rounded corners=3pt, thick, align=center, inner sep=4pt, minimum height=9mm},
+    arr/.style={-{Stealth[length=2mm]}, thick, color=#1!75!black}
+]
+\node[blk=blue] (uarts) {\textbf{4$\times$ UWB UART Links}\\HW \texttt{UART0/1} (Meas) + \texttt{PIO0} (AT)\\$1024\;\mathrm{B}$ RX Rings + \texttt{time\_us\_64()}};
+\node[blk=orange, right=6mm of uarts] (env) {\textbf{NDJSON Envelope}\\Append \texttt{net\_seq}, \texttt{pico\_tx\_us},\\\texttt{CRC-16/CCITT} (\texttt{0x1021})};
+\node[blk=teal, right=6mm of env] (ring) {\textbf{8 KB Bounded TX Ring}\\Non-blocking under stalls\\RO AT filter (\texttt{from\_net=1})};
+\node[blk=purple, right=6mm of ring] (lwip) {\textbf{lwIP TCP \texttt{:5201} + CYW43}\\\texttt{NODELAY} + \texttt{KEEPALIVE}\\$5\;\mathrm{s}$ stall close, $2\text{--}15\;\mathrm{s}$ backoff};
+\node[blk=green!60!black, below=7mm of env] (usb) {\textbf{USB CDC Live Fallback} ($50\;\mathrm{ms}$ grace decouples USB reads from TCP)};
+\node[blk=gray, left=6mm of usb] (wdg) {\textbf{2000 ms WDT}\\+ Stage Rollback UF2s};
+
+\draw[arr=blue] (uarts) -- (env);
+\draw[arr=orange] (env) -- (ring);
+\draw[arr=teal] (ring) -- (lwip);
+\draw[arr=green!60!black] (env.south) -- (usb.north);
+\draw[arr=gray, dashed] (wdg.east) -- (usb.west);
+\end{tikzpicture}}
+\caption[Hardened Pico W Wi-Fi TCP gateway and USB CDC fallback architecture.]{\textmd{Architecture of the compiled offline \texttt{navkf\_pico\_uwb\_wifi} firmware (\texttt{v1.0.1}, \texttt{TCP:5201}, verified with mock-server unit suite \texttt{test\_uwb\_wifi\_gateway.py}), featuring microsecond ingress timestamping, \texttt{CRC-16} integrity checks, non-blocking $8\;\mathrm{KB}$ buffering, and simultaneous USB CDC diagnostic fallback.}}
+\label{fig:v06_tikz_pico_gw}
+\end{figure}
 
 \section{Multi-IMU Calibration and 20-State ESKF Formulation}\label{sec:meth_eskf}
 \begin{itemize}
 	\item Per-chip calibration model $\mathbf{f}_i = \mathbf{C}_i \mathbf{T}_i (\mathbf{a}_i - \mathbf{b}_{a,i})$ via multi-pose ellipsoid fitting, Wahba/polar frame alignment, and rigid-body lever-arm transport $\mathbf{f}_i = \mathbf{f}_c + ([\boldsymbol{\alpha}]_\times + [\boldsymbol{\omega}]_\times^2)\mathbf{r}_i$ combined with Huber M-estimation (\texttt{nav\_calib.py}, \texttt{nav\_array.py}).
-	\item 20-state Error-State Kalman Filter (\texttt{nav\_eskf.py}): $\delta\mathbf{x} = [\delta\mathbf{p},\,\delta\mathbf{v},\,\delta\boldsymbol{\theta},\,\delta\mathbf{b}_a,\,\delta\mathbf{b}_g,\,\delta\mathbf{n}_d,\,\delta\mathbf{m}_b,\,\delta s_z]^\top$, enforcing planar desk constraints ($\mathbf{R}\mathbf{m}_b = \mathbf{n}_d$, $\mathbf{n}_d^\top \mathbf{p} = 0$), 4-sample moving-average GLRT + Mahalanobis stop detector, NIS-gated ZUPT/ZARU/gravity updates, Rauch--Tung--Striebel (RTS) backward smoothing between stops, and loosely coupled GNSS/INS vehicle mode.
+	\item 20-state Error-State Kalman Filter (\texttt{nav\_eskf.py}): $\delta\mathbf{x} = [\delta\mathbf{p},\,\delta\mathbf{v},\,\delta\boldsymbol{\theta},\,\delta\mathbf{b}_a,\,\delta\mathbf{b}_g,\,\delta\mathbf{n}_d,\,\delta\mathbf{m}_b,\,\delta s_z]^\top$, enforcing planar desk constraints ($\mathbf{R}\mathbf{m}_b = \mathbf{n}_d$, $\mathbf{n}_d^\top \mathbf{p} = 0$), 4-sample moving-average GLRT + Mahalanobis stop detector, NIS-gated ZUPT/ZARU/gravity updates, Rauch--Tung--Striebel (RTS) backward smoothing between stops, and loosely coupled GNSS/INS vehicle mode. Guided multi-orientation calibration poses and the physical forward-to-centroid signal chain are summarized in \figurename~\ref{fig:v06_tikz_sixpos} and \figurename~\ref{fig:v06_tikz_accel_model}.
 \end{itemize}
+
+%========================================================================================
+% DIAGRAM 3: Guided Six-Position Calibration Orientations & Optional Tilted Wedge
+%========================================================================================
+\begin{figure}[H]
+\centering
+\resizebox{0.98\textwidth}{!}{%
+\begin{tikzpicture}[font=\scriptsize,
+    desk/.style={draw=black!60, fill=gray!20, thick},
+    pcb/.style={draw=green!50!black, fill=green!45!black!20, thick},
+    gvec/.style={-{Stealth[length=2.2mm]}, very thick, blue!75!black},
+    upvec/.style={-{Stealth[length=2.2mm]}, very thick, red!75!black}
+]
+\begin{scope}[shift={(0,0)}]
+    \draw[desk] (-1.6,-0.9) rectangle (1.6,-0.7);
+    \draw[pcb] (-1.1,-0.7) rectangle (1.1,-0.5);
+    \draw[fill=gray!60] (-0.8,-0.5) rectangle (0.8,-0.42);
+    \draw[upvec] (0,-0.35) -- (0,0.45) node[above,font=\tiny\bfseries]{$+Z$ Up ($+g_z$)};
+    \draw[gvec] (-1.25,0.4) -- (-1.25,-0.25) node[midway,left,font=\tiny]{$g$};
+    \node[font=\scriptsize\bfseries] at (0,-1.2) {1. \texttt{+Z} Flat Chips Up};
+    \node[font=\tiny,text=black!70] at (0,-1.48) {Chips up · J1 toward user (2s/10s)};
+\end{scope}
+
+\begin{scope}[shift={(4.4,0)}]
+    \draw[desk] (-1.6,-0.9) rectangle (1.6,-0.7);
+    \draw[fill=gray!50] (-1.08,-0.7) rectangle (-0.90,-0.42);
+    \draw[fill=gray!50] (0.90,-0.7) rectangle (1.08,-0.42);
+    \draw[pcb] (-1.15,-0.42) rectangle (1.15,-0.22);
+    \draw[upvec] (0,-0.16) -- (0,0.48) node[above,font=\tiny\bfseries]{$-Z$ Up ($-g_z$)};
+    \node[font=\tiny] at (0,-0.57) {Chips Down on Spacers};
+    \node[font=\scriptsize\bfseries] at (0,-1.2) {2. \texttt{-Z} Inverted Back Up};
+    \node[font=\tiny,text=black!70] at (0,-1.48) {Bare copper up on H1--H4 spacers};
+\end{scope}
+
+\begin{scope}[shift={(8.8,0)}]
+    \draw[desk] (-1.6,-0.9) rectangle (1.6,-0.7);
+    \draw[fill=gray!30, draw=black!50] (0.12,-0.7) rectangle (0.65,0.25);
+    \node[font=\tiny] at (0.39,-0.2) {90$^\circ$};
+    \draw[pcb] (-0.12,-0.7) rectangle (0.12,0.55);
+    \draw[upvec] (-0.45,-0.45) -- (-0.45,0.5) node[above,font=\tiny\bfseries]{$+X$ Up};
+    \node[font=\scriptsize\bfseries] at (0,-1.2) {3. \texttt{+X} Stand on R1 Edge};
+    \node[font=\tiny,text=black!70] at (0,-1.48) {$+X$ arrow up · R6 edge at top};
+\end{scope}
+
+\begin{scope}[shift={(0,-2.7)}]
+    \draw[desk] (-1.6,-0.9) rectangle (1.6,-0.7);
+    \draw[fill=gray!30, draw=black!50] (0.12,-0.7) rectangle (0.65,0.25);
+    \draw[pcb] (-0.12,-0.7) rectangle (0.12,0.55);
+    \draw[upvec] (-0.45,-0.45) -- (-0.45,0.5) node[above,font=\tiny\bfseries]{$-X$ Up};
+    \node[font=\scriptsize\bfseries] at (0,-1.2) {4. \texttt{-X} Stand on R6 Edge};
+    \node[font=\tiny,text=black!70] at (0,-1.48) {$+X$ arrow down · R1 edge at top};
+\end{scope}
+
+\begin{scope}[shift={(4.4,-2.7)}]
+    \draw[desk] (-1.6,-0.9) rectangle (1.6,-0.7);
+    \draw[fill=gray!30, draw=black!50] (0.14,-0.7) rectangle (0.65,0.25);
+    \draw[pcb] (-0.12,-0.7) rectangle (0.12,0.55);
+    \draw[fill=white, draw=black] (-0.18,-0.7) rectangle (0.18,-0.48);
+    \node[font=\tiny] at (-0.52,-0.58) {J1};
+    \draw[upvec] (-0.45,-0.3) -- (-0.45,0.5) node[above,font=\tiny\bfseries]{$+Y$ Up};
+    \node[font=\scriptsize\bfseries] at (0,-1.2) {5. \texttt{+Y} J1 Edge Down};
+    \node[font=\tiny,text=black!70] at (0,-1.48) {$+Y$ arrow up · C4/H1--H2 top};
+\end{scope}
+
+\begin{scope}[shift={(8.8,-2.7)}]
+    \draw[desk] (-1.6,-0.9) rectangle (1.6,-0.7);
+    \draw[fill=gray!30, draw=black!50] (0.14,-0.7) rectangle (0.65,0.25);
+    \draw[pcb] (-0.12,-0.7) rectangle (0.12,0.55);
+    \draw[fill=white, draw=black] (-0.18,0.36) rectangle (0.18,0.56);
+    \node[font=\tiny] at (-0.52,0.46) {J1};
+    \draw[upvec] (-0.45,-0.3) -- (-0.45,0.5) node[above,font=\tiny\bfseries]{$-Y$ Up};
+    \node[font=\scriptsize\bfseries] at (0,-1.2) {6. \texttt{-Y} Inverted J1 Top};
+    \node[font=\tiny,text=black!70] at (0,-1.48) {$+Y$ arrow down · C4 edge on desk};
+\end{scope}
+
+\node[draw=teal!70!black, fill=teal!6, rounded corners=3pt, align=left, font=\scriptsize, inner sep=5pt] at (12.6, -1.2) {%
+    \textbf{Wizard Gate Rules}\\[4pt]
+    $\bullet$ Soak: $\ge 15\;\mathrm{min}$\\
+    $\bullet$ Settle: $2\text{--}3\;\mathrm{s}$\\
+    $\bullet$ Capture: $10\;\mathrm{s}$ ($1000\;\mathrm{fr}$)\\
+    $\bullet$ $|\omega_{\mathrm{std}}| \le 0.50^{\circ}/\mathrm{s}$\\
+    $\bullet$ $|a_{\mathrm{std}}| \le 0.045\;\mathrm{m/s}^2$\\
+    $\bullet$ Angle $\le 22^\circ$\\
+    $\bullet$ $24/24$ IMUs valid\\[5pt]
+    \textbf{Optional +6 Wedges:}\\
+    $45^\circ$ tilted faces\\
+    unlock 9p affine\\
+    (\texttt{cond} $10^3 \rightarrow 13.9$)
+};
+\end{tikzpicture}}
+\caption[Guided six-position physical placement fixtures and stationarity gate.]{\textmd{Visual operator fixture protocol implemented in the dashboard calibration wizard (\texttt{/calib}) using physical PCB landmarks (\texttt{J1}, \texttt{H1--H4}, $+X/+Y/+Z$ silkscreen), $90^\circ$ alignment blocks, and optional $45^\circ$ tilted wedges for full 9-parameter cross-axis identifiability.}}
+\label{fig:v06_tikz_sixpos}
+\end{figure}
+
+%========================================================================================
+% DIAGRAM 4: Accelerometer Calibration, Compensation & Centroid Lever-Arm Pipeline
+%========================================================================================
+\begin{figure}[H]
+\centering
+\resizebox{0.98\textwidth}{!}{%
+\begin{tikzpicture}[
+    font=\scriptsize,
+    blk/.style={draw=#1!70!black, fill=#1!8, rounded corners=3pt, thick, align=center, inner sep=5pt, minimum height=11mm},
+    arr/.style={-{Stealth[length=2.2mm]}, thick, color=black!80}
+]
+\node[blk=gray] (true_a) {\textbf{True Motion}\\$\mathbf{a}_c,\;\boldsymbol{\omega},\;\boldsymbol{\alpha}$\\[-1pt]$T_i(t)$};
+\node[blk=orange, right=7mm of true_a] (lev) {\textbf{Rigid-Body Lev.\ Arm}\\$\mathbf{f}_i = \mathbf{a}_c + ([\boldsymbol{\alpha}]_\times + [\boldsymbol{\omega}]_\times^2)\mathbf{r}_i$};
+\node[blk=red, right=7mm of lev] (fwd) {\textbf{Sensor Forward Model}\\$\mathbf{a}_{\mathrm{raw},i} = \mathbf{M}_{a,i}\mathbf{f}_i + \mathbf{b}_{a,i}(T_i) + \mathbf{n}_i$};
+\node[blk=blue, right=7mm of fwd] (inv) {\textbf{Calib.\ Compensator}\\$\hat{\mathbf{f}}_i = \mathbf{A}_i(\mathbf{a}_{\mathrm{raw},i} - \mathbf{b}_{a,i} - \mathbf{k}_{a,i}\Delta T_i)$\\[-1pt]$\mathbf{A}_i = \mathbf{R}_{\mathrm{align},i}\mathbf{M}_{a,i}^{-1}$};
+\node[blk=teal, right=7mm of inv] (trans) {\textbf{Centroid Transport}\\$\hat{\mathbf{a}}_{c,i} = \hat{\mathbf{f}}_i - ([\hat{\boldsymbol{\alpha}}]_\times + [\hat{\boldsymbol{\omega}}]_\times^2)\mathbf{r}_i$\\[-1pt]$\longrightarrow$ \texttt{NavESKF}};
+
+\draw[arr] (true_a) -- (lev);
+\draw[arr] (lev) -- (fwd);
+\draw[arr] (fwd) -- (inv);
+\draw[arr] (inv) -- (trans);
+
+\node[below=4mm of fwd, align=center, font=\tiny, draw=gray!50, fill=gray!5, rounded corners=2pt, inner sep=3pt] {%
+    Physical Forward vs.\ \texttt{ImuCal} Convention: \quad
+    $\mathbf{a}_{\mathrm{raw},i} = \mathbf{M}_{a,i}\mathbf{f}_i + \mathbf{b}_{a,i} + \mathbf{n}_i \iff \hat{\mathbf{f}}_i = \mathbf{A}_i(\mathbf{a}_{\mathrm{raw},i} - \mathbf{b}_{a,i}),\quad \mathbf{M}_{a,i} = \mathbf{A}_i^{-1}$
+};
+\end{tikzpicture}}
+\caption[Multi-IMU forward measurement model, inverse calibration, and centroid lever-arm transport pipeline.]{\textmd{Complete physical signal chain relating true centroid specific force $\mathbf{a}_c$, per-chip spatial lever arm $\mathbf{r}_i$, forward error matrix $\mathbf{M}_{a,i}$ (scale + cross-axis + misalignment), thermal offset $\mathbf{b}_{a,i}(T_i)$, inverse \texttt{ImuCal} recovery matrix $\mathbf{A}_i = \mathbf{M}_{a,i}^{-1}$, and rigid-body transport prior to \texttt{NavESKF} propagation.}}
+\label{fig:v06_tikz_accel_model}
+\end{figure}
 
 \section{Independent Dual-Anchor UWB Localization and Audit Protocol}\label{sec:meth_uwb}
 \begin{itemize}
 	\item Implementation of Methods A--E in Python (\texttt{uwb\_localization.py}) and synchronized client-side geometry in JavaScript (\texttt{geometry.mjs}, \texttt{localization.mjs}) using 3D slant-range height compensation $r_{\mathrm{horiz}} = \sqrt{d^2 - (h_{\mathrm{tag}} - z_{\mathrm{anc}})^2}$ and direction-cosine antenna baseline projection, guarded strictly by \texttt{calibrated=True}.
-	\item Controlled validation methodology preserving UWB complete independence from \texttt{nav\_eskf.py}, separating raw physical clock domains via linear and piecewise least-squares clock-drift regression (\texttt{dataset\_imu\_uwb.py}).
+	\item Controlled validation methodology preserving UWB complete independence from \texttt{nav\_eskf.py}, separating raw physical clock domains via linear and piecewise least-squares clock-drift regression (\texttt{dataset\_imu\_uwb.py}). The wall anchor geometry and region-guarded arbitration FSM are depicted in \figurename~\ref{fig:v06_tikz_uwb_geom} and \figurename~\ref{fig:v06_tikz_uwb_fsm}.
 \end{itemize}
+
+%========================================================================================
+% DIAGRAM 11: Independent UWB PDoA Wall Geometry & P01-P04 Validation Boundaries
+%========================================================================================
+\begin{figure}[H]
+\centering
+\resizebox{0.96\textwidth}{!}{%
+\begin{tikzpicture}[font=\scriptsize, scale=1.45]
+\draw[->] (-0.3, 0) -- (2.9, 0) node[right]{$X$ (m, Baseline)};
+\draw[->] (0, -0.2) -- (0, 3.85) node[above]{$Y$ (m, Into Room)};
+
+\fill[green!12] (-0.15, 2.20) rectangle (2.6, 3.50);
+\draw[dashed, teal!70!black] (-0.15, 2.20) -- (2.6, 2.20) node[right,font=\tiny]{$Y_{\min}=2.20\;\mathrm{m}$ ($\mathrm{el} \ge -42^\circ$)};
+\draw[dashed, teal!70!black] (-0.15, 3.50) -- (2.6, 3.50) node[right,font=\tiny]{Validated Phase Region};
+
+\fill[red!80!black] (0,0) circle (1.5pt);
+\node[below left, align=right] at (-0.06,-0.08) {\textbf{A1} (\texttt{AncID 1})\\$(0.00, 0.00, 2.22)$};
+\fill[red!80!black] (2.0,0) circle (1.5pt);
+\node[below right, align=left] at (2.06,-0.08) {\textbf{A2} (\texttt{AncID 0})\\$(2.00, 0.00, 2.22)$};
+\draw[thick, red!75!black] (0,0) -- (2.0,0) node[midway, above, font=\tiny]{$B = 2.00\;\mathrm{m}$ Horizontal Baseline};
+
+\fill[orange!85!black] (1.067, 1.296) circle (1.5pt) node[right,align=left]{\textbf{P01} $(1.067,1.296)$\\Steep $\mathrm{el}\approx -53^\circ$ (Phase Blocked)};
+\fill[blue!80!black] (0.20, 2.80) circle (1.5pt) node[above left]{\textbf{P02} $(0.20,2.80)$};
+\fill[blue!80!black] (1.00, 2.80) circle (1.5pt) node[above]{\textbf{P04} $(1.00,2.80)$};
+\fill[blue!80!black] (1.80, 2.80) circle (1.5pt) node[above right]{\textbf{P03} $(1.80,2.80)$};
+\draw[dotted, blue!60] (0.20,2.80) -- (1.80,2.80);
+
+\node[draw=purple!80!black, fill=white, regular polygon, regular polygon sides=3, inner sep=1.2pt] (v1) at (0.60, 2.20) {};
+\node[above right=0.5mm of v1, text=purple!80!black, font=\tiny\bfseries] {\texttt{V01\_HOLD} (Untouched)};
+\node[draw=purple!80!black, fill=white, regular polygon, regular polygon sides=3, inner sep=1.2pt] (v2) at (1.40, 3.40) {};
+\node[above right=0.5mm of v2, text=purple!80!black, font=\tiny\bfseries] {\texttt{V02\_HOLD} (Untouched)};
+\node[draw=red!80!black, fill=white, star, star points=5, inner sep=1pt] (p5) at (0.35, 1.50) {};
+\node[above right=0.5mm and 0.6mm of p5, text=red!80!black, font=\tiny] {\texttt{P05} Pending};
+\end{tikzpicture}}
+\caption[Independent UWB anchor-tag physical geometry and validated calibration boundaries.]{\textmd{Plan view of the paused horizontal UWB installation ($z_{\mathrm{anc}} = 2.22\;\mathrm{m}$, provisional $z_{\mathrm{tag}} = 0.08\;\mathrm{m}$), showing the region-validated $Y \in [2.20, 3.50]\;\mathrm{m}$ phase domain (\texttt{P02}--\texttt{P04}, $K \approx 155^\circ$), steep-elevation \texttt{P01} where phase is automatically gated off, and untouched \texttt{V01\_HOLD}/\texttt{V02\_HOLD} points.}}
+\label{fig:v06_tikz_uwb_geom}
+\end{figure}
+
+%========================================================================================
+% DIAGRAM 12: Adaptive UWB Arbitration FSM & Zero-INS-Feedback Boundary
+%========================================================================================
+\begin{figure}[H]
+\centering
+\resizebox{0.98\textwidth}{!}{%
+\begin{tikzpicture}[
+    font=\scriptsize,
+    st/.style={draw=#1!70!black, fill=#1!8, rounded corners=3pt, thick, align=center, inner sep=4pt, minimum height=9mm},
+    dec/.style={draw=orange!75!black, fill=orange!10, diamond, aspect=2.1, thick, align=center, inner sep=2pt, font=\tiny},
+    arr/.style={-{Stealth[length=2.1mm]}, thick, color=#1!75!black}
+]
+\node[st=gray] (in) {\textbf{Raw Dual Streams}\\A1, A2 via \texttt{:5106}\\Slots $0\;\mathrm{ms}$ vs.\ $\pm 12.95\;\mathrm{ms}$};
+\node[dec, right=6mm of in] (gate_cal) {\texttt{calibrated}\\\texttt{== True?}};
+\node[st=red, below=7mm of gate_cal] (uncal) {\texttt{UNCALIBRATED}\\Block Live Coords};
+\node[dec, right=7mm of gate_cal] (gate_pair) {Fresh Dual Pair\\$|\Delta t| \le 30\;\mathrm{ms}$?};
+\node[dec, below=8mm of gate_pair] (gate_sap) {1 Anchor Fresh\\in $Y$-Region?};
+\node[dec, right=7mm of gate_pair] (gate_reg) {Both in Valid\\Phase Region?};
+
+\node[st=green!60!black, right=7mm of gate_reg] (wls) {\texttt{DUAL\_JOINT\_WLS}\\Range + PDoA + KF};
+\node[st=blue, below=4mm of wls] (bilat) {\texttt{DUAL\_RANGE\_BILAT}\\(Blocks Steep \texttt{P01} El!)};
+\node[st=teal, below=4mm of bilat] (sap) {\texttt{SINGLE\_ANCHOR\_PHASE}\\(e.g.\ \texttt{P04} A2 39.7 Hz)};
+\node[st=orange, below=4mm of sap] (pred) {\texttt{PRED\_ONLY} $\rightarrow$ \texttt{STALE}};
+
+\draw[arr=black] (in) -- (gate_cal);
+\draw[arr=red] (gate_cal) -- node[right,font=\tiny]{No} (uncal);
+\draw[arr=black] (gate_cal) -- node[above,font=\tiny]{Yes} (gate_pair);
+\draw[arr=black] (gate_pair) -- node[above,font=\tiny]{Yes} (gate_reg);
+\draw[arr=black] (gate_pair) -- node[right,font=\tiny]{No} (gate_sap);
+\draw[arr=green!60!black] (gate_reg) -- node[above,font=\tiny]{Yes} (wls);
+\draw[arr=blue] (gate_reg.south) |- node[pos=0.25,right,font=\tiny]{No} (bilat.west);
+\draw[arr=teal] (gate_sap) -- node[above,font=\tiny]{Yes} (sap.west);
+\draw[arr=orange] (gate_sap.south) |- node[pos=0.25,right,font=\tiny]{No} (pred.west);
+
+\draw[very thick, dashed, red!75!black] ($(wls.north east)+(3.5mm,1mm)$) -- ($(pred.south east)+(3.5mm,-1mm)$)
+    node[midway, below, rotate=90, font=\scriptsize\bfseries, text=red!80!black] {STRICT ZERO-INJECTION BOUNDARY (No UWB $\rightarrow$ \texttt{NavESKF})};
+\end{tikzpicture}}
+\caption[Adaptive UWB arbitration state machine enforcing phase boundaries and INS independence.]{\textmd{Arbitration logic inside \texttt{tools/uwb\_adaptive.py} combining $30\;\mathrm{ms}$ bimodal TDMA slot pairing with \texttt{ValidatedPhaseRegion} gating to recover from single-anchor RF dropouts (\texttt{P04} \texttt{A2} at $39.7\;\mathrm{Hz}$) and steep-elevation phase anomalies (\texttt{P01} bilateration fallback) while preserving strict decoupling from \texttt{NavESKF}.}}
+\label{fig:v06_tikz_uwb_fsm}
+\end{figure}
 
 %========================================================================================
 % CHAPTER 4 — FULL EXPERIMENTAL RESULTS & DISCUSSION
@@ -1064,6 +1433,565 @@ On the $Y = 2.80\;\mathrm{m}$ slice (\texttt{P02}--\texttt{P04}), 3-point circul
 \end{figure}
 
 %----------------------------------------------------------------------------------------
+\section{UWB Reliability Forensics, Adaptive Localization, and Wireless Gateway Hardening}\label{sec:res_uwb_adaptive}
+%----------------------------------------------------------------------------------------
+
+Following the \texttt{P04} campaign, physical UWB calibration was paused in the \texttt{UNCALIBRATED} state while forensic analysis of \texttt{Audit\_Vert\_900s} and \texttt{P01}--\texttt{P04} raw captures explained the severe location-dependent availability asymmetry (\texttt{A1} dropping to $1.388\;\mathrm{Hz}$ at symmetric \texttt{P04} while \texttt{A2} sustained $39.695\;\mathrm{Hz}$):
+\begin{enumerate}
+	\item \textbf{Zero Serial/USB Transport Drops:} Across all raw recordings, Pico \texttt{UART0}/\texttt{UART1}/PIO and USB CDC suffered zero framing, overrun, drop, or Tag $R$-counter gaps, with $O=0$ and $V=\texttt{0xc000}$ uniformly. Across $4.5\;\mathrm{s}$ RF outages on \texttt{A1} at \texttt{P04}, the difference $(\Delta T_{\mathrm{dev}} - \Delta t_{\mathrm{pico}})$ stayed within $[-1.036, +1.103]\;\mathrm{ms}$, proving the \texttt{A1} radio MCU remained powered and clock-locked while air-interface exchanges failed locally.
+	\item \textbf{Bimodal $25\;\mathrm{ms}$ TDMA Half-Superframe Interference:} Inspecting \texttt{A1}--\texttt{A2} reception offsets revealed two discrete TDMA timing states (\figurename~\ref{fig:v05_uwb_adaptive}): co-timed $0\;\mathrm{ms}$ pairs ($|\mathrm{skew}| \le 2.5\;\mathrm{ms}$) and half-superframe $\pm 12.95\;\mathrm{ms}$ pairs. Across \texttt{P01}, \texttt{P02}, and \texttt{P04}, co-timed $0\;\mathrm{ms}$ pairs exhibit $3\text{--}10\times$ larger slant-range standard deviation than $\pm 12.95\;\mathrm{ms}$ pairs (\texttt{P01 A1}: $0.324\;\mathrm{m}$ vs.\ $0.052\;\mathrm{m}$; \texttt{P02 A1/A2}: $0.182/0.430\;\mathrm{m}$ vs.\ $0.055/0.059\;\mathrm{m}$; \texttt{P04 A1/A2}: $0.345/0.291\;\mathrm{m}$ vs.\ $0.034/0.127\;\mathrm{m}$). Tightening pairing tolerance below $10\;\mathrm{ms}$ therefore rejected clean half-slot frames, whereas a $30\;\mathrm{ms}$ window preserves both slots while rejecting $174\text{--}226\;\mathrm{ms}$ stale frames.
+\end{enumerate}
+
+To exploit both TDMA slots while preventing unvalidated phase extrapolation, an independent adaptive UWB-only localizer (\texttt{tools/uwb\_adaptive.py}) was implemented and verified offline with zero INS coupling. The pipeline enforces \texttt{ValidatedPhaseRegion} boundaries ($Y \in [2.20, 3.50]\;\mathrm{m}$, $\mathrm{el} \ge -42.0^{\circ}$, $|\cos\beta| \le 0.60$), arbitrates across \texttt{DUAL\_JOINT\_WLS}, region-guarded \texttt{SINGLE\_ANCHOR\_PHASE}, \texttt{DUAL\_RANGE\_BILAT} (refusing phase at steep-elevation \texttt{P01}), and an independent constant-velocity Kalman filter (\texttt{PREDICTION\_ONLY}, \texttt{STALE}, \texttt{INVALID}, \texttt{UNCALIBRATED}). As reported in \tablename~\ref{tab:uwb_adaptive_eval} and \figurename~\ref{fig:v05_uwb_adaptive}, offline adaptive RMSE improves from $1.3413 \rightarrow \mathbf{0.1722\;\mathrm{m}}$ at \texttt{P01}, $0.5032 \rightarrow \mathbf{0.1301\;\mathrm{m}}$ ($71.655\;\mathrm{Hz}$) at \texttt{P02}, $0.5615 \rightarrow \mathbf{0.1942\;\mathrm{m}}$ ($12.397\;\mathrm{Hz}$) at \texttt{P03}, and $0.4028 \rightarrow \mathbf{0.1030\;\mathrm{m}}$ ($R_{95} = 0.1825\;\mathrm{m}$, $39.911\;\mathrm{Hz}$ valid rate via $11,718$ \texttt{SINGLE\_ANCHOR\_PHASE A2} fallbacks) at \texttt{P04}.
+
+Concurrently, the offline Pico~W Wi-Fi TCP gateway (\texttt{uwb\_wifi\_gateway.c} v1.0.1, protocol v2; compiled offline as \texttt{navkf\_pico\_uwb\_wifi.elf}, $387,440\;\mathrm{B}$ text, not flashed over USB) and host receiver (\texttt{uwb\_receiver.py}) were hardened with \texttt{CRC-16/CCITT-FALSE} envelopes, monotonic \texttt{net\_seq}, \texttt{pico\_tx\_us}, \texttt{PING [token]} RTT echo, \texttt{TCP\_NODELAY}/\texttt{SO\_KEEPALIVE}, $5\;\mathrm{s}$ stall teardown, $2\text{--}15\;\mathrm{s}$ reconnect backoff, and non-blocking USB-stall decoupling, passing mock-server EOF, half-open stall, corruption, and sequence-gap unit tests (\texttt{test\_uwb\_wifi\_gateway.py}).
+
+\begin{table}[H]
+	\centering
+	\caption[Offline adaptive UWB localizer vs.\ naive WLS across P01--P04.]{\textmd{Offline evaluation of region-guarded adaptive UWB arbitration across \texttt{P01}--\texttt{P04} without INS coupling ($310\;\mathrm{s}$ each; \texttt{P01} blocks unvalidated phase automatically).}}
+	\label{tab:uwb_adaptive_eval}
+	\scriptsize
+	\resizebox{\textwidth}{!}{%
+	\begin{tabular}{@{}llrrrrr@{}}
+		\toprule
+		\textbf{Location} & \textbf{Phase Region Guard} & \textbf{Naive WLS RMSE} & \textbf{Adaptive + KF RMSE} & \textbf{Valid $R_{95}$} & \textbf{Valid Rate} & \textbf{Primary Fallback Modes} \\
+		\midrule
+		\texttt{P01} $(1.067, 1.296)$ & Blocked ($\mathrm{el} < -42^{\circ}$) & $1.3413\;\mathrm{m}$ & $\mathbf{0.1722\;\mathrm{m}}$ & $0.2924\;\mathrm{m}$ & $24.888\;\mathrm{Hz}$ & \texttt{DUAL\_RANGE\_BILAT} ($7,712$) + \texttt{PRED} ($7,471$) \\
+		\texttt{P02} $(0.200, 2.800)$ & Validated ($Y=2.80\;\mathrm{m}$) & $0.5032\;\mathrm{m}$ & $\mathbf{0.1301\;\mathrm{m}}$ & $0.1685\;\mathrm{m}$ & $71.655\;\mathrm{Hz}$ & \texttt{DUAL\_JOINT\_WLS} ($19,340$) + \texttt{SAP} ($2,084$) \\
+		\texttt{P03} $(1.800, 2.800)$ & Validated ($Y=2.80\;\mathrm{m}$) & $0.5615\;\mathrm{m}$ & $\mathbf{0.1942\;\mathrm{m}}$ & $0.3426\;\mathrm{m}$ & $12.397\;\mathrm{Hz}$ & \texttt{SINGLE\_ANCHOR\_PHASE} ($3,116$) + \texttt{WLS} ($679$) \\
+		\texttt{P04} $(1.000, 2.800)$ & Validated ($Y=2.80\;\mathrm{m}$) & $0.4028\;\mathrm{m}$ & $\mathbf{0.1030\;\mathrm{m}}$ & $0.1825\;\mathrm{m}$ & $39.911\;\mathrm{Hz}$ & \texttt{SINGLE\_ANCHOR\_PHASE A2} ($11,718$) + \texttt{WLS} ($650$) \\
+		\bottomrule
+	\end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\textwidth]{figures/fig_v05_uwb_reliability_adaptive.png}
+	\caption[UWB reliability forensics, bimodal TDMA slots, and adaptive localizer RMSE.]{\textmd{Top left: Location-dependent update rates with zero serial/USB transport drops. Top right: Bimodal range standard deviation showing $3\text{--}10\times$ lower scatter on $\pm 12.95\;\mathrm{ms}$ half-slots than co-timed $0\;\mathrm{ms}$ slots. Bottom: Adaptive event mode composition and RMSE reduction vs.\ unchecked naive WLS across \texttt{P01}--\texttt{P04}.}}
+	\label{fig:v05_uwb_adaptive}
+\end{figure}
+
+%----------------------------------------------------------------------------------------
+\section{Complete 24-IMU Stationary Characterization and Multi-IMU Sensor Fusion}\label{sec:res_imu24_fusion}
+%----------------------------------------------------------------------------------------
+
+\subsection{Multi-Hour Dataset Integrity, Stationarity Audit, and Full-Scale Quantization}
+
+Four hardware IMU captures totaling $5,005,571$ binary frames passed 100\% \texttt{CRC-16}, sequence continuity, and $24/24$-sensor validity (\texttt{0xffffff}): primary $6.352\;\mathrm{h}$ stationary \texttt{ride\_0011} ($2,286,620$ v3 frames, $\pm 16\,g / \pm 1000^{\circ}/\mathrm{s}$, \texttt{800 Hz -> 100 Hz} poll, $0$ non-stationary $1\;\mathrm{s}$ blocks, isothermal window $0.17\text{--}6.00\;\mathrm{h}$ within $29.52\text{--}29.96^{\circ}\mathrm{C}$ array mean despite a steady $27.16\text{--}31.69^{\circ}\mathrm{C}$ inter-chip PCB gradient, TIM2 $\Delta t_{\mathrm{us}}$ $[p_1, p_{50}, p_{99}] = [9985, 10000, 10015]\;\mu\mathrm{s}$), $5.031\;\mathrm{h}$ \texttt{ride\_0013} ($1,811,303$ frames, containing $55$ motion blocks for $t \ge 7769\;\mathrm{s}$ and an initial $2.157\;\mathrm{h}$ stationary cold-start warm-up from $19.31 \rightarrow 32.14^{\circ}\mathrm{C}$), $2.505\;\mathrm{h}$ \texttt{ride\_0008} ($901,625$ frames, $18$ brief motion blocks at $4783\text{--}7196\;\mathrm{s}$, clean pre-bump $1.327\;\mathrm{h}$), and $60.22\;\mathrm{s}$ \texttt{rest.bin} ($6,023$ v2 frames at $\pm 4\,g / \pm 500^{\circ}/\mathrm{s}$, \figurename~\ref{fig:v05_imu_ts_adev}). Comparing stationary sample standard deviations on \texttt{ride\_0011} ($\pm 16\,g / \pm 1000^{\circ}/\mathrm{s}$) vs.\ \texttt{rest.bin} ($\pm 4\,g / \pm 500^{\circ}/\mathrm{s}$) yielded near-unity ratios ($1.026\times$ accel: $0.009495$ vs.\ $0.009258\;\mathrm{m/s}^2$; $0.967\times$ gyro: $0.04649$ vs.\ $0.04807^{\circ}/\mathrm{s}$), proving static 100\,Hz rest variance is dominated by MEMS thermal/DLPF noise rather than theoretical 1-LSB quantization floors ($0.001382$ vs.\ $0.000346\;\mathrm{m/s}^2$).
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\textwidth]{figures/fig_v05_imu_01_ts_temp.png}
+	\caption[Multi-hour temperature evolution and stationary bias stability on ride\_0011 and ride\_0013.]{\textmd{Top: Die-temperature evolution comparing isothermal \texttt{ride\_0011} ($0.17\text{--}6.00\;\mathrm{h}$) with cold-start \texttt{ride\_0013} ($+12.83^{\circ}\mathrm{C}$ span). Middle/Bottom: 1\,s gyroscope $Z$ and accelerometer $Z$ drift envelopes ($5\text{th}\text{--}95\text{th}$ percentile across 24 IMUs) on \texttt{ride\_0011}.}}
+	\label{fig:v05_imu_ts_adev}
+\end{figure}
+
+\subsection{Overlapping Allan Deviation, PSD Resonance, Correlation Structure, and Thermal Drift}
+
+Vectorized overlapping Allan deviation across all $144$ sensor channels over $\tau \in [0.01, 4573]\;\mathrm{s}$ on \texttt{ride\_0011} and Welch PSD (\figurename~\ref{fig:v05_imu_adev_psd}) quantify the complete 24-chip stochastic noise profile:
+\begin{itemize}
+	\item \textbf{Gyroscope ARW \& BI:} Fitting $-1/2$ slope across $\tau \in [0.06, 0.80]\;\mathrm{s}$ (beyond $25\;\mathrm{Hz}$ DLPF autocorrelation) gives $[\min, \mathrm{med}, \max]$ $\mathrm{ARW} = [0.2506, \mathbf{0.2821}, 0.5036]\;^{\circ}/\sqrt{\mathrm{h}}$ and Bias Instability $B_g = [4.289, \mathbf{7.330}, 14.844]\;^{\circ}/\mathrm{h}$ (differential chip-minus-mean $\mathrm{Gz}$ hits $4.447\;^{\circ}/\mathrm{h}$). A bimodal chip split appears: \texttt{U47, U49, U51, U58, U65, U66} exhibit $0.446\text{--}0.504\;^{\circ}/\sqrt{\mathrm{h}}$ vs.\ $0.251\text{--}0.290\;^{\circ}/\sqrt{\mathrm{h}}$ on the remaining 18 IMUs.
+	\item \textbf{Accelerometer VRW, BI, \& Hardware Outliers:} Equivalent $\mathrm{VRW} = [87.62, \mathbf{99.37}, 158.92]\;\mu g/\sqrt{\mathrm{Hz}}$ and $B_a = [0.0425, \mathbf{0.0556}, 0.2270]\;\mathrm{m}g$. Hardware telemetry independently confirms the two gross static-offset accelerometers (\texttt{R5C1/U61}: $\|\mathbf{a}\|=14.8405\;\mathrm{m/s}^2$, $\sigma_{a,z}=0.0600\;\mathrm{m/s}^2$; \texttt{R2C4/U52}: $\|\mathbf{a}\|=12.1674\;\mathrm{m/s}^2$) plus a Random Telegraph Signal (RTS) Lorentzian hump on \texttt{R1C3/U47} ($B_a = 0.2270\;\mathrm{m}g$, $\sim 0.9\;\mathrm{m}g$ at $\tau \approx 30\;\mathrm{s}$).
+	\item \textbf{PSD \& Structural Vibration Tone:} Flat noise plateaus over $2\text{--}12\;\mathrm{Hz}$ reach $88.63\;\mu g/\sqrt{\mathrm{Hz}}$ and $5.888\;\mathrm{m}^{\circ}/\mathrm{s}/\sqrt{\mathrm{Hz}}$, accompanied by a vertical structural/fan resonance peak at \textbf{$47.864\;\mathrm{Hz}$} ($220.23\;\mu g/\sqrt{\mathrm{Hz}}$ on $A_z$).
+	\item \textbf{High-Frequency Independence vs.\ Low-Frequency Thermal/Tilt Coupling (\figurename~\ref{fig:v05_imu_corr_temp}):} Over $2.10\;\mathrm{M}$ isothermal samples, high-pass ($>0.5\;\mathrm{Hz}$) off-diagonal correlations are negligible on lateral/gyro axes ($a_x +0.00074$, $a_y +0.00022$, $g_x -0.00167$, $g_y +0.00185$, $g_z +0.00045$; PCA$_1 = 4.20\text{--}5.73\%$ vs.\ isotropic $4.17\%$), while $a_z$ shows uniform mechanical vertical coupling ($\bar{\rho}_{\mathrm{off}} = +0.01139$; identical $+0.01139$ on same-bus vs.\ cross-bus pairs, ruling out SPI crosstalk). Conversely, $10\;\mathrm{s}$ slow averages exhibit $\bar{\rho}_{\mathrm{off}} = +0.9911$ ($a_x$, PCA$_1 = 99.16\%$) and $+0.9794$ ($a_y$) from sub-$0.05^{\circ}$ desk thermal tilt, plus a signed checkerboard on $g_z$ ($\bar{\rho}_{\mathrm{off}} = -0.019$, $\max +0.976$, PCA$_1 = 62.3\%$) driven by opposing per-chip thermal slopes responding to room temperature.
+	\item \textbf{Cold-Start Thermal Slopes \& Alignment Caveat (\figurename~\ref{fig:v05_imu_corr_temp}, \figurename~\ref{fig:v05_imu_rank}):} Regression on \texttt{ride\_0013} ($19.31 \rightarrow 32.14^{\circ}\mathrm{C}$) yields median $|dk_g/dT| = [57.63, 50.78, 43.86]\;(^{\circ}/\mathrm{h})/^{\circ}\mathrm{C}$ (cross-checked on \texttt{ride\_0008}: $[35.57, 49.09, 40.82]\;(^{\circ}/\mathrm{h})/^{\circ}\mathrm{C}$) and $|dk_a/dT| = [0.858, 0.038, 0.516]\;\mathrm{m}g/^{\circ}\mathrm{C}$. Crucially, while \texttt{U54}, \texttt{U50}, and \texttt{U60} rank top-3 in stationary noise, \texttt{U50} exhibits $1.052^{\circ}$ gravity misalignment (array median $0.451^{\circ}$, max $1.931^{\circ}$), confirming stationary rank does not guarantee dynamic calibration fidelity.
+\end{itemize}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.49\textwidth]{figures/fig_v05_imu_02_per_sensor_adev_bi_arw.png}\hfill
+	\includegraphics[width=0.49\textwidth]{figures/fig_v05_imu_03_psd_vibration.png}
+	\caption[All 24-IMU OADEV curves, ARW/BI bars, and Welch PSD floors.]{\textmd{Left: 24-IMU Overlapping Allan Deviation curves ($\tau = 0.01\text{--}4573\;\mathrm{s}$) and per-chip $B_a$ / $\mathrm{ARW}$ distributions showing the bimodal ARW split and \texttt{U47} RTS hump. Right: Welch ASD comparing \texttt{ride\_0011} ($\pm 16\,g / \pm 1000^{\circ}/\mathrm{s}$) vs.\ \texttt{rest.bin} ($\pm 4\,g / \pm 500^{\circ}/\mathrm{s}$), datasheet floors, and the $47.864\;\mathrm{Hz}$ vertical resonance.}}
+	\label{fig:v05_imu_adev_psd}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.49\textwidth]{figures/fig_v05_imu_04_corr_matrix_24x24.png}\hfill
+	\includegraphics[width=0.49\textwidth]{figures/fig_v05_imu_05_temp_dependence.png}
+	\caption[24x24 correlation structure and cold-start thermal drift sensitivity.]{\textmd{Left: Isothermal $24\times 24$ correlation structure ($>0.5\;\mathrm{Hz}$ broadband near-independence vs.\ $10\;\mathrm{s}$ signed thermal checkerboard on $G_z$, PCA$_1 = 62.3\%$). Right: \texttt{ride\_0013} cold warm-up gyro drift curves ($19.3\text{--}32.1^{\circ}\mathrm{C}$) and per-chip linear thermal slopes ($\partial G_z/\partial T$ mixed-sign, $\partial A_z/\partial T$ uniformly negative).}}
+	\label{fig:v05_imu_corr_temp}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.92\textwidth]{figures/fig_v05_imu_06_best_worst_ranking.png}
+	\caption[Spatial 4x6 PCB grid map of ARW, BI, and VRW across the 24-IMU array.]{\textmd{Spatial $4\times 6$ array map of stationary Gyro $\mathrm{ARW}$, Gyro $B_g$, and Accel $\mathrm{VRW}$ across buses \texttt{B1}--\texttt{B6} and rows \texttt{C1}--\texttt{C4}. Stationary noise ranking reflects rest repeatability only and does not predict dynamic scale/misalignment accuracy.}}
+	\label{fig:v05_imu_rank}
+\end{figure}
+
+\subsection{Out-of-Sample Multi-IMU Fusion Scaling ($N=1\text{--}24$) and \texttt{NavESKF} Subset Benchmarks}
+
+Splitting isothermal \texttt{ride\_0011} ($0.17\text{--}6.00\;\mathrm{h}$) strictly 50/50 chronologically ($2.92\;\mathrm{h}$ variance/covariance training, $2.92\;\mathrm{h}$ out-of-sample evaluation) across $N \in \{1, 2, 4, 6, 8, 12, 16, 24\}$ ($24$ chips at $N=1$; $16$ geometric+random subsets for $N=2\text{--}16$) quantifies empirical noise scaling against $\sigma_N = \sigma_1\sqrt{(1-\rho_{\mathrm{eff}})/N + \rho_{\mathrm{eff}}}$ (\tablename~\ref{tab:imu_fusion_scaling} and \figurename~\ref{fig:v05_imu_fusion}).
+On $G_z$, unweighted arithmetic averaging scales near the ideal $\sqrt{24} = 4.899\times$ limit ($4.58\times$ on $100\;\mathrm{Hz}$ $\sigma$, $4.25\times$ on $\mathrm{ARW}$), while regularized out-of-sample covariance-aware BLUE (\texttt{cov\_blue}) reaches $4.79\times$ ($0.00902^{\circ}/\mathrm{s}$) and $4.60\times$ ($0.0639\;^{\circ}/\sqrt{\mathrm{h}}$). On $A_z$, unweighted averaging is disrupted whenever subsets include \texttt{U47}/\texttt{U61} ($2.63\times$ $\sigma$, $1.18\times$ $B_a$), whereas \texttt{cov\_blue} downweights noisy/RTS chips to achieve $3.92\times$ $\sigma$ reduction ($0.1689\;\mathrm{m}g$) and $2.15\times$ $B_a$ reduction ($0.0320\;\mathrm{m}g$). Under an injected $+1.0^{\circ}/\mathrm{s}$ single-chip fault (20\% duty cycle at $N=24$), \texttt{huber\_m} suppresses fused RMSE to $0.00292^{\circ}/\mathrm{s}$ ($6.4\times$ below arithmetic mean $0.01863^{\circ}/\mathrm{s}$) while requiring only $20.53\;\mu\mathrm{s}$ per frame in pure Python ($0.21\%$ of the $10\;\mathrm{ms}$ period). Temporal Kalman smoothing (\texttt{kalman\_slow\_rw}) lowers static $\sigma$ further ($0.00131^{\circ}/\mathrm{s}$, $0.1097\;\mathrm{m}g$) via reduced effective noise bandwidth ($\mathrm{ENBW} \ll 50\;\mathrm{Hz}$), so it is separated strictly from wideband spatial combiners.
+
+Evaluating unmodified production \texttt{NavESKF} via subset bitmasking (\texttt{tools/nav\_experiment\_harness.py}, \figurename~\ref{fig:v05_nav_subsets}) confirms translating static gains into dynamic trajectories depends critically on calibration completeness: with multi-pose calibration (\texttt{nav\_calib.py}), dynamic forward path RMSE drops $3.55\times$ on \texttt{square} ($3.83 \rightarrow \mathbf{1.08\;\mathrm{mm}}$) and $3.50\times$ on \texttt{mixed} ($6.58 \rightarrow \mathbf{1.88\;\mathrm{mm}}$, $0.14\;\mathrm{mm}$ final error) from $N=1$ to $N=24$. Without multi-pose calibration (\texttt{quick\_cal}), selecting bad-offset \texttt{IMU 4} yields $19.14\;\mathrm{m}$ (\texttt{mixed}) and $7.16\;\mathrm{m}$ (\texttt{square}) divergence at $N=1$ and $11.35\;\mathrm{m}$ at $N=4$ before array voting isolates outliers at $N \ge 16$ ($4.43\;\mathrm{mm}$ at $N=24$); on low-ZUPT \texttt{glide}, RMSE saturates at $3.25\text{--}3.77\;\mathrm{cm}$ from shared calibration residuals rather than white noise. On real $120\;\mathrm{s}$ \texttt{ride\_0011} hardware replay, ZUPT holds drift $\le 2.05\;\mathrm{mm}$ ($0.00\;\mathrm{m}$ for $N \ge 4$), whereas unaided open-loop strapdown drift falls $5.2\times$ from $331.44\;\mathrm{m}$ ($N=1$ \texttt{U54}) to $63.87\;\mathrm{m}$ ($N=24$, $22$ healthy) at $0.35\text{--}0.92\;\mathrm{ms/frame}$.
+
+\begin{table}[H]
+	\centering
+	\caption[Out-of-sample multi-IMU fusion noise scaling vs.\ correlated theoretical model.]{\textmd{Held-out $2.92\;\mathrm{h}$ scaling medians across subset sizes $N=1\text{--}24$ on isothermal \texttt{ride\_0011} (Arithmetic Mean / Covariance BLUE).}}
+	\label{tab:imu_fusion_scaling}
+	\scriptsize
+	\resizebox{\textwidth}{!}{%
+	\begin{tabular}{@{}lrrrrrrr@{}}
+		\toprule
+		\textbf{Metric} & \textbf{$N=1$} & \textbf{$N=4$ (Mean / BLUE)} & \textbf{$N=8$ (Mean / BLUE)} & \textbf{$N=16$ (Mean / BLUE)} & \textbf{$N=24$ (Mean / BLUE)} & \textbf{Gain $1\rightarrow 24$} & \textbf{Fit $\rho_{\mathrm{eff}}$} \\
+		\midrule
+		$G_z$ $100\;\mathrm{Hz}$ $\sigma$ ($^{\circ}/\mathrm{s}$) & $0.04324$ & $0.02234 / 0.02141$ & $0.01627 / 0.01545$ & $0.01143 / 0.01089$ & $0.00944 / \mathbf{0.00902}$ & $4.58\times$ ($4.79\times$) & $0.020$ \\
+		$G_z$ $\mathrm{ARW}$ ($^{\circ}/\sqrt{\mathrm{h}}$) & $0.2940$ & $0.1689 / 0.1593$ & $0.1263 / 0.1125$ & $0.0851 / 0.0782$ & $0.0692 / \mathbf{0.0639}$ & $4.25\times$ ($4.60\times$) & $0.050$ \\
+		$G_z$ $B_g$ ($^{\circ}/\mathrm{h}$) & $5.50$ & $3.87 / 3.85$ & $2.97 / 2.75$ & $2.37 / 2.08$ & $2.04 / \mathbf{1.86}$ & $2.70\times$ ($2.96\times$) & $0.165$ \\
+		$A_z$ $100\;\mathrm{Hz}$ $\sigma$ ($\mathrm{m}g$) & $0.6617$ & $0.4346 / 0.3707$ & $0.3530 / 0.2800$ & $0.3426 / 0.2020$ & $0.2518 / \mathbf{0.1689}$ & $2.63\times$ ($3.92\times$) & $0.154$ \\
+		$A_z$ $\mathrm{VRW}$ ($\mu g/\sqrt{\mathrm{Hz}}$) & $115.3$ & $62.1 / 66.2$ & $48.7 / 47.1$ & $38.9 / 33.2$ & $30.8 / \mathbf{27.3}$ & $3.75\times$ ($4.22\times$) & $0.048$ \\
+		$A_z$ $B_a$ ($\mathrm{m}g$) & $0.0687$ & $0.0614 / 0.0554$ & $0.0682 / 0.0475$ & $0.0747 / 0.0350$ & $0.0584 / \mathbf{0.0320}$ & $1.18\times$ ($2.15\times$) & $0.883$ \\
+		\bottomrule
+	\end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.49\textwidth]{figures/fig_v05_imu_07_scaling_vs_sqrtN.png}\hfill
+	\includegraphics[width=0.49\textwidth]{figures/fig_v05_imu_08_fusion_methods_comparison.png}
+	\caption[Multi-IMU noise scaling vs.\ 1/sqrt(N) and estimator trade-offs.]{\textmd{Left: Empirical fusion scaling vs.\ ideal $\sigma_1/\sqrt{N}$ and correlated asymptotes across $N=1\text{--}24$ (\texttt{cov\_blue} eliminates subset spikes from \texttt{U47}/\texttt{U61}). Right: $N=24$ aggregator comparison, $+1.0^{\circ}/\mathrm{s}$ single-chip fault injection RMSE, and pure-Python host CPU cost ($\le 20.5\;\mu\mathrm{s}$).}}
+	\label{fig:v05_imu_fusion}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\textwidth]{figures/fig_v05_nav_09_eskf_subset_comparison.png}
+	\caption[Unmodified NavESKF dynamic simulation and 120 s hardware subset benchmark.]{\textmd{Left: Unmodified \texttt{NavESKF} forward RMSE on \texttt{square}, \texttt{mixed}, and \texttt{glide\_low\_zupt} across $N=1\text{--}24$. Center: Calibration and full-scale comparison on \texttt{mixed} (log scale showing bias-only divergence at $N=4\text{--}8$ when bad IMUs enter the subset). Right: Real $120\;\mathrm{s}$ \texttt{ride\_0011} unaided open-loop drift reduction ($331.44 \rightarrow 63.87\;\mathrm{m}$).}}
+	\label{fig:v05_nav_subsets}
+\end{figure}
+
+% NavKF Thesis V06 Chapter 4 Addition: Multi-IMU Calibration, Systematic Error Compensation, & Navigation Attribution
+% Compatible with pdflatex [utf8]{inputenc} + necmettin.sty (pure ASCII + LaTeX macros)
+
+%----------------------------------------------------------------------------------------
+\section{Multi-IMU Calibration, Systematic Error Compensation, and Navigation Attribution}\label{sec:res_v06_calib_nav}
+%----------------------------------------------------------------------------------------
+
+While Section~\ref{sec:res_imu24_fusion} demonstrated substantial random-noise attenuation through multi-IMU fusion, unaided strapdown inertial navigation remains governed primarily by deterministic and quasi-static systematic errors---zero-$g$ bias offsets, axis scale-factor mismatches, cross-axis shear/misalignment, temperature-dependent drift, and intermittent two-state Random Telegraph Signal (RTS) anomalies. This section investigates and resolves these systematic error mechanisms offline across all $5,005,571$ hardware binary frames while preserving production \texttt{tools/nav\_eskf.py}, raw capture archives, and physical bench hardware completely untouched.
+
+\subsection{Infrastructure Audit and Physical CAD Coordinate Verification}\label{subsec:v06_audit_cad}
+
+Direct inspection of the tracking CAD archive (\texttt{GyroUpCard.kicad\_pcb}), silkscreen markings (\figurename~\ref{fig:navkf_top_bottom_v9}), and ICM-42670-P datasheet package geometry \citep{tdk_icm42670p} confirms that all 24 MEMS dies (\texttt{U45}--\texttt{U68}) share identical nominal orientation ($\mathrm{rot}_{\mathrm{PCB}} = 0.0^{\circ}$, Pin-1 corner at upper-left local $(-1.2625, -0.75)\;\mathrm{mm}$) with zero trace-swapped axes across SPI buses \texttt{SPI1}--\texttt{SPI6} and row selects \texttt{CS1}--\texttt{CS4}. Relative to the array centroid $\oplus$ at $(65.0, 30.0)\;\mathrm{mm}$ ($\sum_{i=1}^{24}\mathbf{r}_i = \mathbf{0}$), chips occupy a regular $10.00\;\mathrm{mm}$ pitch grid ($\mathbf{r}_i = ((b - 2.5)\times 10,\,(r - 1.5)\times 10,\,0)\;\mathrm{mm}$, maximum corner radius $r_{\max} = 29.15\;\mathrm{mm}$), where PCB $+X$ points rightward along \texttt{R1}$\rightarrow$\texttt{R6}, $+Y$ points upward along \texttt{C1}$\rightarrow$\texttt{C4} away from bottom connector \texttt{J1}, and $+Z$ points outward normal to the top IC face (\figurename~\ref{fig:v06_tikz_pcb}). Dynamic rotation at extreme corner sensors (\texttt{U45, U48, U65, U68}) introduces centripetal acceleration $\|\boldsymbol{\omega}\|^2 r_{\max} = 36.22\;\mathrm{m}g$ at $200\;^{\circ}/\mathrm{s}$ and Euler tangential acceleration $\|\dot{\boldsymbol{\omega}}\| r_{\max} = 148.65\;\mathrm{m}g$ at $50\;\mathrm{rad/s}^2$, necessitating rigid-body lever-arm transport back to the array centroid prior to virtual fusion (\figurename~\ref{fig:v06_tikz_accel_model}). Auditing existing software components (\texttt{nav\_array.py}, \texttt{nav\_calib.py}, \texttt{nav\_allan.py}, \texttt{imu\_characterize.py}, \texttt{imu\_fusion\_experiments.py}, and \texttt{nav\_experiment\_harness.py}) confirmed that multi-pose ellipsoid calibration existed mathematically but lacked relaxed handheld segmentation checks, Jacobian conditioning protection for missing $-Z$ holds, cross-dataset thermal validation, and real-time gating for sub-threshold RTS bursts.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.49\textwidth]{figures/fig_navkf_top_v9.png}\hfill
+	\includegraphics[width=0.49\textwidth]{figures/fig_navkf_bottom_v9.png}
+	\caption[Rendered 3D top and bottom hardware views of the NavKF V9.0 sensor carrier board.]{\textmd{3D CAD inspection of the \texttt{NavKF V9.0} multi-sensor board: top assembly showing the unrotated $6 \times 4$ \texttt{ICM-42670-P} matrix (\texttt{U45}--\texttt{U68}), perimeter magnetometers, silkscreen axes ($+X$, $+Y$), and $+Z$ chip-top orientation (left); bottom view showing carrier routing and \texttt{J1} FFC edge location (right).}}
+	\label{fig:navkf_top_bottom_v9}
+\end{figure}
+
+\subsection{Root-Cause Forensics of Problematic Sensors (\texttt{U61}, \texttt{U52}, \texttt{U47}, \texttt{U45}, \texttt{U65})}\label{subsec:v06_forensics}
+
+Targeted hardware forensics (\texttt{tools/imu\_outlier\_forensics.py}) first eliminated SPI transport errors, full-scale decoding errors, and silicon stuck-bit faults: across \texttt{rest.bin} ($6,023$ frames, $\pm 4\,g/\pm 500^{\circ}/\mathrm{s}$), \texttt{poses.bin} ($4,963$ frames, $\pm 4\,g/\pm 500^{\circ}/\mathrm{s}$), \texttt{ride\_0011} ($2,286,620$ frames, $\pm 16\,g/\pm 1000^{\circ}/\mathrm{s}$), and \texttt{ride\_0013} ($1,811,303$ frames), all four captures logged zero CRC errors, zero sequence gaps, and $24/24$ valid masks every frame. Across the multi-orientation \texttt{poses.bin} dataset, bit-mask verification found zero lower-8-bit anomalies (\texttt{lower\_8bit\_stuck\_anomalies = \{\}}) on all 144 ADC channels. Moreover, TDK factory self-tests passed $3/3$ across all five target IMUs, and scaling shifts between $\pm 4\,g$ (\texttt{rest.bin}) and $\pm 16\,g$ (\texttt{ride\_0011}) matched an array-wide $+70.9\text{--}+72.7\;\mathrm{m}g$ $x$-projection offset ($\approx 0.41^{\circ}$ bench pitch difference between sessions), confirming accurate register sensitivity conversion ($8192$ vs.\ $2048\;\mathrm{LSB}/g$).
+
+Multi-pose vector decomposition and $6.35\;\mathrm{h}$ time-domain jump detection isolate three physically distinct root causes (\tablename~\ref{tab:v06_outlier_forensics}, \figurename~\ref{fig:v06_tikz_outlier_physics}, and \figurename~\ref{fig:v06_outlier_forensics}):
+\begin{enumerate}
+	\item \textbf{Type~A --- Constant Additive Zero-$g$ Mechanical Stress Offsets (\texttt{U61}, \texttt{U52}):} Relative to the Healthy-19 ensemble across 11 orientations in \texttt{poses.bin}, \texttt{U61} (\texttt{R5C1}) carries a constant $+427.13\;\mathrm{m}g$ offset vector ($b_z = +4.184\;\mathrm{m/s}^2$) with negligible misalignment ($0.142^{\circ}$) and only $+0.492\%$ $z$-scale deviation, leaving just $0.0243\;\mathrm{m/s}^2$ ($2.48\;\mathrm{m}g$) fit residual after calibration---consistent with severe solder/package stress rather than saturation, paired with $-3.3951\;\mathrm{m}g/^{\circ}\mathrm{C}$ thermal sensitivity and $+63\;\mathrm{m}g$ thermal/date hysteresis between \texttt{rest.bin} ($1460.9\;\mathrm{m}g$) and \texttt{ride\_0011} ($1511.2\;\mathrm{m}g$). Similarly, \texttt{U52} (\texttt{R2C4}) carries a $+196.36\;\mathrm{m}g$ vector offset ($b_y = +0.2035\;\mathrm{m/s}^2$, $b_z = +1.9133\;\mathrm{m/s}^2$) plus true $0.805^{\circ}$ die tilt ($0.0186\;\mathrm{m/s}^2$ residual); its previously reported $1.931^{\circ}$ single-pose tilt was artificially inflated by the uncalibrated $+0.20\;\mathrm{m/s}^2$ $y$-bias. Both chips are \emph{recoverable via multi-pose linear calibration} (\texttt{M4} reduces \texttt{poses.bin} residual RMSE from $161.37 \rightarrow 0.257\;\mathrm{m}g$ on \texttt{U61} and $73.60 \rightarrow 0.200\;\mathrm{m}g$ on \texttt{U52}).
+	\item \textbf{Type~B --- Bimodal Two-State Random Telegraph Signal (\texttt{U47}, mild \texttt{U45}):} Although \texttt{U47} (\texttt{R1C3}) exhibits normal mean gravity ($+1038.6\;\mathrm{m}g$, pose bias norm $9.68\;\mathrm{m}g$), time-series inspection on \texttt{ride\_0011} proves \texttt{U47} switches stochastically between two discrete states separated by $9.74\;\mathrm{m}g$ on accel $Z$ ($862$ steps $>6\sigma$ across $10\;\mathrm{s}$ windows, max step $9.512\;\mathrm{m}g$, $1\;\mathrm{s}$ $p_{99.5}-p_{0.5}$ span $10.96\;\mathrm{m}g$, coupled with $110.78\;\mathrm{m}^{\circ}/\mathrm{s}$ $g_z$ span). Edge chip \texttt{U45} (\texttt{R1C1}, $15.0\;\mathrm{mm}$ from the breakaway score line) displays a milder $\approx 2.0\;\mathrm{m}g$ $Z$-axis telegraph pattern ($1,088$ steps, max $1.931\;\mathrm{m}g$) alongside $16.01\;^{\circ}/\mathrm{h}$ $B_{gz}$. Because stochastic RTS steps vary in sign and dwell over minutes/hours, \emph{static calibration cannot remove them}; runtime adaptive innovation gating is mandatory.
+	\item \textbf{Type~C --- Clean Die with Elevated Broadband ARW (\texttt{U65}):} Corner chip \texttt{U65} (\texttt{R6C1}) shows negligible accel bias ($3.14\;\mathrm{m}g$), minimal tilt ($0.090^{\circ}$), and tight $1\;\mathrm{s}$ accel span ($1.646\;\mathrm{m}g$), but elevated broadband gyro white noise ($\mathrm{ARW} = 0.490\;^{\circ}/\sqrt{\mathrm{h}}$ vs.\ $0.28\;^{\circ}/\sqrt{\mathrm{h}}$). It remains healthy and contributes valid variance-weighted information under covariance BLUE ($\Sigma_{\mathrm{tr}}^{-1}$).
+\end{enumerate}
+
+\begin{table}[H]
+	\centering
+	\caption[Physical root-cause classification and quantitative forensics of target problematic IMUs.]{\textmd{Hardware forensics separating additive solder/stress offsets (\texttt{U61, U52}), stochastic two-state RTS defects (\texttt{U47, U45}), and elevated broadband white noise (\texttt{U65}) across \texttt{poses.bin} and \texttt{ride\_0011} ($\pm 16\,g$).}}
+	\label{tab:v06_outlier_forensics}
+	\scriptsize
+	\resizebox{\textwidth}{!}{%
+	\begin{tabular}{@{}llrrrrrrl@{}}
+		\toprule
+		\textbf{IMU (Grid)} & \textbf{Defect Class} & \textbf{Poses $\|\mathbf{b}_{\mathrm{rel}}\|$} & \textbf{Rot vs.\ H19} & \textbf{Poses M4 Resid} & \textbf{r11 Max Step $a_z$} & \textbf{r11 $>6\sigma$ Jumps} & \textbf{Thermal $k_{az}$} & \textbf{Recommended Policy} \\
+		 & & ($\mathrm{m}g$) & ($^{\circ}$) & ($\mathrm{m}g$) & ($\mathrm{m}g$) & ($10\;\mathrm{s}$ wins) & ($\mathrm{m}g/^{\circ}\mathrm{C}$) & \\
+		\midrule
+		\texttt{U61 (R5C1)} & Type A (Z-stress bias) & $427.13$ & $0.142$ & $0.257$ & $0.630$ & $[3, 8, 148]$ & $-3.3951$ & Keep $+$ cal $\mathbf{b}_a$; monitor hysteresis \\
+		\texttt{U52 (R2C4)} & Type A (Stress + tilt) & $196.36$ & $0.805$ & $0.200$ & $2.440$ & $[6, 3, 150]$ & $-2.489$ & Keep $+$ cal $\mathbf{A}, \mathbf{b}_a$ ($1.38\%$ cross) \\
+		\texttt{U47 (R1C3)} & Type B (Bimodal RTS) & $9.68$ & $0.515$ & $0.349$ & $\mathbf{9.512}$ & $[564, 6, \mathbf{862}]$ & $\sim -0.5$ & Dynamic $3.5\sigma$ Adaptive BLUE gate \\
+		\texttt{U45 (R1C1)} & Type B (Mild Z RTS) & $4.46$ & $0.704$ & $0.247$ & $1.931$ & $[20, 11, \mathbf{1088}]$ & $-0.6$ & Downweight via $\Sigma_{\mathrm{tr}}^{-1}$ + RTS gate \\
+		\texttt{U65 (R6C1)} & Type C (White ARW) & $3.14$ & $0.090$ & $0.283$ & $3.040$ & $[1, 5, 550]$ & $-0.5$ & Keep active weighted by $\Sigma_{\mathrm{tr}}^{-1}$ \\
+		\bottomrule
+	\end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\textwidth]{figures/fig_v06_01_outlier_forensics.png}
+	\caption[Multi-IMU outlier forensics across poses.bin orientations and 6.35 h stationary time series.]{\textmd{Forensic isolation of \texttt{U61, U52, U47, U45, U65}: multi-pose vector decomposition shows constant pose-invariant offsets on \texttt{U61} and \texttt{U52}, while $6.35\;\mathrm{h}$ \texttt{ride\_0011} rolling windows reveal the $9.74\;\mathrm{m}g$ bimodal telegraph switching on \texttt{U47} and $2.0\;\mathrm{m}g$ edge jumps on \texttt{U45}.}}
+	\label{fig:v06_outlier_forensics}
+\end{figure}
+
+%========================================================================================
+% DIAGRAM 5: Forensic Taxonomy of Problematic IMUs (Pure Native Scopes — Generous 5.4cm Cards)
+%========================================================================================
+\begin{figure}[H]
+\centering
+\resizebox{0.98\textwidth}{!}{%
+\begin{tikzpicture}[font=\scriptsize]
+% Card 1: Type A Z-Stress Offset
+\begin{scope}[shift={(0,0)}]
+    \draw[draw=red!70!black, fill=red!5, rounded corners=4pt, thick] (0,0) rectangle (4.5,5.5);
+    \node[anchor=north west, align=left, text width=4.2cm] at (0.15, 5.35) {\textbf{Type A: Z-Stress Offset}\\\textbf{\texttt{U61 (R5C1)}, \texttt{U52 (R2C4)}}};
+    \draw[->] (0.4, 2.55) -- (3.85, 2.55) node[below, font=\tiny]{Pose};
+    \draw[->] (0.4, 2.55) -- (0.4, 4.15) node[right, font=\tiny]{$b_z$};
+    \draw[dashed, gray] (0.4, 2.75) -- (3.35, 2.75) node[right, font=\tiny]{$\pm 25\;\mathrm{m}g$};
+    \draw[red!80!black, very thick] (0.55, 3.65) -- (3.55, 3.63);
+    \node[above, font=\tiny, text=red!80!black] at (2.05, 3.66) {\texttt{U61}: $+427\text{--}513\;\mathrm{m}g$ (const)};
+    \draw[orange!85!black, thick] (0.55, 3.18) -- (3.55, 3.17);
+    \node[above, font=\tiny, text=orange!85!black] at (2.05, 3.20) {\texttt{U52}: $+196\text{--}237\;\mathrm{m}g$ ($0.8^\circ$)};
+    \node[anchor=north west, align=left, text width=4.2cm, font=\tiny] at (0.15, 2.10) {%
+        $\bullet$ TDK self-test: 3/3 PASS; FS $\times 4$ invar.\\
+        $\bullet$ Thermal: $-3.40\;\mathrm{m}g/^\circ\mathrm{C}$ (\texttt{U61})\\
+        $\bullet$ Date hysteresis: $+63\;\mathrm{m}g$ (\texttt{rest}$\rightarrow$\texttt{r11})\\
+        \textbf{Action:} Calibrate $b_a$ + downweight
+    };
+\end{scope}
+
+% Card 2: Type B RTS Defect
+\begin{scope}[shift={(4.9,0)}]
+    \draw[draw=purple!70!black, fill=purple!5, rounded corners=4pt, thick] (0,0) rectangle (4.5,5.5);
+    \node[anchor=north west, align=left, text width=4.2cm] at (0.15, 5.35) {\textbf{Type B: Two-State RTS}\\\textbf{\texttt{U47 (R1C3)}, \texttt{U45 (R1C1)}}};
+    \draw[->] (0.4, 3.15) -- (3.85, 3.15) node[below, font=\tiny]{$t$ (h)};
+    \draw[->] (0.4, 2.55) -- (0.4, 4.15) node[right, font=\tiny]{$\Delta a_z$};
+    \draw[purple!80!black, thick] (0.55, 3.75) -- (1.15, 3.75) -- (1.15, 2.65) -- (1.55, 2.65) -- (1.55, 3.75) -- (2.35, 3.75) -- (2.35, 2.65) -- (2.75, 2.65) -- (2.75, 3.75) -- (3.55, 3.75) -- (3.55, 2.65);
+    \draw[<->, black] (1.95, 2.65) -- (1.95, 3.75) node[midway, right, font=\tiny, fill=purple!5, inner sep=1pt]{$9.74\;\mathrm{m}g$};
+    \node[anchor=north west, align=left, text width=4.2cm, font=\tiny] at (0.15, 2.10) {%
+        $\bullet$ Mean $a_z$ nominal ($+1038\;\mathrm{m}g$), BI $0.54\;\mathrm{m}g$\\
+        $\bullet$ Unremovable by static linear cal!\\
+        $\bullet$ \texttt{U45}: $2.0\;\mathrm{m}g$ Z RTS + $16^\circ/\mathrm{h}$ $B_{gz}$\\
+        \textbf{Action:} Block Adaptive RTS Gate
+    };
+\end{scope}
+
+% Card 3: Type C Elevated ARW
+\begin{scope}[shift={(9.8,0)}]
+    \draw[draw=orange!75!black, fill=orange!5, rounded corners=4pt, thick] (0,0) rectangle (4.5,5.5);
+    \node[anchor=north west, align=left, text width=4.2cm] at (0.15, 5.35) {\textbf{Type C: High White ARW}\\\textbf{\texttt{U65 (R6C1)}}};
+    \draw[->] (0.4, 2.55) -- (3.85, 2.55) node[below, font=\tiny]{Chip};
+    \draw[->] (0.4, 2.55) -- (0.4, 4.15) node[right, font=\tiny]{ARW};
+    \fill[blue!35] (0.95, 2.55) rectangle (1.65, 3.15);
+    \node[above, font=\tiny] at (1.3, 3.15) {\texttt{U54} $0.28^\circ/\sqrt{\mathrm{h}}$};
+    \fill[orange!65] (2.45, 2.55) rectangle (3.15, 3.65);
+    \node[above, font=\tiny] at (2.8, 3.65) {\texttt{U65} $0.49^\circ/\sqrt{\mathrm{h}}$};
+    \node[anchor=north west, align=left, text width=4.2cm, font=\tiny] at (0.15, 2.10) {%
+        $\bullet$ Clean accel offset ($3.1\;\mathrm{m}g$), $0.09^\circ$ tilt\\
+        $\bullet$ Zero RTS telegraph steps in $6.35\;\mathrm{h}$\\
+        $\bullet$ Edge corner \texttt{C1} ($\approx 1.7\times$ white ARW)\\
+        \textbf{Action:} Keep active via $\sigma^{-2}$ BLUE weight
+    };
+\end{scope}
+\end{tikzpicture}}
+\caption[Physical root-cause classification of problematic IMUs U61, U52, U47, U45, and U65.]{\textmd{Hardware forensics separating three distinct physical defect signatures on \texttt{GyroUpCard}: (A) out-of-plane solder/stress zero-$g$ offsets and thermal hysteresis on \texttt{U61}/\texttt{U52}, (B) bimodal Random Telegraph Signal steps on \texttt{U47} ($9.74\;\mathrm{m}g$) and \texttt{U45} ($2.0\;\mathrm{m}g$), and (C) unbiased elevated broadband ARW noise on corner chip \texttt{U65}.}}
+\label{fig:v06_tikz_outlier_physics}
+\end{figure}
+
+\subsection{Accelerometer Calibration Model Order, Conditioning, and Alignment Identifiability}\label{subsec:v06_accel_calib}
+
+Auditing \texttt{poses.bin} ($49.62\;\mathrm{s}$) reveals why production \texttt{nav\_calib.find\_static\_segments} extracted only $1$ segment ($+Z$): rapid handheld rotation prevented long dwell periods. Relaxed hold extraction ($|\boldsymbol{\omega}| < 4.5\;^{\circ}/\mathrm{s}$, $\sigma_a < 0.25\;\mathrm{m/s}^2$, $\sigma_g < 3.0\;^{\circ}/\mathrm{s}$) yields $11$ holds covering $+Z, -X, +X, +Y, -Y$, yet \textbf{zero steady $-Z$ holds} exist ($171$ dynamic spin frames reach $a_z < -7.5\;\mathrm{m/s}^2$ at $106.05\;^{\circ}/\mathrm{s}$ median angular speed). Missing $-Z$ observation couples vertical scale error $s_z$ directly into vertical zero-$g$ bias $b_z$, explaining a shared $+26\;\mathrm{m}g$ common offset across Healthy-19.
+
+\tablename~\ref{tab:v06_accel_models} compares weighted Levenberg--Marquardt calibration across parameterizations $\mathbf{a}_{\mathrm{raw},i} = \mathbf{M}_{a,i}\mathbf{f}_i + \mathbf{b}_{a,i} + \mathbf{n}_i$ ($\mathbf{A}_i = \mathbf{R}_{\mathrm{align},i}\mathbf{M}_{a,i}^{-1}$, \figurename~\ref{fig:v06_accel_ident} and \figurename~\ref{fig:v06_tikz_identifiability}). Bias-only calibration ($\mathrm{cond}=1.71$) immediately removes $98.5\%$ of gross outlier error (\texttt{U61} $161.37 \rightarrow 2.365\;\mathrm{m}g$, \texttt{U52} $73.60 \rightarrow 1.090\;\mathrm{m}g$); 6-parameter diagonal scale+bias ($\mathrm{cond}=67.16$) cuts \texttt{Healthy-19} RMSE from $0.857 \rightarrow 0.379\;\mathrm{m}g$; and 9-parameter Huber LM upper-triangular affine calibration ($\mathrm{cond}=303.33$, \texttt{max=368.10}) combined with relative inter-chip gravity rotation cuts array inter-sensor vector agreement from $96.55 \rightarrow 6.445\;\mathrm{m}g$ ($5.068^{\circ} \rightarrow 0.369^{\circ}$). Dynamic handheld rotation checks during the $1,200$ moving frames of \texttt{poses.bin} ($|\boldsymbol{\omega}| > 25\;^{\circ}/\mathrm{s}$, peak $344.1\;^{\circ}/\mathrm{s}$) show $0.061\%$ median ($0.357\%$ max) relative inter-gyro scale agreement ($1.307\;^{\circ}/\mathrm{s}$ median residual), while establishing cleanly that true absolute gyroscope scale requires an external known rotation-rate fixture.
+
+\begin{table}[H]
+	\centering
+	\caption[Accelerometer calibration model accuracy vs.\ synthetic Jacobian identifiability conditioning.]{\textmd{Top: Observed \texttt{poses.bin} hold residuals and inter-chip vector agreement across five model complexities. Bottom: Synthetic Monte Carlo Jacobian conditioning demonstrating why 6 orthogonal poses only identify 6p diagonal calibration cleanly while 12 wedge poses unlock well-conditioned 9p affine calibration.}}
+	\label{tab:v06_accel_models}
+	\scriptsize
+	\resizebox{\textwidth}{!}{%
+	\begin{tabular}{@{}lrrrrrrr@{}}
+		\toprule
+		\textbf{Hardware Model (\texttt{poses.bin})} & \textbf{Params} & \textbf{Med / Max $\mathrm{cond}(\mathbf{J})$} & \textbf{H19 RMSE ($\mathrm{m}g$)} & \textbf{U61 ($\mathrm{m}g$)} & \textbf{U52 ($\mathrm{m}g$)} & \textbf{Vec Agree ($\mathrm{m}g$)} & \textbf{Angle ($^{\circ}$)} \\
+		\midrule
+		\texttt{M0 Raw Uncalibrated} & 0 & $1.00 / 1.00$ & $9.558$ & $161.370$ & $73.596$ & $96.550$ & $5.068$ \\
+		\texttt{M1 Bias-Only} & 3 & $1.71 / 1.72$ & $0.857$ & $2.365$ & $1.090$ & $7.919$ & $0.452$ \\
+		\texttt{M2 Diag Scale + Bias} & 6 & $67.16 / 70.46$ & $0.379$ & $0.282$ & $0.313$ & $7.901$ & $0.452$ \\
+		\texttt{M3 Upper-Tri Affine} & 9 & $303.33 / 368.10$ & $0.261$ & $0.257$ & $0.200$ & $6.445$ & $0.369$ \\
+		\texttt{M4 Huber LM Affine} & 9 & $303.33 / 368.10$ & $\mathbf{0.261}$ & $\mathbf{0.257}$ & $\mathbf{0.200}$ & $\mathbf{6.445}$ & $\mathbf{0.369}$ \\
+		\midrule
+		\textbf{Synthetic Protocol (Monte Carlo)} & \textbf{Model} & \textbf{$\mathrm{cond}(\mathbf{J})$} & \textbf{Max $\mathrm{SE}(b)$ ($\mathrm{m}g$)} & \textbf{Max $\mathrm{SE}(s)$ (\%)} & \textbf{Resid ($\mathrm{m}g$)} & \multicolumn{2}{l}{\textbf{Identifiability Conclusion}} \\
+		\midrule
+		6 Axis-Aligned Faces ($\pm 5^{\circ}$ tilt) & 6p Diag & $10.45$ & $0.624$ & $0.063\%$ & $1.499$ & \multicolumn{2}{l}{Safe! Well-conditioned orthogonal calibration} \\
+		6 Axis-Aligned Faces ($\pm 5^{\circ}$ tilt) & 9p Upper-Tri & $\mathbf{1673.57}$ & $81.384$ & $\mathbf{50.449\%}$ & $1.349$ & \multicolumn{2}{l}{\textbf{Blocked!} Shear nullspace ($\mathrm{cond} > 500$ guard)} \\
+		12 Poses (6 Faces $+$ 6 $45^{\circ}$ Wedges) & 9p Upper-Tri & $\mathbf{13.86}$ & $0.582$ & $0.163\%$ & $1.072$ & \multicolumn{2}{l}{Optimal full 9p affine + relative $R_{i,\mathrm{ref}}$} \\
+		18 Balanced Sphere Poses & 9p Upper-Tri & $9.93$ & $0.314$ & $0.076\%$ & $0.932$ & \multicolumn{2}{l}{Best precision (only $+1$ global yaw free)} \\
+		\bottomrule
+	\end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\textwidth]{figures/fig_v06_02_accel_models_and_identifiability.png}
+	\caption[Accelerometer calibration model comparison and synthetic pose-count conditioning.]{\textmd{Left/Center: Per-IMU residual norm errors across \texttt{M0}--\texttt{M4} on \texttt{poses.bin} and inter-chip vector dispersion collapse ($96.55 \rightarrow 6.45\;\mathrm{m}g$). Right: Synthetic $\mathrm{cond}(\mathbf{J})$ vs.\ pose geometry confirming why 6 orthogonal poses must remain restricted to 6p diagonal calibration unless $45^{\circ}$ wedge poses are acquired.}}
+	\label{fig:v06_accel_ident}
+\end{figure}
+
+%========================================================================================
+% DIAGRAM 6: Multi-Position Identifiability & Jacobian Conditioning Geometry
+%========================================================================================
+\begin{figure}[H]
+\centering
+\resizebox{0.96\textwidth}{!}{%
+\begin{tikzpicture}[font=\scriptsize]
+\begin{scope}[shift={(0,0)}]
+    \draw[thick, fill=red!6, draw=red!60!black] (0,0) circle (1.45cm);
+    \draw[dashed, gray] (-1.45,0) arc (180:360:1.45 and 0.45);
+    \draw[gray] (1.45,0) arc (0:180:1.45 and 0.45);
+    \foreach \x/\y in {0/1.45, 0/-1.45, 1.45/0, -1.45/0, 0.5/0.35, -0.5/-0.35} {
+        \fill[red!80!black] (\x,\y) circle (1.3mm);
+    }
+    \node[align=center, font=\scriptsize\bfseries] at (0,-2.1) {6 Axis-Aligned Faces\\$\mathbf{cond}(\mathbf{J}) = 1160\text{--}1674$ (9p)};
+    \node[align=center, font=\tiny, text=red!75!black] at (0,-2.65) {Shear $s_{xy},s_{xz},s_{yz}$ nullspace\\Safe only for 6p Diag / 3p Bias};
+\end{scope}
+
+\begin{scope}[shift={(4.9,0)}]
+    \draw[thick, fill=orange!6, draw=orange!70!black] (0,0) circle (1.45cm);
+    \draw[dashed, gray] (-1.45,0) arc (180:360:1.45 and 0.45);
+    \draw[gray] (1.45,0) arc (0:180:1.45 and 0.45);
+    \draw[thick, red!75!black, pattern=north east lines, pattern color=red!35] (-1.0,-1.05) arc (-135:-45:1.45cm) -- (0,-0.8) -- cycle;
+    \foreach \x/\y in {0/1.45, -1.45/0.1, 1.43/0, -0.1/0.4, -0.35/-0.25, 1.25/-0.35, 0.1/0.42} {
+        \fill[orange!85!black] (\x,\y) circle (1.2mm);
+    }
+    \node[red!80!black, font=\tiny\bfseries] at (0,-1.18) {No steady $-Z$!};
+    \node[align=center, font=\scriptsize\bfseries] at (0,-2.1) {Existing \texttt{poses.bin} (11 holds)\\$\mathbf{cond} = 67.2$ (6p) / $303.3$ (9p)};
+    \node[align=center, font=\tiny, text=orange!75!black] at (0,-2.65) {Missing $-Z$ couples $b_z \leftrightarrow s_z$\\($+26\;\mathrm{m}g$ array mean offset)};
+\end{scope}
+
+\begin{scope}[shift={(9.8,0)}]
+    \draw[thick, fill=green!7, draw=teal!70!black] (0,0) circle (1.45cm);
+    \draw[dashed, gray] (-1.45,0) arc (180:360:1.45 and 0.45);
+    \draw[gray] (1.45,0) arc (0:180:1.45 and 0.45);
+    \foreach \x/\y in {0/1.45, 0/-1.45, 1.45/0, -1.45/0, 0.5/0.35, -0.5/-0.35, 1.02/1.02, -1.02/1.02, 1.02/-1.02, -1.02/-1.02, 0.72/0.85, -0.72/-0.85} {
+        \fill[teal!80!black] (\x,\y) circle (1.2mm);
+    }
+    \node[align=center, font=\scriptsize\bfseries] at (0,-2.1) {12 Balanced (+6 Wedges)\\$\mathbf{cond} = \mathbf{13.86}$ (9p)};
+    \node[align=center, font=\tiny, text=teal!75!black] at (0,-2.65) {Full 9p + inter-IMU $R_{i,\mathrm{ref}}$\\$\mathrm{SE}(s) \le 0.16\%,\;\mathrm{SE}(b) \le 0.58\;\mathrm{m}g$};
+\end{scope}
+\end{tikzpicture}}
+\caption[Sphere coverage geometry governing ellipsoid identifiability and Jacobian conditioning.]{\textmd{Geometric origin of parameter identifiability: 6 orthogonal faces fail to excite cross-axis shears first-order ($\mathrm{cond}(\mathbf{J}) > 10^3$), handheld \texttt{poses.bin} omits the $-Z$ hemisphere ($\mathrm{cond} = 67.2\text{--}303.3$), while adding 6 intermediate $45^\circ$ poses reduces condition number by two orders of magnitude to $13.86$.}}
+\label{fig:v06_tikz_identifiability}
+\end{figure}
+
+\subsection{Cross-Dataset Thermal Models and Empirical Gyroscope Bias Validity Horizon}\label{subsec:v06_thermal_horizon}
+
+To strictly prevent same-session data leakage or spurious floor-bump regressions, thermal models were trained exclusively on unbroken cold-start \texttt{ride\_0013} Segment~0 (frames \texttt{[0:776,000]}, $7,760\;\mathrm{s}$, $21.78 \rightarrow 30.41^{\circ}\mathrm{C}$ array rise) and evaluated untouched on unseen warm-up \texttt{ride\_0008} Segment~0 (\texttt{[0:478,000]}, $4,780\;\mathrm{s}$, $+5.01^{\circ}\mathrm{C}$) and unseen isothermal \texttt{ride\_0011} (\texttt{[12k:2.286M]}, $22,740\;\mathrm{s}$, $28.3 \rightarrow 30.0^{\circ}\mathrm{C}$) (\figurename~\ref{fig:v06_tikz_temp_split} and \figurename~\ref{fig:v06_gyro_horizon}). Removing array-wide bench tilt revealed small true differential accelerometer sensitivity ($< 0.3\;\mathrm{m}g/^{\circ}\mathrm{C}$ on Healthy-19 vs.\ $-3.3951\;\mathrm{m}g/^{\circ}\mathrm{C}$ on \texttt{U61}, cutting differential accel drift in \texttt{ride\_0008} from $2.453 \rightarrow 1.089\;\mathrm{m}g$ under Huber linear compensation). On gyroscopes, frozen \texttt{ride\_0013} Huber linear slopes halved unseen \texttt{ride\_0008} warm-up drift ($91.202 \rightarrow 46.884\;\mathrm{m}^{\circ}/\mathrm{s}$; OLS $41.585\;\mathrm{m}^{\circ}/\mathrm{s}$) while modestly improving isothermal \texttt{ride\_0011} ($27.748 \rightarrow 23.259\;\mathrm{m}^{\circ}/\mathrm{s}$); quadratic \texttt{Poly-2} overfit during temperature extrapolation and degraded unseen \texttt{ride\_0011} ($23.074 \rightarrow 27.044\;\mathrm{m}^{\circ}/\mathrm{s}$, raw $35.260\;\mathrm{m}^{\circ}/\mathrm{s}$), justifying strict rejection of quadratic models. Rolling holdout evaluation across $\tau \in [10, 21600]\;\mathrm{s}$ (\figurename~\ref{fig:v06_tikz_gyro_horizon}) establishes exact operational validity horizons: single-chip isothermal bias drift stays at $3.67\;\mathrm{m}^{\circ}/\mathrm{s}$ at $\tau = 60\;\mathrm{s}$ ($0.22^{\circ}$ heading error) and $5.42\;\mathrm{m}^{\circ}/\mathrm{s}$ at $900\;\mathrm{s}$ ($4.88^{\circ}$), whereas $+5^{\circ}\mathrm{C}$ warm-up elevates uncompensated drift to $20.91\;\mathrm{m}^{\circ}/\mathrm{s}$ at $300\;\mathrm{s}$ and $42.83\;\mathrm{m}^{\circ}/\mathrm{s}$ at $900\;\mathrm{s}$, underscoring a mandatory $\ge 15\text{--}20\;\mathrm{min}$ thermal soak before physical multi-pose calibration and $\le 60\;\mathrm{s}$ ZARU refreshes in inertial loops.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\textwidth]{figures/fig_v06_03_gyro_horizon_and_temp.png}
+	\caption[Cross-dataset thermal generalization, floor creep removal, and gyro validity horizon.]{\textmd{Out-of-sample cross-dataset evaluation (\texttt{ride\_0013} Seg~0 $\rightarrow$ unseen \texttt{ride\_0008} Seg~0 and \texttt{ride\_0011}): linear Huber thermal slopes cut warm-up gyro drift by $\approx 49\text{--}54\%$ without quadratic extrapolation penalty on settled captures, while rolling origin sweeps quantify exact ZARU re-zeroing windows.}}
+	\label{fig:v06_gyro_horizon}
+\end{figure}
+
+%========================================================================================
+% DIAGRAM 7: Empirical Gyroscope Bias Validity Horizon (PGFPlots Log-Log Curve)
+%========================================================================================
+\begin{figure}[H]
+\centering
+\resizebox{0.96\textwidth}{!}{%
+\begin{tikzpicture}
+\begin{loglogaxis}[
+    width=13.2cm,
+    height=6.7cm,
+    xlabel={Holdout Window Elapsed Time $\tau$ After Static Zeroing (s)},
+    ylabel={Gyro Drift RMSE ($\mathrm{m}^\circ/\mathrm{s}$)},
+    xmin=8, xmax=26000,
+    ymin=2.0, ymax=135,
+    xtick={10,30,60,300,900,3600,10800,21600},
+    xticklabels={10,30,60,300,900,3600,10800,21600},
+    ytick={3,5,10,20,40,80},
+    yticklabels={3,5,10,20,40,80},
+    grid=both,
+    major grid style={gray!30},
+    minor grid style={gray!12},
+    tick label style={font=\scriptsize},
+    label style={font=\small},
+    legend style={font=\scriptsize, at={(0.02,0.97)}, anchor=north west, draw=gray!60, fill=white, fill opacity=0.92, cells={anchor=west}},
+    title style={font=\small\bfseries},
+    title={Empirical Single-Gyroscope Bias Validity Horizon on Unseen Hardware Captures}
+]
+\addplot[color=blue!80!black, mark=o, very thick] coordinates {
+    (10, 2.76) (30, 3.17) (60, 3.67) (300, 4.60) (900, 5.42) (3600, 9.03) (10800, 19.57) (21600, 39.64)
+};
+\addlegendentry{\texttt{ride\_0011} Isothermal ($28.3\rightarrow 30.0^\circ\mathrm{C}$), Uncomp.}
+
+\addplot[color=teal!75!black, mark=square*, dashed, very thick] coordinates {
+    (10, 2.75) (30, 3.15) (60, 3.63) (300, 4.53) (900, 5.24) (3600, 8.12) (10800, 15.89) (21600, 30.98)
+};
+\addlegendentry{\texttt{ride\_0011} Isothermal, $+$ \texttt{r13} Linear $T$-Comp}
+
+\addplot[color=red!80!black, mark=triangle*, very thick] coordinates {
+    (10, 4.24) (30, 5.38) (60, 7.13) (300, 20.91) (900, 42.83) (3600, 68.93)
+};
+\addlegendentry{\texttt{ride\_0008} Warm-Up ($+5.0^\circ\mathrm{C}$), Uncomp.}
+
+\addplot[color=orange!85!black, mark=diamond*, dashed, very thick] coordinates {
+    (10, 3.94) (30, 4.74) (60, 5.90) (300, 15.07) (900, 30.52) (3600, 74.94)
+};
+\addlegendentry{\texttt{ride\_0008} Warm-Up, $+$ \texttt{r13} Linear $T$-Comp}
+
+\draw[dotted, gray!80!black, thick] (axis cs:60,2.0) -- (axis cs:60,135);
+\node[font=\tiny, text=gray!75!black, anchor=west, fill=white, fill opacity=0.85, text opacity=1, inner sep=1pt] at (axis cs:66,2.45) {Settled ZARU optimum ($\tau \approx 60\;\mathrm{s}$, $3.67\;\mathrm{m}^\circ/\mathrm{s}$)};
+\draw[dotted, red!60!black, thick] (axis cs:300,2.0) -- (axis cs:300,135);
+\node[font=\tiny, text=red!75!black, anchor=west, fill=white, fill opacity=0.85, text opacity=1, inner sep=1pt] at (axis cs:330,3.25) {Warm-up onset ($+5^\circ\mathrm{C}$)};
+\end{loglogaxis}
+\end{tikzpicture}}
+\caption[Empirical gyroscope bias validity horizon under isothermal settled and thermal warm-up conditions.]{\textmd{Out-of-sample gyroscope zero-rate bias validity horizon computed across disjoint rolling origins inside unbroken \texttt{ride\_0011} ($76$ origins) and \texttt{ride\_0008} Segment~0 ($16$ origins). Under settled isothermal conditions, stationary zeroing degrades slowly ($3.67\;\mathrm{m}^\circ/\mathrm{s}$ at $60\;\mathrm{s}$, $5.42\;\mathrm{m}^\circ/\mathrm{s}$ at $15\;\mathrm{min}$), whereas $+5^\circ\mathrm{C}$ warm-up drives $20.91\text{--}42.83\;\mathrm{m}^\circ/\mathrm{s}$ RMSE unless compensated via disjoint \texttt{ride\_0013} linear thermal slopes.}}
+\label{fig:v06_tikz_gyro_horizon}
+\end{figure}
+
+%========================================================================================
+% DIAGRAM 8: Strict Unbroken Cross-Dataset Thermal Split Architecture
+%========================================================================================
+\begin{figure}[H]
+\centering
+\resizebox{0.98\textwidth}{!}{%
+\begin{tikzpicture}[
+    font=\scriptsize,
+    seg/.style={draw=#1!70!black, fill=#1!10, rounded corners=2pt, thick, align=center, inner sep=4pt, minimum height=9mm},
+    arr/.style={-{Stealth[length=2.2mm]}, thick, color=#1!75!black}
+]
+\node[seg=blue, minimum width=44mm] (r13) {\textbf{Train: \texttt{ride\_0013} Seg 0}\\Frames \texttt{[0 : 776,000]} ($7760\;\mathrm{s}$)\\Cold-Start $21.8 \rightarrow 30.4^\circ\mathrm{C}$ (0 bumps)};
+\node[seg=red, right=3mm of r13, minimum width=30mm] (r13_b) {\textbf{Excluded Seg 1--3}\\Post-bump tilts\\($> 0.04\;\mathrm{m/s}^2$)};
+
+\node[seg=teal, below=20mm of r13.south west, anchor=north west, minimum width=44mm] (r08) {\textbf{Test 1: \texttt{ride\_0008} Seg 0}\\Frames \texttt{[0 : 478,000]} ($4780\;\mathrm{s}$)\\Unseen Warm-Up $25.5 \rightarrow 30.5^\circ\mathrm{C}$};
+\node[seg=green!65!black, right=5mm of r08, minimum width=44mm] (r11) {\textbf{Test 2: \texttt{ride\_0011} Settled}\\Frames \texttt{[12k : 2.286M]} ($22,740\;\mathrm{s}$)\\Isothermal $28.3 \rightarrow 30.0^\circ\mathrm{C}$ (0 bumps)};
+
+\node[seg=orange, right=6mm of r13_b, minimum width=44mm] (fit) {\textbf{Huber Linear Model}\\$\Delta\hat{b}(T) = \hat{k}_{\mathrm{Huber}}(T - T_{\mathrm{ref}})$\\[-1pt](Rejects Poly-2 extrapolation!)};
+
+\draw[arr=blue] (r13.north) -- ++(0,4.5mm) -| node[pos=0.25,above,font=\tiny]{Strict Single-Pose Fit (No Leakage)} (fit.north);
+\draw[arr=teal] ($(fit.south)+(-6mm,0)$) -- ++(0,-6.5mm) -| node[pos=0.25,above,font=\tiny]{Zero Refit! Drift RMSE ($91.2 \rightarrow 46.9\;\mathrm{m}^\circ/\mathrm{s}$)} (r08.north);
+\draw[arr=green!65!black] ($(fit.south)+(8mm,0)$) -- ++(0,-13.5mm) -| node[pos=0.35,below,font=\tiny,fill=white,inner sep=1.5pt]{Anti-Overfit Check ($27.75 \rightarrow 23.26\;\mathrm{m}^\circ/\mathrm{s}$)} ($(r11.north)+(12mm,0)$);
+\end{tikzpicture}}
+\caption[Strict session-disjoint thermal validation architecture isolating true chip drift from floor tilts.]{\textmd{Anti-leakage cross-dataset thermal evaluation protocol: models fit exclusively on unbroken \texttt{ride\_0013} Segment~0 ($+8.63^\circ\mathrm{C}$ array rise) are frozen and evaluated out-of-sample on unbroken warm-up \texttt{ride\_0008} Segment~0 and $6.3\;\mathrm{h}$ isothermal \texttt{ride\_0011}, preventing random frame splits or floor bump steps from inflating thermal fit accuracy.}}
+\label{fig:v06_tikz_temp_split}
+\end{figure}
+
+\subsection{Multi-IMU Fusion Scaling Before vs.\ After Calibration and Fault-Aware Adaptive BLUE}\label{subsec:v06_fusion_adaptive}
+
+Evaluating calibrated $N \in \{1, 2, 4, 6, 8, 12, 16, 24\}$ cohorts strictly out-of-sample on \texttt{ride\_0011} ($1.05\;\mathrm{M}$ train / $1.05\;\mathrm{M}$ test) and unseen warm-up \texttt{ride\_0008} confirms that systematic compensation unlocks clean array scaling (\tablename~\ref{tab:v06_fusion_nav} and \figurename~\ref{fig:v06_fusion_compare}). Without static re-zeroing on unseen \texttt{ride\_0011}, arithmetic averaging fails completely on raw data ($58.68\;\mathrm{m}g$ $|a|-g$ RMSE at $N=24$, dominated by \texttt{U61}/\texttt{U52}); applying offline \texttt{M4} calibration cuts RMSE $10.7\times$ to $5.47\;\mathrm{m}g$ ($2.54\;\mathrm{m}g$ Huber), and excluding post-cal hysteresis chips \texttt{U61, U52} ($N=22$) locks array gravity error at $2.34\;\mathrm{m}g$ ($25.1\times$ better). Adding frozen \texttt{ride\_0013} Huber thermal slopes reduces $N=24$ gyroscope drift on unseen $+5^{\circ}\mathrm{C}$ \texttt{ride\_0008} by $-31.7\%$ ($52.86 \rightarrow 36.08\;\mathrm{m}^{\circ}/\mathrm{s}$).
+
+To reject stochastic telegraph steps without discarding chips permanently, V06 introduces Fault-Aware Adaptive Covariance BLUE (\figurename~\ref{fig:v06_tikz_adaptive_blue}): healthy blocks use cached Tikhonov-regularized weights ($\sigma_g = 0.00902\;^{\circ}/\mathrm{s}$, $\sigma_a = 0.1677\;\mathrm{m}g$ at $\rho_{\mathrm{eff}} = 0.0443$), while per-$1\;\mathrm{s}$ block RMS deviations exceeding $3.5\sigma$ dynamically attenuate offending channels across four discrete tiers ($\{1.0, 0.25, 0.05, 0.005\}$). On the $N=22$ cohort retaining \texttt{U47}, Adaptive BLUE achieves $0.0276\;\mathrm{m}g$ $B_{az}$---matching clean 19-IMU exclusions ($0.0285\;\mathrm{m}g$). Under injected \texttt{U47}-magnitude $10\;\mathrm{m}g$ RTS accel steps, Adaptive BLUE limits fused RMSE to $\mathbf{0.0209\;\mathrm{m}g}$ ($14.5\times$ below Mean $0.3038\;\mathrm{m}g$, $12.6\times$ below coordinate Huber $0.2636\;\mathrm{m}g$); under a $+1.0\;^{\circ}/\mathrm{s}$ gyro step, error falls $28.1\times$ to $\mathbf{0.00067\;^{\circ}/\mathrm{s}}$.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\textwidth]{figures/fig_v06_04_fusion_before_after_calib.png}
+	\caption[Multi-IMU fusion before vs.\ after calibration, thermal compensation, and Adaptive BLUE fault rejection.]{\textmd{V06 fusion results across $N=1\text{--}24$: (A) $10\text{--}25\times$ gravity-magnitude error collapse on unseen \texttt{ride\_0011} after \texttt{M4} calibration, (B) out-of-sample $G_z$ standard deviation scaling ($\rho_{\mathrm{eff}}=0.021$), (C) $10\;\mathrm{m}g$ RTS fault rejection by Adaptive BLUE ($0.0209\;\mathrm{m}g$ vs.\ $0.2636\;\mathrm{m}g$ Huber), and (D) $-31.7\%$ $+5^{\circ}\mathrm{C}$ warm-up drift reduction via frozen thermal slopes.}}
+	\label{fig:v06_fusion_compare}
+\end{figure}
+
+%========================================================================================
+% DIAGRAM 9: Multi-IMU Fusion Pipeline & V06 Fault-Aware Adaptive Covariance BLUE
+%========================================================================================
+\begin{figure}[H]
+\centering
+\resizebox{0.98\textwidth}{!}{%
+\begin{tikzpicture}[
+    font=\scriptsize,
+    blk/.style={draw=#1!70!black, fill=#1!8, rounded corners=3pt, thick, align=center, inner sep=4pt, minimum height=9mm},
+    dec/.style={draw=purple!75!black, fill=purple!8, rounded corners=3pt, thick, align=center, inner sep=4pt, minimum height=9mm},
+    arr/.style={-{Stealth[length=2.1mm]}, thick, color=#1!75!black}
+]
+\node[blk=blue, minimum width=30mm] (in) {\textbf{Calibrated Streams}\\$\hat{\mathbf{f}}_i(t), \hat{\boldsymbol{\omega}}_i(t)$ ($N\le 24$)\\Trained $\hat{\Sigma}_{\mathrm{tr}}$ ($24\times 24$)};
+\node[blk=gray, right=5mm of in, minimum width=34mm] (med) {\textbf{100-Sample O(N) Consensus}\\Block median $m_t$ via \texttt{partition}\\$z_{b,i} = \mathrm{RMS}(\hat{x}_{b,i}-m_b)/\sigma_{\mathrm{ref},i}$};
+\node[dec, right=5mm of med, minimum width=31mm] (gate) {\textbf{RTS Burst Trigger}\\$\max_i z_{b,i} > 3.5\sigma$?\\[-1pt]($99.9\%$ cached hit rate)};
+\node[blk=orange, above right=5mm and 14mm of gate, minimum width=36mm] (tiers) {\textbf{4-Tier Downweight}\\$d_i \in \{1.0, 0.25, 0.05, 0.005\}$\\$\Sigma_{\mathrm{mod},ii} = \Sigma_{\mathrm{tr},ii}/d_i$, $\alpha=0.08$};
+\node[blk=teal, below right=5mm and 14mm of gate, minimum width=36mm] (base) {\textbf{Nominal Static BLUE}\\$\mathbf{w}_0 \propto \Sigma_{\mathrm{reg}}^{-1}\mathbf{1}$, $\alpha=0.05$\\Zero latency lookup};
+\node[blk=green!65!black, right=57mm of gate, minimum width=32mm] (out) {\textbf{Fused Virtual IMU}\\$\hat{x}_t = \mathbf{w}_b^{\mathsf{T}}\hat{\mathbf{x}}_t$\\Blocks $9.74\;\mathrm{m}g$ RTS \& $1^\circ/\mathrm{s}$ steps};
+
+\draw[arr=blue] (in) -- (med);
+\draw[arr=gray] (med) -- (gate);
+\draw[arr=purple] (gate.east) -- ++(3mm,0) |- node[pos=0.25,left,font=\tiny]{Yes ($\ge 3.5\sigma$)} (tiers.west);
+\draw[arr=teal] (gate.east) -- ++(3mm,0) |- node[pos=0.25,left,font=\tiny]{No (Nominal)} (base.west);
+\draw[arr=orange] (tiers.east) -- ++(3mm,0) |- (out.west);
+\draw[arr=green!65!black] (base.east) -- ++(3mm,0) |- (out.west);
+
+\node[below=19mm of gate, align=center, font=\tiny, draw=gray!50, fill=gray!4, rounded corners=2pt, inner sep=3pt] {%
+    \textbf{Instantaneous Fusion (\texttt{BLUE}, \texttt{Huber}, \texttt{Adaptive BLUE})} preserves full Nyquist sensor bandwidth ($\mathrm{ENBW}=f_s/2$), whereas \textbf{Kalman 1D} trades $-61\%$ LPF roll-off against dynamic delay.
+};
+\end{tikzpicture}}
+\caption[V06 Fault-Aware Adaptive Covariance BLUE estimator and 4-tier RTS burst gating.]{\textmd{Architecture of the V06 fault-aware adaptive covariance BLUE combiner in \texttt{tools/imu\_fusion\_v06.py}. Healthy channels track stationary inter-chip correlations via cached Tikhonov-regularized BLUE weights, while per-$1\;\mathrm{s}$ block RMS deviations above $3.5\sigma$ trigger 4-tier inverse-weight attenuation (cutting $9.74\;\mathrm{m}g$ \texttt{U47} RTS bursts or $1^\circ/\mathrm{s}$ fault steps by $>10\times$ without attenuating true dynamic motion).}}
+\label{fig:v06_tikz_adaptive_blue}
+\end{figure}
+
+\subsection{Open-Loop Drift Attribution, Multi-Window Benchmarks, and Unmodified \texttt{NavESKF} Validation}\label{subsec:v06_nav_attr}
+
+Running unmodified production \texttt{NavESKF} via \texttt{tools/\allowbreak{}nav\_v06\_experiments.py} exactly reproduces the V05 $120\;\mathrm{s}$ open-loop hardware anchor (\texttt{ride\_0011\allowbreak{}[100k:112k]}: $63.8703\;\mathrm{m}$) and reveals the governing physics across five disjoint hardware windows, a calibration-duration sweep, and dynamic simulation (\tablename~\ref{tab:v06_fusion_nav}, \figurename~\ref{fig:v06_tikz_error_attr}, and \figurename~\ref{fig:v06_nav_drift}):
+\begin{itemize}
+	\item \textbf{Dominant $t^3$/$t^2$ Error Physics:} Analytical mechanization and noise-free synthetic \texttt{NavESKF} runs establish that $120\;\mathrm{s}$ open-loop drift is governed by quadratic initial leveling/accel residuals ($\frac{1}{2}\delta a\,t^2 \Rightarrow 68.51\;\mathrm{m}$ per $1\;\mathrm{m}g$) and cubic gyroscope bias uncertainty ($\frac{1}{6}g\,\delta b_g\,t^3 \Rightarrow 73.38\;\mathrm{m}$ per $1.5\;\mathrm{m}^{\circ}/\mathrm{s}$), whereas $+4337\;\mathrm{ppm}$ STM32 HSI clock drift induces only a $0.87\text{--}1.30\%$ scale gain ($244.59 \rightarrow 247.76\;\mathrm{m}$ at $5\;\mathrm{m}^{\circ}/\mathrm{s}$). Accordingly, extending \texttt{quick\_cal} static initialization from $0.50\;\mathrm{s} \rightarrow 1.80\;\mathrm{s} \rightarrow 5.00\;\mathrm{s} \rightarrow 10.00\;\mathrm{s} \rightarrow 30.00\;\mathrm{s}$ collapses $120\;\mathrm{s}$ drift \textbf{$40\times$ ($149.55 \rightarrow 63.87 \rightarrow 10.61 \rightarrow 5.06 \rightarrow 3.75\;\mathrm{m}$)}. Excluding \texttt{U61, U52} (\texttt{22-IMU Cal+Temp}) yields the lowest 5-window open-loop median ($27.93\;\mathrm{m}$, min $5.16\;\mathrm{m}$), while ZUPT maintains $\mathbf{0.0000\;\mathrm{m}}$ throughout; meanwhile, \texttt{M4}'s $+26\;\mathrm{m}g$ missing~$-Z$ $Z$-bias pushes vertical $Z$ drift to $193.5\text{--}215.3\;\mathrm{m}$, proving the physical urgency of acquiring the guided \texttt{NEG\_Z\_POS} orientation via the new \texttt{/calib} wizard.
+	\item \textbf{Dynamic Trajectory Improvements:} Inside dynamic \texttt{nav\_sim} trajectories, full $24$-IMU calibration lowers \texttt{mixed} forward RMSE $2.8\times$ ($0.524 \rightarrow 0.188\;\mathrm{cm}$, final error $0.206 \rightarrow 0.014\;\mathrm{cm}$) and halves trajectory error under $+6^{\circ}\mathrm{C}$ thermal + $10\;\mathrm{m}g$ RTS stress on both \texttt{mixed} ($0.530 \rightarrow 0.252\;\mathrm{cm}$) and slow-\texttt{glide} ($4.349 \rightarrow 2.121\;\mathrm{cm}$, final $14.26 \rightarrow 6.18\;\mathrm{cm}$).
+\end{itemize}
+
+\begin{table}[H]
+	\centering
+	\caption[V06 fault-resilient fusion, open-loop drift attribution, and dynamic NavESKF summary.]{\textmd{Quantitative summary of V06 Adaptive BLUE fault rejection ($N=24$), real hardware $120\;\mathrm{s}$ open-loop \texttt{NavESKF} replay (exact $63.8703\;\mathrm{m}$ anchor + 5-window medians + $T_{\mathrm{init}}$ sweep), and dynamic \texttt{nav\_sim} evaluation with \texttt{tools/nav\_eskf.py} unmodified.}}
+	\label{tab:v06_fusion_nav}
+	\scriptsize
+	\resizebox{\textwidth}{!}{%
+	\begin{tabular}{@{}lrrrr@{}}
+		\toprule
+		\textbf{Fusion Fault Test ($N=24$, Out-of-Sample)} & \textbf{Arith.\ Mean} & \textbf{Static BLUE} & \textbf{Huber M} & \textbf{Adaptive BLUE (V06)} \\
+		\midrule
+		Accel $+10\;\mathrm{m}g$ RTS Step (\texttt{U47} mode, $\mathrm{m}g$ RMSE) & $0.3038$ & $0.1616$ & $0.2636$ & $\mathbf{0.0209}$ ($14.5\times$) \\
+		Gyro $+1.0\;^{\circ}/\mathrm{s}$ Step Fault ($^{\circ}/\mathrm{s}$ RMSE) & $0.01880$ & $0.01046$ & $0.00408$ & $\mathbf{0.00067}$ ($28.1\times$) \\
+		\midrule
+		\textbf{Hardware Open-Loop \texttt{NavESKF} Config ($120\;\mathrm{s}$)} & \textbf{Anchor 100k ($\mathrm{m}$)} & \textbf{5-Win Med ($\mathrm{m}$)} & \textbf{5-Win Range ($\mathrm{m}$)} & \textbf{Init Sweep (100k, $\mathrm{m}$)} \\
+		\midrule
+		\texttt{1-IMU U54 Uncal} / \texttt{U45 Uncal} ($N=1$) & $331.44 / 323.41$ & $331.44 / 323.41$ & $[165.7, 661.7]$ & $T_{\mathrm{init}}=0.50\;\mathrm{s} \Rightarrow 149.55$ \\
+		\texttt{24-IMU Uncal Quick} (Exact V05 Baseline) & $63.8703$ & $31.32$ & $[6.74, 63.87]$ & $T_{\mathrm{init}}=1.80\;\mathrm{s} \Rightarrow 63.87$ \\
+		\texttt{22-IMU Cal M4 + Temp} (Excl \texttt{U61, U52}) & $64.0337$ & $\mathbf{27.93}$ & $[5.16, 64.03]$ & $T_{\mathrm{init}}=5.00\;\mathrm{s} \Rightarrow 10.61$ \\
+		\texttt{19-IMU Cal M4 + Temp} (Excl 5 Prob) & $54.4312$ & $54.29$ & $[33.68, 58.61]$ & $T_{\mathrm{init}}=10.0\;\mathrm{s} \Rightarrow 5.06$ \\
+		\texttt{24-IMU Cal M4 + ZUPT} (Desktop Mode) & $\mathbf{0.0000}$ & $\mathbf{0.0000}$ & $[0.00, 0.00]$ & $T_{\mathrm{init}}=30.0\;\mathrm{s} \Rightarrow \mathbf{3.75}$ \\
+		\midrule
+		\textbf{Dynamic \texttt{nav\_sim} (\texttt{mixed} / Stress)} & \textbf{1-U45 Uncal} & \textbf{24-Uncal Quick} & \textbf{24-Cal All} & \textbf{19-Cal Excl 5} \\
+		\midrule
+		Nominal \texttt{mixed} Fwd RMSE / Final ($\mathrm{cm}$) & $0.524 / 0.206$ & $0.525 / 0.206$ & $\mathbf{0.188 / 0.014}$ & $0.179 / 0.071$ \\
+		Stress \texttt{mixed} ($+6^\circ\mathrm{C}+$RTS) Fwd ($\mathrm{cm}$) & --- & $0.530$ & $\mathbf{0.252}$ & $0.256$ \\
+		Stress \texttt{glide} ($+6^\circ\mathrm{C}+$RTS) Fwd ($\mathrm{cm}$) & --- & $4.349$ & $\mathbf{2.121}$ & $2.128$ \\
+		\bottomrule
+	\end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\textwidth]{figures/fig_v06_05_navigation_drift_and_attribution.png}
+	\caption[NavKF V06 open-loop drift attribution, multi-window benchmarks, and dynamic simulation.]{\textmd{(A) Horizon growth on \texttt{ride\_0011[100k:112k]} matching cubic $t^3$ scaling vs.\ $0.0000\;\mathrm{m}$ ZUPT floor; (B) 5-window $120\;\mathrm{s}$ distribution showing lowest median ($27.93\;\mathrm{m}$) after removing \texttt{U61, U52}; (C) $40\times$ drift collapse from $0.5 \rightarrow 30\;\mathrm{s}$ initial static averaging; (D) dynamic \texttt{nav\_sim} forward RMSE across \texttt{square}, \texttt{mixed}, and \texttt{glide}.}}
+	\label{fig:v06_nav_drift}
+\end{figure}
+
+%========================================================================================
+% DIAGRAM 10: Open-Loop Strapdown Drift Error Attribution Cascade (t^2 vs t^3 & Init Sweep)
+%========================================================================================
+\begin{figure}[H]
+\centering
+\resizebox{0.98\textwidth}{!}{%
+\begin{tikzpicture}[
+    font=\scriptsize,
+    box/.style={draw=#1!70!black, fill=#1!8, rounded corners=3pt, thick, align=center, inner sep=4pt, minimum height=10mm},
+    sum/.style={draw=black, circle, thick, fill=gray!10, inner sep=2pt, font=\small\bfseries},
+    arr/.style={-{Stealth[length=2.1mm]}, thick, color=#1!75!black}
+]
+\node[box=red, minimum width=37mm] (init) {\textbf{1.\ Init Window Residual}\\Short quick-cal $T_{\mathrm{init}}=1.8\;\mathrm{s}$\\Leaves leveling $\delta\theta_0$ \& $\delta b_{g0}$\\($t^2$ / $t^3$ dominant trigger!)};
+\node[box=orange, above right=4mm and 11mm of init, minimum width=36mm] (t2) {\textbf{Quadratic $t^2$ Channel}\\$\frac{1}{2}(\delta b_a + g\delta\theta_0)t^2$\\$1\;\mathrm{m}g \Rightarrow 68.5\;\mathrm{m}$ ($118.2\;\mathrm{s}$)\\$0.02^\circ\;\text{tilt} \Rightarrow 23.9\;\mathrm{m}$};
+\node[box=purple, below right=4mm and 11mm of init, minimum width=36mm] (t3) {\textbf{Cubic $t^3$ Channel}\\$\frac{1}{6}g\,\delta b_g\,t^3$ (Tilt Growth)\\$1.3\;\mathrm{m}^\circ/\mathrm{s} \Rightarrow 61.2\;\mathrm{m}$\\$5.0\;\mathrm{m}^\circ/\mathrm{s} \Rightarrow 244.6\;\mathrm{m}$};
+\node[sum, right=56mm of init] (plus) {$+$};
+\node[box=gray, right=6mm of plus, minimum width=35mm] (clk) {\textbf{HSI Clock Gain ($+4337\;\mathrm{ppm}$)}\\$t_{\mathrm{scaled}}^2 / t_{\mathrm{scaled}}^3$\\Sub-percent scale factor\\($+0.87\%$ on $t^2$, $+1.3\%$ on $t^3$)};
+\node[box=teal, right=6mm of clk, minimum width=42mm] (meas) {\textbf{\texttt{ride\_0011} Sweep ($120\;\mathrm{s}$)}\\$0.5\;\mathrm{s}\rightarrow 149.5\;\mathrm{m}$ \quad $5\;\mathrm{s}\rightarrow 10.6\;\mathrm{m}$\\$1.8\;\mathrm{s}\rightarrow \mathbf{63.87\;\mathrm{m}}$ \quad $10\;\mathrm{s}\rightarrow 5.06\;\mathrm{m}$\\$30\;\mathrm{s}\rightarrow \mathbf{3.75\;\mathrm{m}}$ \quad \textbf{ZUPT: $0.00\;\mathrm{m}$}};
+
+\draw[arr=red] (init.east) -- ++(4mm,0) |- (t2.west);
+\draw[arr=red] (init.east) -- ++(4mm,0) |- (t3.west);
+\draw[arr=orange] (t2.east) -- ++(4mm,0) |- (plus.north);
+\draw[arr=purple] (t3.east) -- ++(4mm,0) |- (plus.south);
+\draw[arr=black] (plus) -- (clk);
+\draw[arr=teal] (clk) -- (meas);
+
+\node[below=21mm of init.south west, anchor=north west, draw=gray!50, fill=gray!4, rounded corners=2pt, inner sep=3.5pt, font=\tiny, text width=19.8cm, align=center] {%
+    \textbf{Empirical Attribution Proof (\texttt{nav\_v06\_experiments.py}):} Because \texttt{M4} offline calibration leaves uncompensated residual zero-$g$ bias ($\sim +26\;\mathrm{m}g$ common $Z$ due to missing $-Z$ in \texttt{poses.bin}), whereas \texttt{quick\_cal} zeros biases over $T_{\mathrm{init}}$, stretching $T_{\mathrm{init}}$ from $1.8 \rightarrow 30\;\mathrm{s}$ collapses unaided $120\;\mathrm{s}$ drift \textbf{$17.0\times$ ($63.87 \rightarrow 3.75\;\mathrm{m}$)}, confirming initial gyro zeroing + leveling limits open-loop endurance far more than white sensor noise or HSI clock scale.
+};
+\end{tikzpicture}}
+\caption[Physical open-loop strapdown error attribution and calibration-window dependence.]{\textmd{Error-source decomposition of $120\;\mathrm{s}$ unaided \texttt{NavESKF} integration on \texttt{ride\_0011} (\texttt{100k:112k}): separation of quadratic accelerometer/leveling errors, cubic gyroscope zeroing residuals, $+4337\;\mathrm{ppm}$ HSI timebase scaling, and the measured $40\times$ drift reduction ($149.55 \rightarrow 3.75\;\mathrm{m}$) achieved simply by extending the initial static zeroing window from $0.5\;\mathrm{s}$ to $30.0\;\mathrm{s}$.}}
+\label{fig:v06_tikz_error_attr}
+\end{figure}
+
+%----------------------------------------------------------------------------------------
 \section{Verified Capabilities, Physical Limitations, and Pending Calibration Scope}\label{sec:res_limits}
 %----------------------------------------------------------------------------------------
 
@@ -1078,10 +2006,11 @@ To maintain strict boundary separation between demonstrated hardware findings an
 		\toprule
 		\textbf{Subsystem} & \textbf{Verified on Physical Hardware} & \textbf{Simulation-Only / Physically Pending} \\
 		\midrule
-		24-IMU + 8-Mag + STM32 TCP & 1600 Hz DMA ($130\;\mu\mathrm{s}$); 8/8 MMC5633 at 20 Hz; lossless 100.46 Hz v3 TCP (hardened half-open TCP recovery on \texttt{ride\_0016}, 4/4 mock stall/reboot tests) & Full physical 16-pose ellipsoid + spin calibration (\texttt{poses.bin}, \texttt{spin.bin}) \\
-		20-State \texttt{NavESKF} & 90 s real rest drift $\le 0.22\;\mathrm{mm}$; Pi 3 $7.32\;\mathrm{ms}$ mean runtime; 46 Hz vibration filter & Real-world dynamic desk/vehicle accuracy against external ground truth \\
+		24-IMU + 8-Mag + STM32 TCP & 1600 Hz DMA ($130\;\mu\mathrm{s}$); 8/8 MMC5633 at 20 Hz; lossless 100.46 Hz v3 TCP (5.0M frames, 0 CRC/gap); OADEV/PSD/thermal/RTS forensics (\texttt{U61/U52/U47/U45/U65}); guided \texttt{/calib} wizard & Physical 6/12-pose capture (observing missing $-Z$ via \texttt{/calib}); rotary-table gyro scale/cross-axis reference \\
+		20-State \texttt{NavESKF} & Rest ZUPT $\mathbf{0.0000\;m}$; open-loop $120\;\mathrm{s}$ drift reproduced ($63.8703\;\mathrm{m}$) \& cut $40\times$ via $T_{\mathrm{init}}$ ($149.55 \rightarrow 3.75\;\mathrm{m}$); 5-win med $27.93\;\mathrm{m}$ (\texttt{H22}); dynamic \texttt{nav\_sim} $+6^\circ\mathrm{C}$/RTS halved & Real-world dynamic trajectories against surveyed independent UWB/optical ground truth \\
+		Multi-IMU Fusion \& Thermal Comp & Unseen $|a|-g$ RMSE cut $10.7\text{--}25.1\times$ ($58.68 \rightarrow 5.47 / 2.34\;\mathrm{m}g$); frozen \texttt{r13} linear T-comp $-31.7\%\text{--}54.4\%$ on \texttt{r08}; Adaptive BLUE cuts $10\;\mathrm{m}g$ RTS $14.5\times$ ($0.0209\;\mathrm{m}g$) & Online real-time deployment after clean 12-pose affine JSON export \\
 		GNSS GP-02 Vehicle Mode & Serial TX config (5 Hz, 115200 baud) & Outdoor satellite lock, hardware \texttt{TIM2\_CH1} PPS capture, field road ride \\
-		Dual-Anchor UWB PDoA & Pico 4-UART + STM32 \texttt{UART4} bridges; 900\,s vert.\ + 310\,s \texttt{P01}--\texttt{P04} ($39.7\;\mathrm{Hz}$ \texttt{A2} / $1.39\;\mathrm{Hz}$ \texttt{A1} @ \texttt{P04}); 4-pt \texttt{R1} + LOLO; out-of-sample \texttt{P04} \texttt{Y=2.80} WLS $0.155\;\mathrm{m}$ / KF $0.130\;\mathrm{m}$ RMSE & Steep-elevation \texttt{P05} $(0.35, 1.50)\;\mathrm{m}$ \& \texttt{P06} probes ($<-45^{\circ}$), Dataset B hold-out (\texttt{V01}, \texttt{V02}), dynamic Dataset C \\
+		Dual-Anchor UWB PDoA & Pico 4-UART + STM32 \texttt{UART4}; \texttt{P01}--\texttt{P04} ($39.7\;\mathrm{Hz}$ \texttt{A2} / $1.39\;\mathrm{Hz}$ \texttt{A1} @ \texttt{P04}); bimodal $0/\pm 12.95\;\mathrm{ms}$ TDMA audit; offline region-guarded adaptive RMSE $0.103\text{--}0.194\;\mathrm{m}$; hardened Wi-Fi gateway offline build/mock tests & Calibration paused (\texttt{UNCALIBRATED}); steep-elevation \texttt{P05}/\texttt{P06}, untouched \texttt{V01\_HOLD}/\texttt{V02\_HOLD}, Pico BOOTSEL flash \\
 		Clock Synchronization & STM32 HSI ($+4236\text{--}4519\;\mathrm{ppm}$) vs.\ Pico XTAL ($-8.3\text{--}+12.6\;\mathrm{ppm}$) verified across 900\,s + \texttt{P01}--\texttt{P04} & Piecewise alignment validation on dynamic motion for ML labeling \\
 		\bottomrule
 	\end{tabular}
@@ -1106,14 +2035,19 @@ To close the remaining physical gap cleanly once on-site access resumes, a three
 	\item The hardware acquisition architecture scales deterministically across 24 IMUs, 8 magnetometers, GP-02 GNSS, and mobile UWB AT pass-through with zero IMU CRC or sequence errors at 100 Hz.
 	\item Accounting for physical $45.5\text{--}47.5\;\mathrm{Hz}$ common-mode bench vibration and unmodeled mounting tilt reduces simulated desk drift by over two orders of magnitude ($1000.1 \rightarrow 0.6\;\mathrm{mm}$ on 1 m translational tests) while remaining within real-time Raspberry Pi 3 computational limits ($7.32\;\mathrm{ms}$ mean).
 	\item Remote identity isolation, controlled STM32 \texttt{UART4} runtime bridging, hardened half-open TCP recovery (\texttt{field\_recorder.py} on \texttt{ride\_0016}), and horizontal \texttt{P01}--\texttt{P04} experiments validate additive constant-bias range calibration (\texttt{R1}: $+0.219\;\mathrm{m}$ \texttt{A1}, $+0.290\;\mathrm{m}$ \texttt{A2}) across 4-fold Leave-One-Location-Out folds, reject unstable affine scaling (\texttt{R2}), and confirm out-of-sample \texttt{Y=2.80 m} PDoA generalization on unseen \texttt{P04} within $+2.78^{\circ}$ / $-2.89^{\circ}$ ($0.155\;\mathrm{m}$ Robust WLS RMSE, $0.130\;\mathrm{m}$ UWB KF RMSE, $0.402\;\mathrm{m}$ single-anchor \texttt{A2} at $39.7\;\mathrm{Hz}$) while leaving steep-elevation \texttt{P01} ($-53.3^{\circ}$) unresolved pending \texttt{P05}.
+	\item Forensic analysis of the raw UWB captures proved zero serial/USB drops, identified bimodal $0\;\mathrm{ms}$ vs.\ $\pm 12.95\;\mathrm{ms}$ TDMA slot interference ($3\text{--}10\times$ lower scatter on $\pm 12.95\;\mathrm{ms}$), and validated an offline region-guarded adaptive UWB localizer achieving $0.103\text{--}0.194\;\mathrm{m}$ RMSE across \texttt{P01}--\texttt{P04} while blocking phase extrapolation outside the calibrated $Y=2.80\;\mathrm{m}$ slice.
+	\item Complete 24-IMU stationary characterization over $6.352\;\mathrm{h}$ (\texttt{ride\_0011}, $2.287\;\mathrm{M}$ frames) and cold warm-up (\texttt{ride\_0013}, $+12.83^{\circ}\mathrm{C}$) quantified array medians ($\mathrm{ARW}=0.282\;^{\circ}/\sqrt{\mathrm{h}}$, $B_g=7.33\;^{\circ}/\mathrm{h}$, $\mathrm{VRW}=99.4\;\mu g/\sqrt{\mathrm{Hz}}$, $B_a=0.0556\;\mathrm{m}g$), isolated hardware outlier chips (\texttt{U61}, \texttt{U52}, RTS \texttt{U47}) plus the $47.864\;\mathrm{Hz}$ mechanical tone, and demonstrated that out-of-sample covariance-aware BLUE (\texttt{cov\_blue}) achieves $4.79\times$ gyro $\sigma$ reduction and $3.92\times$ accel $\sigma$ reduction at $N=24$ while \texttt{huber\_m} cuts single-chip fault error by $6.4\times$ within $20.5\;\mu\mathrm{s}$/frame. Wait-free subset evaluation inside unmodified \texttt{NavESKF} showed $3.5\times$ simulated path RMSE gains under multi-pose calibration and a $5.2\times$ open-loop rest drift reduction on real hardware.
+	\item Offline V06 systematic error compensation and forensics proved zero SPI stuck bits on \texttt{poses.bin}, separated physical defects across \texttt{U61/U52} (additive Z-stress biases $+427/+196\;\mathrm{m}g$, reduced $<0.26\;\mathrm{m}g$ via \texttt{M4}), \texttt{U47/U45} (stochastic $9.74/2.0\;\mathrm{m}g$ RTS switching), and \texttt{U65} (white ARW $0.490\;^{\circ}/\sqrt{\mathrm{h}}$), confirmed $10.7\text{--}25.1\times$ static gravity-error collapse on unseen \texttt{ride\_0011}, halved unseen $+5^{\circ}\mathrm{C}$ gyroscope drift via session-disjoint linear thermal compensation ($91.2 \rightarrow 46.9\;\mathrm{m}^{\circ}/\mathrm{s}$), suppressed $10\;\mathrm{m}g$ RTS faults $14.5\times$ ($0.0209\;\mathrm{m}g$) using 4-tier Adaptive Covariance BLUE, and traced open-loop $120\;\mathrm{s}$ hardware drift primarily to initial $t^3$/$t^2$ zeroing uncertainty ($149.55 \rightarrow 3.75\;\mathrm{m}$ across $T_{\mathrm{init}} = 0.5\text{--}30\;\mathrm{s}$) rather than sensor noise or $+4337\;\mathrm{ppm}$ HSI scaling.
 \end{itemize}
 
 \section{Recommendations for Future Work}\label{sec:conc_future}
 \begin{itemize}
-	\item Wait for manual robot relocation to \texttt{P05} $= (0.35, 1.50, 0.08)\;\mathrm{m}$ followed by \texttt{P06} $= (1.65, 1.50, 0.08)\;\mathrm{m}$ to characterize steep-elevation PDoA behavior, enforce $\le 25\text{--}50\;\mathrm{ms}$ pairing skew or asynchronous filters for dynamic runs, and validate finalized fits against reserved \texttt{Dataset B} hold-out fiducials (\texttt{V01\_HOLD}, \texttt{V02\_HOLD}) and dynamic \texttt{Dataset C} before enabling calibrated UWB world fixes for ESKF and ML evaluation.
+	\item Keep UWB marked \texttt{UNCALIBRATED} until manual robot relocation confirms surveyed coordinates at \texttt{P05} $= (0.35, 1.50, 0.08)\;\mathrm{m}$ and \texttt{P06} $= (1.65, 1.50, 0.08)\;\mathrm{m}$, then validate finalized fits against untouched \texttt{Dataset B} hold-outs (\texttt{V01\_HOLD}, \texttt{V02\_HOLD}) and dynamic \texttt{Dataset C} before enabling global UWB reference positioning.
+	\item Do \textbf{not} train position/odometry machine-learning models solely on stationary rides (\texttt{ride\_0011}/\texttt{ride\_0013}); reserve stationary datasets for noise modeling, thermal drift regression, and ZUPT thresholding, and train dynamic ML models only on genuinely moving \texttt{Dataset C} with synchronized independent UWB truth.
 	\item Quantify multipath outlier causes behind residual asymmetric negative range tails ($\approx 16\text{--}19\% > 3\cdot\mathrm{MAD}$) and validate MAD/Huber outlier gating in \texttt{method\_d\_joint\_wls} across out-of-sample positions.
 	\item Implement piecewise-linear synchronization or transition STM32 clocking to an external crystal (HSE) / hardware PPS edge to achieve sub-millisecond multi-modal timestamp alignment.
-	\item Evaluate custom DW3000 TDMA scheduling beyond the stock \texttt{AncID <= 1} two-anchor limit if 3+ anchor coverage is required for larger indoor rooms, and validate the offline-built Pico W Wi-Fi TCP gateway (\texttt{:5201}) when physical BOOTSEL recovery is available.
+	\item Evaluate custom DW3000 TDMA scheduling beyond the stock \texttt{AncID <= 1} two-anchor limit if 3+ anchor coverage is required for larger indoor rooms, and flash/bench-test the hardened Pico W Wi-Fi TCP gateway (\texttt{:5201}, \texttt{v1.0.1}) only during a physical window with BOOTSEL/SWD recovery access.
+	\item Execute the guided physical multi-orientation protocol via the dashboard \texttt{/calib} wizard (beginning flat chips-up \texttt{POS\_Z\_POS}, followed strictly by inverted \texttt{NEG\_Z\_POS} on corner standoffs to remove the $+26\;\mathrm{m}g$ common-$Z$ coupling, and optional $45^{\circ}$ wedge poses for well-conditioned 9-parameter affine identification at $\mathrm{cond} = 13.86$), alongside precision rotary-table experiments for absolute gyroscope scale factor and cross-axis calibration.
 \end{itemize}
 
 \bibliographystyle{apaturk}

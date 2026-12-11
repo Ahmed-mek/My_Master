@@ -1,0 +1,133 @@
+% Standalone English experimental results sections for NavKF Multi-IMU Research Phase
+% (Phases 1-6: UWB Reliability Forensics, Wi-Fi Gateway Hardening, Complete 24-IMU Characterization,
+% Multi-IMU Fusion Scaling, NavESKF Subset Comparison, and Paused Validation Plan).
+
+%----------------------------------------------------------------------------------------
+\section{UWB Reliability Forensics, Adaptive Localization, and Wireless Gateway Hardening}\label{sec:res_uwb_adaptive}
+%----------------------------------------------------------------------------------------
+
+Following the \texttt{P04} campaign, physical UWB calibration was paused in the \texttt{UNCALIBRATED} state while forensic analysis of \texttt{Audit\_Vert\_900s} and \texttt{P01}--\texttt{P04} raw captures explained the severe location-dependent availability asymmetry (\texttt{A1} dropping to $1.388\;\mathrm{Hz}$ at symmetric \texttt{P04} while \texttt{A2} sustained $39.695\;\mathrm{Hz}$):
+\begin{enumerate}
+	\item \textbf{Zero Serial/USB Transport Drops:} Across all raw recordings, Pico \texttt{UART0}/\texttt{UART1}/PIO and USB CDC suffered zero framing, overrun, drop, or Tag $R$-counter gaps, with $O=0$ and $V=\texttt{0xc000}$ uniformly. Across $4.5\;\mathrm{s}$ RF outages on \texttt{A1} at \texttt{P04}, the difference $(\Delta T_{\mathrm{dev}} - \Delta t_{\mathrm{pico}})$ stayed within $[-1.036, +1.103]\;\mathrm{ms}$, proving the \texttt{A1} radio MCU remained powered and clock-locked while air-interface exchanges failed locally.
+	\item \textbf{Bimodal $25\;\mathrm{ms}$ TDMA Half-Superframe Interference:} Inspecting \texttt{A1}--\texttt{A2} reception offsets revealed two discrete TDMA timing states (\figurename~\ref{fig:v05_uwb_adaptive}): co-timed $0\;\mathrm{ms}$ pairs ($|\mathrm{skew}| \le 2.5\;\mathrm{ms}$) and half-superframe $\pm 12.95\;\mathrm{ms}$ pairs. Across \texttt{P01}, \texttt{P02}, and \texttt{P04}, co-timed $0\;\mathrm{ms}$ pairs exhibit $3\text{--}10\times$ larger slant-range standard deviation than $\pm 12.95\;\mathrm{ms}$ pairs (\texttt{P01 A1}: $0.324\;\mathrm{m}$ vs.\ $0.052\;\mathrm{m}$; \texttt{P02 A1/A2}: $0.182/0.430\;\mathrm{m}$ vs.\ $0.055/0.059\;\mathrm{m}$; \texttt{P04 A1/A2}: $0.345/0.291\;\mathrm{m}$ vs.\ $0.034/0.127\;\mathrm{m}$). Tightening pairing tolerance below $10\;\mathrm{ms}$ therefore rejected clean half-slot frames, whereas a $30\;\mathrm{ms}$ window preserves both slots while rejecting $174\text{--}226\;\mathrm{ms}$ stale frames.
+\end{enumerate}
+
+To exploit both TDMA slots while preventing unvalidated phase extrapolation, an independent adaptive UWB-only localizer (\texttt{tools/uwb\_adaptive.py}) was implemented and verified offline with zero INS coupling. The pipeline enforces \texttt{ValidatedPhaseRegion} boundaries ($Y \in [2.20, 3.50]\;\mathrm{m}$, $\mathrm{el} \ge -42.0^{\circ}$, $|\cos\beta| \le 0.60$), arbitrates across \texttt{DUAL\_JOINT\_WLS}, region-guarded \texttt{SINGLE\_ANCHOR\_PHASE}, \texttt{DUAL\_RANGE\_BILAT} (refusing phase at steep-elevation \texttt{P01}), and an independent constant-velocity Kalman filter (\texttt{PREDICTION\_ONLY}, \texttt{STALE}, \texttt{INVALID}, \texttt{UNCALIBRATED}). As reported in \tablename~\ref{tab:uwb_adaptive_eval} and \figurename~\ref{fig:v05_uwb_adaptive}, offline adaptive RMSE improves from $1.3413 \rightarrow \mathbf{0.1722\;\mathrm{m}}$ at \texttt{P01}, $0.5032 \rightarrow \mathbf{0.1301\;\mathrm{m}}$ ($71.655\;\mathrm{Hz}$) at \texttt{P02}, $0.5615 \rightarrow \mathbf{0.1942\;\mathrm{m}}$ ($12.397\;\mathrm{Hz}$) at \texttt{P03}, and $0.4028 \rightarrow \mathbf{0.1030\;\mathrm{m}}$ ($R_{95} = 0.1825\;\mathrm{m}$, $39.911\;\mathrm{Hz}$ valid rate via $11,718$ \texttt{SINGLE\_ANCHOR\_PHASE A2} fallbacks) at \texttt{P04}.
+
+Concurrently, the offline Pico~W Wi-Fi TCP gateway (\texttt{uwb\_wifi\_gateway.c} v1.0.1, protocol v2; compiled offline as \texttt{navkf\_pico\_uwb\_wifi.elf}, $387,440\;\mathrm{B}$ text, not flashed over USB) and host receiver (\texttt{uwb\_receiver.py}) were hardened with \texttt{CRC-16/CCITT-FALSE} envelopes, monotonic \texttt{net\_seq}, \texttt{pico\_tx\_us}, \texttt{PING [token]} RTT echo, \texttt{TCP\_NODELAY}/\texttt{SO\_KEEPALIVE}, $5\;\mathrm{s}$ stall teardown, $2\text{--}15\;\mathrm{s}$ reconnect backoff, and non-blocking USB-stall decoupling, passing mock-server EOF, half-open stall, corruption, and sequence-gap unit tests (\texttt{test\_uwb\_wifi\_gateway.py}).
+
+\begin{table}[H]
+	\centering
+	\caption[Offline adaptive UWB localizer vs.\ naive WLS across P01--P04.]{\textmd{Offline evaluation of region-guarded adaptive UWB arbitration across \texttt{P01}--\texttt{P04} without INS coupling ($310\;\mathrm{s}$ each; \texttt{P01} blocks unvalidated phase automatically).}}
+	\label{tab:uwb_adaptive_eval}
+	\scriptsize
+	\resizebox{\textwidth}{!}{%
+	\begin{tabular}{@{}llrrrrr@{}}
+		\toprule
+		\textbf{Location} & \textbf{Phase Region Guard} & \textbf{Naive WLS RMSE} & \textbf{Adaptive + KF RMSE} & \textbf{Valid $R_{95}$} & \textbf{Valid Rate} & \textbf{Primary Fallback Modes} \\
+		\midrule
+		\texttt{P01} $(1.067, 1.296)$ & Blocked ($\mathrm{el} < -42^{\circ}$) & $1.3413\;\mathrm{m}$ & $\mathbf{0.1722\;\mathrm{m}}$ & $0.2924\;\mathrm{m}$ & $24.888\;\mathrm{Hz}$ & \texttt{DUAL\_RANGE\_BILAT} ($7,712$) + \texttt{PRED} ($7,471$) \\
+		\texttt{P02} $(0.200, 2.800)$ & Validated ($Y=2.80\;\mathrm{m}$) & $0.5032\;\mathrm{m}$ & $\mathbf{0.1301\;\mathrm{m}}$ & $0.1685\;\mathrm{m}$ & $71.655\;\mathrm{Hz}$ & \texttt{DUAL\_JOINT\_WLS} ($19,340$) + \texttt{SAP} ($2,084$) \\
+		\texttt{P03} $(1.800, 2.800)$ & Validated ($Y=2.80\;\mathrm{m}$) & $0.5615\;\mathrm{m}$ & $\mathbf{0.1942\;\mathrm{m}}$ & $0.3426\;\mathrm{m}$ & $12.397\;\mathrm{Hz}$ & \texttt{SINGLE\_ANCHOR\_PHASE} ($3,116$) + \texttt{WLS} ($679$) \\
+		\texttt{P04} $(1.000, 2.800)$ & Validated ($Y=2.80\;\mathrm{m}$) & $0.4028\;\mathrm{m}$ & $\mathbf{0.1030\;\mathrm{m}}$ & $0.1825\;\mathrm{m}$ & $39.911\;\mathrm{Hz}$ & \texttt{SINGLE\_ANCHOR\_PHASE A2} ($11,718$) + \texttt{WLS} ($650$) \\
+		\bottomrule
+	\end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\textwidth]{figures/fig_v05_uwb_reliability_adaptive.png}
+	\caption[UWB reliability forensics, bimodal TDMA slots, and adaptive localizer RMSE.]{\textmd{Top left: Location-dependent update rates with zero serial/USB transport drops. Top right: Bimodal range standard deviation showing $3\text{--}10\times$ lower scatter on $\pm 12.95\;\mathrm{ms}$ half-slots than co-timed $0\;\mathrm{ms}$ slots. Bottom: Adaptive event mode composition and RMSE reduction vs.\ unchecked naive WLS across \texttt{P01}--\texttt{P04}.}}
+	\label{fig:v05_uwb_adaptive}
+\end{figure}
+
+%----------------------------------------------------------------------------------------
+\section{Complete 24-IMU Stationary Characterization and Multi-IMU Sensor Fusion}\label{sec:res_imu24_fusion}
+%----------------------------------------------------------------------------------------
+
+\subsection{Multi-Hour Dataset Integrity, Stationarity Audit, and Full-Scale Quantization}
+
+Four hardware IMU captures totaling $5,005,571$ binary frames passed 100\% \texttt{CRC-16}, sequence continuity, and $24/24$-sensor validity (\texttt{0xffffff}): primary $6.352\;\mathrm{h}$ stationary \texttt{ride\_0011} ($2,286,620$ v3 frames, $\pm 16\,g / \pm 1000^{\circ}/\mathrm{s}$, \texttt{800 Hz -> 100 Hz} poll, $0$ non-stationary $1\;\mathrm{s}$ blocks, isothermal window $0.17\text{--}6.00\;\mathrm{h}$ within $29.52\text{--}29.96^{\circ}\mathrm{C}$ array mean despite a steady $27.16\text{--}31.69^{\circ}\mathrm{C}$ inter-chip PCB gradient, TIM2 $\Delta t_{\mathrm{us}}$ $[p_1, p_{50}, p_{99}] = [9985, 10000, 10015]\;\mu\mathrm{s}$), $5.031\;\mathrm{h}$ \texttt{ride\_0013} ($1,811,303$ frames, containing $55$ motion blocks for $t \ge 7769\;\mathrm{s}$ and an initial $2.157\;\mathrm{h}$ stationary cold-start warm-up from $19.31 \rightarrow 32.14^{\circ}\mathrm{C}$), $2.505\;\mathrm{h}$ \texttt{ride\_0008} ($901,625$ frames, $18$ brief motion blocks at $4783\text{--}7196\;\mathrm{s}$, clean pre-bump $1.327\;\mathrm{h}$), and $60.22\;\mathrm{s}$ \texttt{rest.bin} ($6,023$ v2 frames at $\pm 4\,g / \pm 500^{\circ}/\mathrm{s}$, \figurename~\ref{fig:v05_imu_ts_adev}). Comparing stationary sample standard deviations on \texttt{ride\_0011} ($\pm 16\,g / \pm 1000^{\circ}/\mathrm{s}$) vs.\ \texttt{rest.bin} ($\pm 4\,g / \pm 500^{\circ}/\mathrm{s}$) yielded near-unity ratios ($1.026\times$ accel: $0.009495$ vs.\ $0.009258\;\mathrm{m/s}^2$; $0.967\times$ gyro: $0.04649$ vs.\ $0.04807^{\circ}/\mathrm{s}$), proving static 100\,Hz rest variance is dominated by MEMS thermal/DLPF noise rather than theoretical 1-LSB quantization floors ($0.001382$ vs.\ $0.000346\;\mathrm{m/s}^2$).
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\textwidth]{figures/fig_v05_imu_01_ts_temp.png}
+	\caption[Multi-hour temperature evolution and stationary bias stability on ride\_0011 and ride\_0013.]{\textmd{Top: Die-temperature evolution comparing isothermal \texttt{ride\_0011} ($0.17\text{--}6.00\;\mathrm{h}$) with cold-start \texttt{ride\_0013} ($+12.83^{\circ}\mathrm{C}$ span). Middle/Bottom: 1\,s gyroscope $Z$ and accelerometer $Z$ drift envelopes ($5\text{th}\text{--}95\text{th}$ percentile across 24 IMUs) on \texttt{ride\_0011}.}}
+	\label{fig:v05_imu_ts_adev}
+\end{figure}
+
+\subsection{Overlapping Allan Deviation, PSD Resonance, Correlation Structure, and Thermal Drift}
+
+Vectorized overlapping Allan deviation across all $144$ sensor channels over $\tau \in [0.01, 4573]\;\mathrm{s}$ on \texttt{ride\_0011} and Welch PSD (\figurename~\ref{fig:v05_imu_adev_psd}) quantify the complete 24-chip stochastic noise profile:
+\begin{itemize}
+	\item \textbf{Gyroscope ARW \& BI:} Fitting $-1/2$ slope across $\tau \in [0.06, 0.80]\;\mathrm{s}$ (beyond $25\;\mathrm{Hz}$ DLPF autocorrelation) gives $[\min, \mathrm{med}, \max]$ $\mathrm{ARW} = [0.2506, \mathbf{0.2821}, 0.5036]\;^{\circ}/\sqrt{\mathrm{h}}$ and Bias Instability $B_g = [4.289, \mathbf{7.330}, 14.844]\;^{\circ}/\mathrm{h}$ (differential chip-minus-mean $\mathrm{Gz}$ hits $4.447\;^{\circ}/\mathrm{h}$). A bimodal chip split appears: \texttt{U47, U49, U51, U58, U65, U66} exhibit $0.446\text{--}0.504\;^{\circ}/\sqrt{\mathrm{h}}$ vs.\ $0.251\text{--}0.290\;^{\circ}/\sqrt{\mathrm{h}}$ on the remaining 18 IMUs.
+	\item \textbf{Accelerometer VRW, BI, \& Hardware Outliers:} Equivalent $\mathrm{VRW} = [87.62, \mathbf{99.37}, 158.92]\;\mu g/\sqrt{\mathrm{Hz}}$ and $B_a = [0.0425, \mathbf{0.0556}, 0.2270]\;\mathrm{m}g$. Hardware telemetry independently confirms the two gross static-offset accelerometers (\texttt{R5C1/U61}: $\|\mathbf{a}\|=14.8405\;\mathrm{m/s}^2$, $\sigma_{a,z}=0.0600\;\mathrm{m/s}^2$; \texttt{R2C4/U52}: $\|\mathbf{a}\|=12.1674\;\mathrm{m/s}^2$) plus a Random Telegraph Signal (RTS) Lorentzian hump on \texttt{R1C3/U47} ($B_a = 0.2270\;\mathrm{m}g$, $\sim 0.9\;\mathrm{m}g$ at $\tau \approx 30\;\mathrm{s}$).
+	\item \textbf{PSD \& Structural Vibration Tone:} Flat noise plateaus over $2\text{--}12\;\mathrm{Hz}$ reach $88.63\;\mu g/\sqrt{\mathrm{Hz}}$ and $5.888\;\mathrm{m}^{\circ}/\mathrm{s}/\sqrt{\mathrm{Hz}}$, accompanied by a vertical structural/fan resonance peak at \textbf{$47.864\;\mathrm{Hz}$} ($220.23\;\mu g/\sqrt{\mathrm{Hz}}$ on $A_z$).
+	\item \textbf{High-Frequency Independence vs.\ Low-Frequency Thermal/Tilt Coupling (\figurename~\ref{fig:v05_imu_corr_temp}):} Over $2.10\;\mathrm{M}$ isothermal samples, high-pass ($>0.5\;\mathrm{Hz}$) off-diagonal correlations are negligible on lateral/gyro axes ($a_x +0.00074$, $a_y +0.00022$, $g_x -0.00167$, $g_y +0.00185$, $g_z +0.00045$; PCA$_1 = 4.20\text{--}5.73\%$ vs.\ isotropic $4.17\%$), while $a_z$ shows uniform mechanical vertical coupling ($\bar{\rho}_{\mathrm{off}} = +0.01139$; identical $+0.01139$ on same-bus vs.\ cross-bus pairs, ruling out SPI crosstalk). Conversely, $10\;\mathrm{s}$ slow averages exhibit $\bar{\rho}_{\mathrm{off}} = +0.9911$ ($a_x$, PCA$_1 = 99.16\%$) and $+0.9794$ ($a_y$) from sub-$0.05^{\circ}$ desk thermal tilt, plus a signed checkerboard on $g_z$ ($\bar{\rho}_{\mathrm{off}} = -0.019$, $\max +0.976$, PCA$_1 = 62.3\%$) driven by opposing per-chip thermal slopes responding to room temperature.
+	\item \textbf{Cold-Start Thermal Slopes & Alignment Caveat (\figurename~\ref{fig:v05_imu_corr_temp}, \figurename~\ref{fig:v05_imu_rank}):} Regression on \texttt{ride\_0013} ($19.31 \rightarrow 32.14^{\circ}\mathrm{C}$) yields median $|dk_g/dT| = [57.63, 50.78, 43.86]\;(^{\circ}/\mathrm{h})/^{\circ}\mathrm{C}$ (cross-checked on \texttt{ride\_0008}: $[35.57, 49.09, 40.82]\;(^{\circ}/\mathrm{h})/^{\circ}\mathrm{C}$) and $|dk_a/dT| = [0.858, 0.038, 0.516]\;\mathrm{m}g/^{\circ}\mathrm{C}$. Crucially, while \texttt{U54}, \texttt{U50}, and \texttt{U60} rank top-3 in stationary noise, \texttt{U50} exhibits $1.052^{\circ}$ gravity misalignment (array median $0.451^{\circ}$, max $1.931^{\circ}$), confirming stationary rank does not guarantee dynamic calibration fidelity.
+\end{itemize}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.49\textwidth]{figures/fig_v05_imu_02_per_sensor_adev_bi_arw.png}\hfill
+	\includegraphics[width=0.49\textwidth]{figures/fig_v05_imu_03_psd_vibration.png}
+	\caption[All 24-IMU OADEV curves, ARW/BI bars, and Welch PSD floors.]{\textmd{Left: 24-IMU Overlapping Allan Deviation curves ($\tau = 0.01\text{--}4573\;\mathrm{s}$) and per-chip $B_a$ / $\mathrm{ARW}$ distributions showing the bimodal ARW split and \texttt{U47} RTS hump. Right: Welch ASD comparing \texttt{ride\_0011} ($\pm 16\,g / \pm 1000^{\circ}/\mathrm{s}$) vs.\ \texttt{rest.bin} ($\pm 4\,g / \pm 500^{\circ}/\mathrm{s}$), datasheet floors, and the $47.864\;\mathrm{Hz}$ vertical resonance.}}
+	\label{fig:v05_imu_adev_psd}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.49\textwidth]{figures/fig_v05_imu_04_corr_matrix_24x24.png}\hfill
+	\includegraphics[width=0.49\textwidth]{figures/fig_v05_imu_05_temp_dependence.png}
+	\caption[24x24 correlation structure and cold-start thermal drift sensitivity.]{\textmd{Left: Isothermal $24\times 24$ correlation structure ($>0.5\;\mathrm{Hz}$ broadband near-independence vs.\ $10\;\mathrm{s}$ signed thermal checkerboard on $G_z$, PCA$_1 = 62.3\%$). Right: \texttt{ride\_0013} cold warm-up gyro drift curves ($19.3\text{--}32.1^{\circ}\mathrm{C}$) and per-chip linear thermal slopes ($\partial G_z/\partial T$ mixed-sign, $\partial A_z/\partial T$ uniformly negative).}}
+	\label{fig:v05_imu_corr_temp}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.92\textwidth]{figures/fig_v05_imu_06_best_worst_ranking.png}
+	\caption[Spatial 4x6 PCB grid map of ARW, BI, and VRW across the 24-IMU array.]{\textmd{Spatial $4\times 6$ array map of stationary Gyro $\mathrm{ARW}$, Gyro $B_g$, and Accel $\mathrm{VRW}$ across buses \texttt{B1}--\texttt{B6} and rows \texttt{C1}--\texttt{C4}. Stationary noise ranking reflects rest repeatability only and does not predict dynamic scale/misalignment accuracy.}}
+	\label{fig:v05_imu_rank}
+\end{figure}
+
+\subsection{Out-of-Sample Multi-IMU Fusion Scaling ($N=1\text{--}24$) and \texttt{NavESKF} Subset Benchmarks}
+
+Splitting isothermal \texttt{ride\_0011} ($0.17\text{--}6.00\;\mathrm{h}$) strictly 50/50 chronologically ($2.92\;\mathrm{h}$ variance/covariance training, $2.92\;\mathrm{h}$ out-of-sample evaluation) across $N \in \{1, 2, 4, 6, 8, 12, 16, 24\}$ ($24$ chips at $N=1$; $16$ geometric+random subsets for $N=2\text{--}16$) quantifies empirical noise scaling against $\sigma_N = \sigma_1\sqrt{(1-\rho_{\mathrm{eff}})/N + \rho_{\mathrm{eff}}}$ (\tablename~\ref{tab:imu_fusion_scaling} and \figurename~\ref{fig:v05_imu_fusion}).
+On $G_z$, unweighted arithmetic averaging scales near the ideal $\sqrt{24} = 4.899\times$ limit ($4.58\times$ on $100\;\mathrm{Hz}$ $\sigma$, $4.25\times$ on $\mathrm{ARW}$), while regularized out-of-sample covariance-aware BLUE (\texttt{cov\_blue}) reaches $4.79\times$ ($0.00902^{\circ}/\mathrm{s}$) and $4.60\times$ ($0.0639\;^{\circ}/\sqrt{\mathrm{h}}$). On $A_z$, unweighted averaging is disrupted whenever subsets include \texttt{U47}/\texttt{U61} ($2.63\times$ $\sigma$, $1.18\times$ $B_a$), whereas \texttt{cov\_blue} downweights noisy/RTS chips to achieve $3.92\times$ $\sigma$ reduction ($0.1689\;\mathrm{m}g$) and $2.15\times$ $B_a$ reduction ($0.0320\;\mathrm{m}g$). Under an injected $+1.0^{\circ}/\mathrm{s}$ single-chip fault (20\% duty cycle at $N=24$), \texttt{huber\_m} suppresses fused RMSE to $0.00292^{\circ}/\mathrm{s}$ ($6.4\times$ below arithmetic mean $0.01863^{\circ}/\mathrm{s}$) while requiring only $20.53\;\mu\mathrm{s}$ per frame in pure Python ($0.21\%$ of the $10\;\mathrm{ms}$ period). Temporal Kalman smoothing (\texttt{kalman\_slow\_rw}) lowers static $\sigma$ further ($0.00131^{\circ}/\mathrm{s}$, $0.1097\;\mathrm{m}g$) via reduced effective noise bandwidth ($\mathrm{ENBW} \ll 50\;\mathrm{Hz}$), so it is separated strictly from wideband spatial combiners.
+
+Evaluating unmodified production \texttt{NavESKF} via subset bitmasking (\texttt{tools/nav\_experiment\_harness.py}, \figurename~\ref{fig:v05_nav_subsets}) confirms translating static gains into dynamic trajectories depends critically on calibration completeness: with multi-pose calibration (\texttt{nav\_calib.py}), dynamic forward path RMSE drops $3.55\times$ on \texttt{square} ($3.83 \rightarrow \mathbf{1.08\;\mathrm{mm}}$) and $3.50\times$ on \texttt{mixed} ($6.58 \rightarrow \mathbf{1.88\;\mathrm{mm}}$, $0.14\;\mathrm{mm}$ final error) from $N=1$ to $N=24$. Without multi-pose calibration (\texttt{quick\_cal}), selecting bad-offset \texttt{IMU 4} yields $19.14\;\mathrm{m}$ (\texttt{mixed}) and $7.16\;\mathrm{m}$ (\texttt{square}) divergence at $N=1$ and $11.35\;\mathrm{m}$ at $N=4$ before array voting isolates outliers at $N \ge 16$ ($4.43\;\mathrm{mm}$ at $N=24$); on low-ZUPT \texttt{glide}, RMSE saturates at $3.25\text{--}3.77\;\mathrm{cm}$ from shared calibration residuals rather than white noise. On real $120\;\mathrm{s}$ \texttt{ride\_0011} hardware replay, ZUPT holds drift $\le 2.05\;\mathrm{mm}$ ($0.00\;\mathrm{m}$ for $N \ge 4$), whereas unaided open-loop strapdown drift falls $5.2\times$ from $331.44\;\mathrm{m}$ ($N=1$ \texttt{U54}) to $63.87\;\mathrm{m}$ ($N=24$, $22$ healthy) at $0.35\text{--}0.92\;\mathrm{ms/frame}$.
+
+\begin{table}[H]
+	\centering
+	\caption[Out-of-sample multi-IMU fusion noise scaling vs.\ correlated theoretical model.]{\textmd{Held-out $2.92\;\mathrm{h}$ scaling medians across subset sizes $N=1\text{--}24$ on isothermal \texttt{ride\_0011} (Arithmetic Mean / Covariance BLUE).}}
+	\label{tab:imu_fusion_scaling}
+	\scriptsize
+	\resizebox{\textwidth}{!}{%
+	\begin{tabular}{@{}lrrrrrrr@{}}
+		\toprule
+		\textbf{Metric} & \textbf{$N=1$} & \textbf{$N=4$ (Mean / BLUE)} & \textbf{$N=8$ (Mean / BLUE)} & \textbf{$N=16$ (Mean / BLUE)} & \textbf{$N=24$ (Mean / BLUE)} & \textbf{Gain $1\rightarrow 24$} & \textbf{Fit $\rho_{\mathrm{eff}}$} \\
+		\midrule
+		$G_z$ $100\;\mathrm{Hz}$ $\sigma$ ($^{\circ}/\mathrm{s}$) & $0.04324$ & $0.02234 / 0.02141$ & $0.01627 / 0.01545$ & $0.01143 / 0.01089$ & $0.00944 / \mathbf{0.00902}$ & $4.58\times$ ($4.79\times$) & $0.020$ \\
+		$G_z$ $\mathrm{ARW}$ ($^{\circ}/\sqrt{\mathrm{h}}$) & $0.2940$ & $0.1689 / 0.1593$ & $0.1263 / 0.1125$ & $0.0851 / 0.0782$ & $0.0692 / \mathbf{0.0639}$ & $4.25\times$ ($4.60\times$) & $0.050$ \\
+		$G_z$ $B_g$ ($^{\circ}/\mathrm{h}$) & $5.50$ & $3.87 / 3.85$ & $2.97 / 2.75$ & $2.37 / 2.08$ & $2.04 / \mathbf{1.86}$ & $2.70\times$ ($2.96\times$) & $0.165$ \\
+		$A_z$ $100\;\mathrm{Hz}$ $\sigma$ ($\mathrm{m}g$) & $0.6617$ & $0.4346 / 0.3707$ & $0.3530 / 0.2800$ & $0.3426 / 0.2020$ & $0.2518 / \mathbf{0.1689}$ & $2.63\times$ ($3.92\times$) & $0.154$ \\
+		$A_z$ $\mathrm{VRW}$ ($\mu g/\sqrt{\mathrm{Hz}}$) & $115.3$ & $62.1 / 66.2$ & $48.7 / 47.1$ & $38.9 / 33.2$ & $30.8 / \mathbf{27.3}$ & $3.75\times$ ($4.22\times$) & $0.048$ \\
+		$A_z$ $B_a$ ($\mathrm{m}g$) & $0.0687$ & $0.0614 / 0.0554$ & $0.0682 / 0.0475$ & $0.0747 / 0.0350$ & $0.0584 / \mathbf{0.0320}$ & $1.18\times$ ($2.15\times$) & $0.883$ \\
+		\bottomrule
+	\end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.49\textwidth]{figures/fig_v05_imu_07_scaling_vs_sqrtN.png}\hfill
+	\includegraphics[width=0.49\textwidth]{figures/fig_v05_imu_08_fusion_methods_comparison.png}
+	\caption[Multi-IMU noise scaling vs.\ 1/sqrt(N) and estimator trade-offs.]{\textmd{Left: Empirical fusion scaling vs.\ ideal $\sigma_1/\sqrt{N}$ and correlated asymptotes across $N=1\text{--}24$ (\texttt{cov\_blue} eliminates subset spikes from \texttt{U47}/\texttt{U61}). Right: $N=24$ aggregator comparison, $+1.0^{\circ}/\mathrm{s}$ single-chip fault injection RMSE, and pure-Python host CPU cost ($\le 20.5\;\mu\mathrm{s}$).}}
+	\label{fig:v05_imu_fusion}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\textwidth]{figures/fig_v05_nav_09_eskf_subset_comparison.png}
+	\caption[Unmodified NavESKF dynamic simulation and 120 s hardware subset benchmark.]{\textmd{Left: Unmodified \texttt{NavESKF} forward RMSE on \texttt{square}, \texttt{mixed}, and \texttt{glide\_low\_zupt} across $N=1\text{--}24$. Center: Calibration and full-scale comparison on \texttt{mixed} (log scale showing bias-only divergence at $N=4\text{--}8$ when bad IMUs enter the subset). Right: Real $120\;\mathrm{s}$ \texttt{ride\_0011} unaided open-loop drift reduction ($331.44 \rightarrow 63.87\;\mathrm{m}$).}}
+	\label{fig:v05_nav_subsets}
+\end{figure}

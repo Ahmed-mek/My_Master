@@ -1,0 +1,63 @@
+\relax 
+\@writefile{toc}{\contentsline {section}{\numberline {1}Engineering Architecture \& Methods Diagrams}{3}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces NavKF complete embedded, transport, and decoupled localization architecture.}}{3}{}\protected@file@percent }
+\newlabel{fig:v06_tikz_sysarch}{{1}{3}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces GyroUpCard V9.0 24-IMU PCB coordinate convention, electrical matrix, and anomalous IC locations.}}{3}{}\protected@file@percent }
+\newlabel{fig:v06_tikz_pcb}{{2}{3}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Guided six-position physical placement fixtures and stationarity gate.}}{4}{}\protected@file@percent }
+\newlabel{fig:v06_tikz_sixpos}{{3}{4}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Multi-IMU forward measurement model, inverse calibration, and centroid lever-arm transport pipeline.}}{4}{}\protected@file@percent }
+\newlabel{fig:v06_tikz_accel_model}{{4}{4}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Physical root-cause classification of problematic IMUs U61, U52, U47, U45, and U65.}}{4}{}\protected@file@percent }
+\newlabel{fig:v06_tikz_outlier_physics}{{5}{4}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Sphere coverage geometry governing ellipsoid identifiability and Jacobian conditioning.}}{5}{}\protected@file@percent }
+\newlabel{fig:v06_tikz_identifiability}{{6}{5}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Empirical gyroscope bias validity horizon under isothermal settled and thermal warm-up conditions.}}{5}{}\protected@file@percent }
+\newlabel{fig:v06_tikz_gyro_horizon}{{7}{5}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces Strict session-disjoint thermal validation architecture isolating true chip drift from floor tilts.}}{6}{}\protected@file@percent }
+\newlabel{fig:v06_tikz_temp_split}{{8}{6}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces V06 Fault-Aware Adaptive Covariance BLUE estimator and 4-tier RTS burst gating.}}{6}{}\protected@file@percent }
+\newlabel{fig:v06_tikz_adaptive_blue}{{9}{6}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces Physical open-loop strapdown error attribution and calibration-window dependence.}}{6}{}\protected@file@percent }
+\newlabel{fig:v06_tikz_error_attr}{{10}{6}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {11}{\ignorespaces Independent UWB anchor-tag physical geometry and validated calibration boundaries.}}{7}{}\protected@file@percent }
+\newlabel{fig:v06_tikz_uwb_geom}{{11}{7}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {12}{\ignorespaces Adaptive UWB arbitration state machine enforcing phase boundaries and INS independence.}}{7}{}\protected@file@percent }
+\newlabel{fig:v06_tikz_uwb_fsm}{{12}{7}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {13}{\ignorespaces Hardened Pico W Wi-Fi TCP gateway and USB CDC fallback architecture.}}{8}{}\protected@file@percent }
+\newlabel{fig:v06_tikz_pico_gw}{{13}{8}{}{}{}}
+\citation{tdk_icm42670p}
+\@writefile{toc}{\contentsline {section}{\numberline {1}Multi-IMU Calibration, Systematic Error Compensation, and Navigation Attribution}{9}{}\protected@file@percent }
+\newlabel{sec:res_v06_calib_nav}{{1}{9}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.1}Infrastructure Audit and Physical CAD Coordinate Verification}{9}{}\protected@file@percent }
+\newlabel{subsec:v06_audit_cad}{{1.1}{9}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {14}{\ignorespaces Rendered 3D top and bottom hardware views of the NavKF V9.0 sensor carrier board.}}{10}{}\protected@file@percent }
+\newlabel{fig:navkf_top_bottom_v9}{{14}{10}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.2}Root-Cause Forensics of Problematic Sensors (\texttt  {U61}, \texttt  {U52}, \texttt  {U47}, \texttt  {U45}, \texttt  {U65})}{10}{}\protected@file@percent }
+\newlabel{subsec:v06_forensics}{{1.2}{10}{}{}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Physical root-cause classification and quantitative forensics of target problematic IMUs.}}{11}{}\protected@file@percent }
+\newlabel{tab:v06_outlier_forensics}{{1}{11}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {15}{\ignorespaces Multi-IMU outlier forensics across poses.bin orientations and 6.35 h stationary time series.}}{12}{}\protected@file@percent }
+\newlabel{fig:v06_outlier_forensics}{{15}{12}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.3}Accelerometer Calibration Model Order, Conditioning, and Alignment Identifiability}{12}{}\protected@file@percent }
+\newlabel{subsec:v06_accel_calib}{{1.3}{12}{}{}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Accelerometer calibration model accuracy vs.\ synthetic Jacobian identifiability conditioning.}}{13}{}\protected@file@percent }
+\newlabel{tab:v06_accel_models}{{2}{13}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {16}{\ignorespaces Accelerometer calibration model comparison and synthetic pose-count conditioning.}}{13}{}\protected@file@percent }
+\newlabel{fig:v06_accel_ident}{{16}{13}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.4}Cross-Dataset Thermal Models and Empirical Gyroscope Bias Validity Horizon}{13}{}\protected@file@percent }
+\newlabel{subsec:v06_thermal_horizon}{{1.4}{13}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {17}{\ignorespaces Cross-dataset thermal generalization, floor creep removal, and gyro validity horizon.}}{14}{}\protected@file@percent }
+\newlabel{fig:v06_gyro_horizon}{{17}{14}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.5}Multi-IMU Fusion Scaling Before vs.\ After Calibration and Fault-Aware Adaptive BLUE}{14}{}\protected@file@percent }
+\newlabel{subsec:v06_fusion_adaptive}{{1.5}{14}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {18}{\ignorespaces Multi-IMU fusion before vs.\ after calibration, thermal compensation, and Adaptive BLUE fault rejection.}}{15}{}\protected@file@percent }
+\newlabel{fig:v06_fusion_compare}{{18}{15}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.6}Open-Loop Drift Attribution, Multi-Window Benchmarks, and Unmodified \texttt  {NavESKF} Validation}{15}{}\protected@file@percent }
+\newlabel{subsec:v06_nav_attr}{{1.6}{15}{}{}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces V06 fault-resilient fusion, open-loop drift attribution, and dynamic NavESKF summary.}}{16}{}\protected@file@percent }
+\newlabel{tab:v06_fusion_nav}{{3}{16}{}{}{}}
+\bibcite{tdk_icm42670p}{{1}{2023}{{TDK InvenSense}}{{}}}
+\@writefile{lof}{\contentsline {figure}{\numberline {19}{\ignorespaces NavKF V06 open-loop drift attribution, multi-window benchmarks, and dynamic simulation.}}{17}{}\protected@file@percent }
+\newlabel{fig:v06_nav_drift}{{19}{17}{}{}{}}
+\gdef \@abspage@last{17}

@@ -1,0 +1,1256 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%
+%%% Necmettin Erbakan University — Graduate School of Natural and Applied Sciences
+%%% Thesis Source File (Template style preserved: necmettin.sty)
+%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\documentclass[12pt]{report}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+
+\usepackage{amssymb,amsmath,epsfig,rawfonts}
+\usepackage{theorem,latexsym}
+\usepackage{natbib}
+\usepackage{multicol}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}
+\usepackage[none]{hyphenat}\tolerance=2000 \emergencystretch=3em \hyphenpenalty=10000 \hbadness=10000
+
+\usepackage{necmettin}
+\graphicspath{{figures/}{latex-template/}}
+
+\geometry{
+	paper=a4paper,
+	inner=2.4cm,
+	outer=2.7cm,
+	bindingoffset=1cm,
+	top=2.0cm,
+	bottom=2.5cm,
+}
+
+\renewcommand{\baselinestretch}{1.5}
+\setlength{\headheight}{14.5pt}
+%\thesisdraft
+
+%----------------------------------------------------------------------------------------
+%	TEZ BİLGİLERİ
+%----------------------------------------------------------------------------------------
+\renewcommand{\thesisauthor}{Ahmed Mostafa Fathy AHMED}
+\renewcommand{\thesisdepartment}{Mekatronik Mühendisliği}
+\renewcommand{\thesismonth}{Şubat}
+\renewcommand{\thesisyear}{2024}
+\renewcommand{\thesisdefense}{16/02/2027}
+\renewcommand{\thesisdegree}{YÜKSEK LİSANS}
+\renewcommand{\thesistitle}{Indoor Unmanned Vehicle Localization for Drift Reduction using Multi-IMU Sensor Fusion.}
+\renewcommand{\thesistitleturkish}{Çoklu IMU Sensör Füzyonu Kullanarak İç Mekan İnsansız Araç Konumlandırması ile Sürüklenmeyi Azaltma}
+\renewcommand{\thesissupervisor}{Prof. Dr. Danışman SOYAD}
+\renewcommand{\thesisdean}{Prof. Dr. Üye SOYAD}
+\renewcommand{\thesisauthoraddress}{KONYA}
+\renewcommand{\bibname}{KAYNAKLAR}
+
+\theoremstyle{definition}
+
+\begin{document}
+
+\thesistitlepage
+
+%----------------------------------------------------------------------------------------
+%	TEZ KABUL VE ONAY
+%----------------------------------------------------------------------------------------
+\begin{tezkabul}
+\thesisauthor \, taraf\i ndan haz\i rlanan "{\it \thesistitleturkish}" adlı tez çal\i şması \thesisdefense \, tarihinde aşağıdaki jüri taraf\i ndan oy birliği / oy çokluğu ile Necmettin Erbakan Üniversitesi Fen Bilimleri Enstitüsü \thesisdepartment \, Anabilim Dal\i 'nda \thesisdegree \,TEZ\.I olarak kabul edilmiştir.
+
+\vspace*{2.5cm}
+
+\noindent\textbf{Jüri Üyeleri} \hfill \textbf{\.Imza \hspace{0.7cm}} \bigskip \\
+\noindent\textbf{Başkan}\\
+\textbf{Prof. Dr. Başkan SOYAD} \hfill \textbf{\rule{0.2\textwidth}{.4pt}} \medskip \\
+\noindent\textbf{Dan\i şman } \\
+\noindent\textbf{\thesissupervisor} \hfill \hfill \textbf{\rule{0.2\textwidth}{.4pt}} \medskip \\
+\noindent\textbf{Üye} \\
+\noindent\textbf{Prof. Dr. Üye SOYAD} \hfill \hfill \textbf{\rule{0.2\textwidth}{.4pt}}
+
+\vspace*{1cm}
+
+Fen Bilimleri Enstitüsü Yönetim Kurulu'nun ..../ .../20.. gün ve ........ sayılı kararıyla onaylanmıştır.
+
+\begin{flushright}
+	\thesisdean \\
+	FBE Müdürü
+\end{flushright}
+
+\vspace*{3.5cm}
+
+Bu tez çal\i şması ?????. taraf\i ndan ????. nolu proje ile desteklenmiştir.
+
+\end{tezkabul}
+
+%----------------------------------------------------------------------------------------
+%	TEZ BİLDİRİMİ
+%----------------------------------------------------------------------------------------
+\begin{bildirim}
+Bu tezdeki bütün bilgilerin etik davran\i ş ve akademik kurallar çerçevesinde elde edildiğini ve tez yaz\i m kurallar\i na uygun olarak haz\i rlanan bu çal\i şmada bana ait olmayan her türlü ifade ve bilginin kaynağ\i na eksiksiz at\i f yapıldığını bildiririm.
+
+\bigskip
+\bigskip
+\begin{center}
+	\bfseries\MakeUppercase DECLARATION PAGE
+\end{center}
+I hereby declare that all information in this document has been obtained and presented in accordance with academic rules and ethical conduct. I also declare that, as required by these rules and conduct, I have fully cited and referenced all material and results that are not original to this work.
+\bigskip
+\begin{flushright}
+	\textbf{\rule{0.2\textwidth}{.4pt}} \\
+	\thesisauthor \\
+	Tarih: \thesisdefense
+\end{flushright}
+
+\end{bildirim}
+
+%----------------------------------------------------------------------------------------
+%	ÖZET
+%----------------------------------------------------------------------------------------
+\begin{thesisozet}
+
+\begin{center}
+	\textbf{\MakeUppercase \thesisdegree \,TEZ\.I} \bigskip\\
+	\textbf{\MakeUppercase \thesistitleturkish} \bigskip \bigskip\\
+	\textbf{\thesisauthor} \bigskip \\
+	\textbf{Necmettin Erbakan \"{U}niversitesi Fen Bilimleri Enstit\"{u}s\"{u}}\\
+	\textbf{\thesisdepartment \,Anabilim Dal\i } \bigskip \\
+	\textbf{Dan\i\c{s}man:} \textbf{\thesissupervisor} \bigskip\\
+	\textbf{\thesisyear, Sayfa } \bigskip\\
+	\bigskip
+	\textbf{Jüri} \\
+	\textbf{\thesissupervisor} \\
+	\textbf{Prof. Dr. Başkan SOYAD } \\
+	\textbf{Prof. Dr. Jüri Üyesi SOYAD } \\
+\end{center} \par
+
+\bigskip \bigskip
+\small
+
+[Placeholder --- Turkish summary will be finalized after completion of Chapters 1--3 and physical field trials. The thesis investigates drift reduction in indoor unmanned systems using a 24-IMU (ICM-42670-P) + 8-magnetometer (MMC5633NJL) STM32H723 acquisition platform, a 20-state Error-State Kalman Filter (ESKF), and an independent dual-anchor Ultra-Wideband (UWB) Phase-Difference-of-Arrival (PDoA) reference architecture.]
+
+\bigskip
+\small \textbf{Anahtar Kelimeler:} Çoklu IMU Füzyonu, Hata Durumu Kalman Filtresi, MEMS Sürüklenmesi, STM32H723, Ultra Geniş Bant (UWB), PDoA Konumlandırma.
+
+\end{thesisozet}
+
+%----------------------------------------------------------------------------------------
+%	ABSTRACT
+%----------------------------------------------------------------------------------------
+\begin{thesisabstract}
+\begin{center}
+	\textbf{\MakeUppercase MS THESIS} \bigskip \\
+	\textbf{\MakeUppercase \thesistitle}\bigskip \bigskip\\
+	\textbf{\thesisauthor} \bigskip\\
+	\textbf{THE GRADUATE SCHOOL OF NATURAL AND APPLIED SCIENCE OF NECMETTİN ERBAKAN UNIVERSITY}\\
+	\textbf{THE DEGREE OF MASTER OF SCIENCE / \thesisdepartment} \bigskip\\
+	\textbf{Advisor: \thesissupervisor} \bigskip\\
+	\textbf{\thesisyear, Pages}\bigskip\\
+	\bigskip
+	\textbf{Jury} \\
+	\textbf{\thesissupervisor} \\
+	\textbf{Prof. Dr. Başkan SOYAD } \\
+	\textbf{Prof. Dr. Jüri Üyesi SOYAD } \\
+\end{center} \par
+\bigskip
+\bigskip
+\small
+
+[Placeholder --- Abstract will be finalized after completing physical site calibration and dynamic reference trajectories. This thesis develops and experimentally validates a deterministic multi-sensor platform (NavKF) combining 24 ICM-42670-P MEMS inertial measurement units, 8 MMC5633NJL magnetometers, and a GNSS module on an STM32H723ZG microcontroller alongside an independent dual-anchor BU04 Ultra-Wideband (UWB) Phase-Difference-of-Arrival (PDoA) localization subsystem. Chapter 4 reports hardware timing benchmarks, common-mode bench vibration characterization, 20-state Error-State Kalman Filter (ESKF) simulation and Raspberry Pi 3 computational profiling, remote UWB discovery and concurrent real-time regression testing, 15-minute simultaneous dual-anchor UWB validation, and cross-device clock synchronization audits.]
+
+\bigskip
+\small \textbf{Keywords:} Clock Synchronization, Error-State Kalman Filter, MEMS Drift Reduction, Multi-IMU Array, Phase-Difference-of-Arrival (PDoA), STM32H723, Ultra-Wideband (UWB).
+\end{thesisabstract}
+
+%----------------------------------------------------------------------------------------
+%	ÖNSÖZ
+%----------------------------------------------------------------------------------------
+\begin{onsoz}
+[Placeholder --- Acknowledgments will be added upon final submission of the thesis.]
+
+\begin{flushright}
+	\thesisauthor \\
+	KONYA-\thesisyear
+\end{flushright}
+\end{onsoz}
+
+\renewcommand{\cftchapfont}{\bfseries}
+\tableofcontents
+\listoffigures
+\listoftables
+
+%----------------------------------------------------------------------------------------
+%	SİMGELER VE KISALTMALAR
+%----------------------------------------------------------------------------------------
+\begin{simge}
+
+\setlength{\parindent}{0pt}
+\noindent\textbf{Simgeler}\\[0.2cm]
+
+\begin{tabular}{@{}lp{11.0cm}@{}}
+$B$ & Horizontal anchor baseline between $A_1$ and $A_2$ (m) \\
+$\mathbf{b}_a, \mathbf{b}_g$ & Accelerometer (mg or m/s$^2$) and gyroscope ($^{\circ}$/s) bias vectors \\
+$D$ & Raw UWB slant range measurement returned by BU04 (m or cm) \\
+$H_1, H_2, h_{\mathrm{tag}}$ & Anchor 1, Anchor 2, and mobile Tag antenna center heights (m) \\
+$\mathbf{J}$ & Planar magnetic field gradient tensor ($\mu$T/m) \\
+$n_{\mathrm{eff}}$ & Effective number of independent sensors under correlation $\rho$ \\
+$P$ & Raw UWB Phase-Difference-of-Arrival (PDoA) phase angle ($^{\circ}$) \\
+$R$ & 8-bit UWB measurement sequence counter ($0\text{--}255$) \\
+$R_{50}, R_{95}$ & 50th and 95th percentile radial repeatability around stationary median (m) \\
+$\rho_a, \rho_g$ & Inter-sensor accelerometer and gyroscope noise correlation coefficients \\
+$\sigma$ & Standard deviation / estimator uncertainty \\
+\end{tabular}
+
+\vspace{0.6cm}
+\noindent\textbf{K\i saltmalar}\\[0.2cm]
+
+\begin{tabular}{@{}lp{11.0cm}@{}}
+ACF & Autocorrelation Function \\
+AoA & Angle of Arrival \\
+CDC & USB Communications Device Class \\
+CRC16 & 16-bit Cyclic Redundancy Check \\
+DMA & Direct Memory Access \\
+ESKF & Error-State Kalman Filter \\
+FSYNC & Frame Synchronization Pulse \\
+GLRT & Generalized Likelihood Ratio Test \\
+GNSS & Global Navigation Satellite System \\
+HAL & Hardware Abstraction Layer \\
+HSI & High-Speed Internal RC Oscillator (STM32H723, 64 MHz nominal) \\
+I2C & Inter-Integrated Circuit Bus \\
+IMU & Inertial Measurement Unit \\
+INS & Inertial Navigation System \\
+MAD & Median Absolute Deviation \\
+MEMS & Micro-Electro-Mechanical Systems \\
+NEES / NIS & Normalized Estimation Error Squared / Normalized Innovation Squared \\
+ODR & Output Data Rate \\
+PDoA & Phase-Difference-of-Arrival \\
+PPS & Pulse Per Second \\
+RMSE & Root Mean Square Error \\
+RTS & Rauch--Tung--Striebel Smoother \\
+SPI & Serial Peripheral Interface \\
+TDMA & Time-Division Multiple Access \\
+TWR & Two-Way Ranging \\
+UART & Universal Asynchronous Receiver-Transmitter \\
+UWB & Ultra-Wideband \\
+WLS & Weighted Least Squares \\
+ZARU / ZUPT & Zero Angular Rate Update / Zero-Velocity Update \\
+\end{tabular}
+
+\end{simge}
+
+\fancyhf{}
+\fancyhead[R]{\thepage}
+
+%========================================================================================
+% CHAPTER 1 — SKELETON
+%========================================================================================
+\chapter{GİRİŞ}\label{chap:giris}
+
+\textit{[Chapter Skeleton --- Narrative prose to be expanded prior to submission.]}
+
+\section{Research Motivation and Background}\label{sec:intro_motivation}
+\begin{itemize}
+	\item Limitations of low-cost commercial MEMS inertial sensors for indoor dead reckoning (uncompensated accelerometer bias drift $b_a t^2/2$, tilt misalignment $g\,\delta\theta\,t^2/2$, and gyroscope random walk / bias drift $g\,b_g\,t^3/6$).
+	\item Advantages and fundamental constraints of dense multi-IMU sensor arrays (\texttt{GyroUpCard}): $\sqrt{N}$ reduction of independent white noise versus irreducible common-mode systematic errors (mechanical bench tones, shared clock drift, cross-axis misalignment, and thermal bias).
+	\item Need for an independent, non-coupled Ultra-Wideband (UWB) Phase-Difference-of-Arrival (PDoA) localization reference capable of ground-truthing 2D planar and vehicle-mode inertial filters as well as future machine-learning navigation models.
+\end{itemize}
+
+\section{Problem Definition and Research Objectives}\label{sec:intro_objectives}
+\begin{itemize}
+	\item Design and validate a deterministic multi-sensor acquisition platform centered on STM32H723ZG (24 ICM-42670-P IMUs, 8 MMC5633NJL magnetometers, GP-02 GNSS, FreeRTOS-Plus-TCP telemetry, and read-only UART4 UWB runtime bridging).
+	\item Formulate and benchmark a 20-state Error-State Kalman Filter (\texttt{NavESKF}) incorporating rigid-body lever-arm array transport, adaptive GLRT zero-velocity detection, mounting tilt estimation, and real-time Raspberry Pi 3 execution within a 10 ms frame budget.
+	\item Establish, audit, and isolate dual-anchor UWB PDoA streaming (\texttt{A1} + \texttt{A2} tracking mobile tag \texttt{T1}) over a Raspberry Pi Pico W four-UART bridge, quantify clock-domain drifts, and formalize physical calibration requirements before any live sensor fusion.
+\end{itemize}
+
+\section{Thesis Organization}\label{sec:intro_org}
+\begin{itemize}
+	\item Chapter 2 reviews relevant literature in multi-IMU fusion, ESKF/ZUPT aiding, UWB PDoA ranging, and heterogeneous clock synchronization.
+	\item Chapter 3 outlines the hardware topology, embedded firmware architecture, mathematical estimation models, and UWB solver formulation.
+	\item Chapter 4 presents complete experimental test results, hardware benchmarks, overnight and 15-minute audit statistics, clock-drift root-cause verification, and algorithm consistency evaluations.
+	\item Chapter 5 summarizes verified conclusions and outlines surveyed calibration and dynamic evaluation steps for future work.
+\end{itemize}
+
+%========================================================================================
+% CHAPTER 2 — SKELETON
+%========================================================================================
+\chapter{KAYNAK ARAŞTIRMASI}\label{chap:literature}
+
+\textit{[Chapter Skeleton --- Literature citations and comparative survey to be expanded prior to submission.]}
+
+\section{Multi-IMU Sensor Fusion and Virtual Inertial Arrays}\label{sec:lit_multiimu}
+\begin{itemize}
+	\item Sensor array signal-to-noise scaling under uncorrelated vs. spatially correlated vibration noise ($n_{\mathrm{eff}} = N / [1 + (N-1)\rho]$).
+	\item Calibration strategies: multi-pose ellipsoid fitting, Wahba/polar alignment, and lever-arm rigid-body transport.
+\end{itemize}
+
+\section{Error-State Kalman Filtering and Motion Constraints}\label{sec:lit_eskf}
+\begin{itemize}
+	\item Quaternion ESKF parameterization, ZUPT/ZARU observational constraints, and RTS backward smoothing between stationary intervals.
+	\item Vibration-induced false-motion sensitivity in GLRT detectors and statistical consistency metrics (NIS and NEES).
+\end{itemize}
+
+\section{Indoor Ultra-Wideband (UWB) TWR and PDoA Localization}\label{sec:lit_uwb}
+\begin{itemize}
+	\item DW3000 dual-antenna phase-difference interferometry, multipath outliers, elevation-angle coupling on wall-mounted anchors, and TDMA multi-anchor scaling limits.
+\end{itemize}
+
+\section{Clock Synchronization Across Multi-MCU Robotic Platforms}\label{sec:lit_sync}
+\begin{itemize}
+	\item Crystal (XTAL) vs. internal RC oscillator stability (HSI vs. XTAL ppm offsets), PPS hardware input capture, and linear vs. piecewise software clock regression.
+\end{itemize}
+
+%========================================================================================
+% CHAPTER 3 — SKELETON
+%========================================================================================
+\chapter{MATERYAL VE YÖNTEM}\label{chap:method}
+
+\textit{[Chapter Skeleton --- Detailed mathematical derivations and schematics to be expanded from project design documents prior to submission.]}
+
+\section{Hardware Architecture and Sensor Subsystems}\label{sec:meth_hw}
+\begin{itemize}
+	\item Custom \texttt{GyroUpCard} array hosting 24 TDK InvenSense ICM-42670-P 6-axis MEMS IMUs arranged in a $4 \times 6$ electrical matrix ($4$ shared chip-select rows $\times 6$ parallel SPI buses) and 8 MEMSIC MMC5633NJL 3-axis magnetometers multiplexed onto I2C2 via dual TI TCA9546A bus switches (\texttt{U35} at \texttt{0x70}, \texttt{U1} at \texttt{0x74}) \citep{tdk_icm42670p,memsic_mmc5633njl,ti_tca9546a}.
+	\item Mobile compute and telemetry stack: STMicroelectronics NUCLEO-H723ZG MCU connected via direct 100 Mbps Ethernet (\texttt{10.42.0.50:5003}) to a companion Raspberry Pi 3 Model B (\texttt{10.42.0.1}), GP-02 GNSS receiver on \texttt{USART2} with PPS captured on \texttt{TIM2\_CH1} (\texttt{PA0}), and mobile Ai-Thinker BU04 DW3000 UWB module (\texttt{T1}) wired to STM32 \texttt{UART4} (\texttt{PD0/PD1}) \citep{aithinker_bu04_at}.
+	\item Fixed wall station: two Ai-Thinker BU04 modules (\texttt{A1}, \texttt{A2}) wired to a single Raspberry Pi Pico W (RP2040) across four independent UART channels (\texttt{uart0} / \texttt{uart1} hardware PL011 blocks for measurement JSON streams; two PIO state-machine UARTs for AT commands) streaming over USB CDC \citep{pico_sdk}.
+\end{itemize}
+
+\section{Embedded Firmware and Isolated Communication Bridges}\label{sec:meth_fw}
+\begin{itemize}
+	\item Dual acquisition modes in STM32 C11 firmware: a 1600 Hz DMA logger mode over 8 Mbaud \texttt{USART3}, and a FreeRTOS V11.3.3 + FreeRTOS-Plus-TCP V4.4.2 100 Hz streaming mode (non-MPU \texttt{ARM\_CM7/r0p1} port) producing CRC16-protected binary telemetry frames (362 B v1, 418 B v2 with magnetometers, and 478 B v3 with GNSS/PPS block) \citep{freertos_kernel}.
+	\item Build-gated STM32 runtime \texttt{UART4} UWB AT bridge (\texttt{NAVKF\_UWB\_BRIDGE}, TCP port \texttt{5005}, peer-locked to \texttt{10.42.0.1}) defaulting to strict read-only operation (\texttt{ro\_only=1, cfg\_cap=0}), with an opt-in time-bounded maintenance configuration gate (\texttt{NAVKF\_UWB\_BRIDGE\_ALLOW\_CONFIG}) that auto-locks on timeout or disconnect.
+	\item Raspberry Pi host dataflow: \texttt{field\_recorder.py} holding the single port \texttt{5003} STM32 socket, rotating binary \texttt{ride\_NNNN} logs, and fanning out via local TCP tee \texttt{:5103}; \texttt{uwb\_receiver.py} exclusively owning Pico USB CDC, outputting normalized \texttt{schema\_version=1} JSONL logs, and serving TCP tee \texttt{:5106}.
+\end{itemize}
+
+\section{Multi-IMU Calibration and 20-State ESKF Formulation}\label{sec:meth_eskf}
+\begin{itemize}
+	\item Per-chip calibration model $\mathbf{f}_i = \mathbf{C}_i \mathbf{T}_i (\mathbf{a}_i - \mathbf{b}_{a,i})$ via multi-pose ellipsoid fitting, Wahba/polar frame alignment, and rigid-body lever-arm transport $\mathbf{f}_i = \mathbf{f}_c + ([\boldsymbol{\alpha}]_\times + [\boldsymbol{\omega}]_\times^2)\mathbf{r}_i$ combined with Huber M-estimation (\texttt{nav\_calib.py}, \texttt{nav\_array.py}).
+	\item 20-state Error-State Kalman Filter (\texttt{nav\_eskf.py}): $\delta\mathbf{x} = [\delta\mathbf{p},\,\delta\mathbf{v},\,\delta\boldsymbol{\theta},\,\delta\mathbf{b}_a,\,\delta\mathbf{b}_g,\,\delta\mathbf{n}_d,\,\delta\mathbf{m}_b,\,\delta s_z]^\top$, enforcing planar desk constraints ($\mathbf{R}\mathbf{m}_b = \mathbf{n}_d$, $\mathbf{n}_d^\top \mathbf{p} = 0$), 4-sample moving-average GLRT + Mahalanobis stop detector, NIS-gated ZUPT/ZARU/gravity updates, Rauch--Tung--Striebel (RTS) backward smoothing between stops, and loosely coupled GNSS/INS vehicle mode.
+\end{itemize}
+
+\section{Independent Dual-Anchor UWB Localization and Audit Protocol}\label{sec:meth_uwb}
+\begin{itemize}
+	\item Implementation of Methods A--E in Python (\texttt{uwb\_localization.py}) and synchronized client-side geometry in JavaScript (\texttt{geometry.mjs}, \texttt{localization.mjs}) using 3D slant-range height compensation $r_{\mathrm{horiz}} = \sqrt{d^2 - (h_{\mathrm{tag}} - z_{\mathrm{anc}})^2}$ and direction-cosine antenna baseline projection, guarded strictly by \texttt{calibrated=True}.
+	\item Controlled validation methodology preserving UWB complete independence from \texttt{nav\_eskf.py}, separating raw physical clock domains via linear and piecewise least-squares clock-drift regression (\texttt{dataset\_imu\_uwb.py}).
+\end{itemize}
+
+%========================================================================================
+% CHAPTER 4 — FULL EXPERIMENTAL RESULTS & DISCUSSION
+%========================================================================================
+\chapter{ARAŞTIRMA SONUÇLARI VE TARTIŞMA}\label{chap:results}
+
+This chapter presents the complete experimental validation of the NavKF multi-IMU inertial array, the embedded STM32H723 and Raspberry Pi Pico W communication bridges, the 20-state Error-State Kalman Filter (\texttt{NavESKF}), and the independent dual-anchor Ultra-Wideband (UWB) PDoA localization subsystem. Consistent with rigorous scientific verification standards, all results explicitly distinguish between measurements obtained on physical hardware, offline benchmarks evaluated in synthetic simulation, and parameters that remain unverified pending manual site survey and dynamic ground-truth testing.
+
+%----------------------------------------------------------------------------------------
+\section{Experimental Testbed and Embedded Hardware Validation}\label{sec:res_hardware}
+%----------------------------------------------------------------------------------------
+
+The inertial sensing front-end is implemented on the custom \texttt{GyroUpCard} multi-layer PCB shown in \figurename~\ref{fig:gyroupcard_pcb}. Twenty-four ICM-42670-P 6-axis IMUs (\texttt{R1C1..R6C4}) are wired in an electrical matrix comprising 4 shared chip-select rows (\texttt{CS1..CS4}) across 6 independent SPI buses (\texttt{SPI1..SPI6}), allowing simultaneous row-parallel bursts \citep{tdk_icm42670p}. Eight MMC5633NJL 3-axis AMR magnetometers (\texttt{1G1..1G4}, \texttt{2G5..2G8}) surround the array perimeter and connect to \texttt{I2C2} through two TCA9546A switches (\texttt{U35} at \texttt{0x70} and \texttt{U1} at \texttt{0x74}) \citep{memsic_mmc5633njl,ti_tca9546a}.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.72\textwidth]{fig_gyroupcard_pcb.jpg}
+	\caption[Physical layout of the GyroUpCard 24-IMU and 8-magnetometer array PCB.]{\textmd{Top-side KiCad PCB layout of the custom \texttt{GyroUpCard} sensor array showing the $6 \times 4$ matrix of ICM-42670-P IMUs (\texttt{R1C1}--\texttt{R6C4}), perimeter MMC5633NJL magnetometers (\texttt{1G1}--\texttt{1G4}, \texttt{2G5}--\texttt{2G8}), body-frame coordinate axes ($+X$, $+Y$), centroid marker, FFC connector, and power regulation sub-circuits.}}
+	\label{fig:gyroupcard_pcb}
+\end{figure}
+
+Hardware verification progressed across four major embedded milestones summarized in \tablename~\ref{tab:hw_benchmarks}: high-rate 1600 Hz SPI DMA logging, I2C2 magnetometer bring-up, direct 100 Mbps FreeRTOS-Plus-TCP Ethernet telemetry, and GP-02 GNSS/USART2 validation.
+
+\begin{table}[H]
+	\centering
+	\caption[Measured embedded acquisition and telemetry performance on STM32H723ZG.]{\textmd{Summary of hardware-measured acquisition, bus reliability, and telemetry link benchmarks on the STM32H723ZG and Raspberry Pi 3 Model B testbench.}}
+	\label{tab:hw_benchmarks}
+	\scriptsize
+	\setlength{\tabcolsep}{3.5pt}
+	\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{4.8cm}@{}}
+		\toprule
+		\textbf{Subsystem / Mode} & \textbf{Protocol / Rate} & \textbf{Verified Integrity} & \textbf{Measured Timing / Observations} \\
+		\midrule
+		SPI Logger Phase 1 (17.19 MHz, Med GPIO) & DMA 8 bursts / 1600 Hz (10 s) & 24/24 online; 16,000 samples; 0 seq gaps; 0 overruns & Read time median 130 $\mu$s (max 138 $\mu$s $<$ 625 $\mu$s); exhibited SPI spikes (306--646) at Med slew \citep{tdk_icm42670p} \\
+		SPI Logger Phase 2 (17.19 MHz, Low GPIO) & DMA 8 bursts / 1600 Hz (10 s) & 24/24 online; 16,000 samples; \textbf{0 spikes}; 0 WHO bad & Read time median 130 $\mu$s (p99 132 $\mu$s, max 138 $\mu$s); clean low-noise gyro sd 0.074--0.214 $^{\circ}$/s \\
+		SPI Logger Phase 3 (8.59 MHz, Low GPIO) & DMA 8 bursts / 1600 Hz (10 s) & 24/24 online; 16,000 samples; \textbf{0 spikes}; 0 gaps & Read time median 162 $\mu$s (p99 165 $\mu$s, max 171 $\mu$s); +32 $\mu$s slower than 17.19 MHz \\
+		SPI Logger Phase 4 (17.19 MHz, VHigh GPIO) & DMA 8 bursts / 1600 Hz (10 s) & 24/24 online; 16,000 samples; \textbf{0 spikes}; 0 gaps & Read time median 130 $\mu$s (p99 133 $\mu$s, max 138 $\mu$s); confirms slew/frequency margin \\
+		Magnetometer Array (\texttt{I2C2}, 8$\times$MMC5633) & Polling via TCA9546A / 20.0 Hz & \texttt{mag\_valid=0xFF} (8/8 PASS); 603 sweeps / 30 s; 0 I2C errors & Fixed missing LDOs (\texttt{U29--U31}) and Status1 \texttt{Meas\_m\_done} bit; $|B|$ = 45.7--64.0 $\mu$T, noise 0.14--0.32 $\mu$T \\
+		Ethernet Link & Direct 100M Full Duplex (10.42.0.50) & 0\% packet loss (10 pings); steady 19 Mbps (port 5002) & ICMP RTT min/avg/max = 0.174 / 0.204 / 0.375 ms while 24 IMUs stream at 100 Hz \\
+		FreeRTOS TCP Telemetry (\texttt{rtos-tcp}, v3) & Port 5003 (478 B CRC16) / 100.4 Hz & 24/24 IMUs, 8/8 mags; \textbf{0 CRC errors, 0 seq gaps} & Proven lossless across multi-hour runs: \texttt{ride\_0008} (901,625 frames), \texttt{ride\_0010} (80,477), \texttt{ride\_0011} (2,286,620 / 6.37 h) \\
+		GNSS Bench Link (GP-02, \texttt{USART2}) & 115200 8N1 NMEA / 5 Hz config & Verified TX auto-config; 0 invalid sentences & Epochs every 200.7--201.0 ms (15--18 ms latency); indoor patch yielded no satellite fix (PPS unverified) \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+Two critical physical hardware findings emerged from the bring-up experiments reported in \tablename~\ref{tab:hw_benchmarks}:
+\begin{enumerate}
+	\item \textbf{8 Mbaud UART vs. On-Chip DMA Integrity:} In the 1600 Hz logger run (\texttt{rec\_20261123\_205838.bin}, 26.0 MB across 65,544 sampled frames), all 24 IMUs completed row-parallel DMA acquisition in 130 $\mu$s median (well inside the 625 $\mu$s sample period) with zero MCU ring drops and zero acquisition overruns. Notably, \texttt{Phase 1} (17.19 MHz SPI with \texttt{MEDIUM} GPIO slew) produced 306--646 SPI glitch spikes per IMU and $\approx 14.8\;^{\circ}\mathrm{/s}$ Z-axis gyro noise artifacts, whereas \texttt{Phase 2} (\texttt{LOW} slew), \texttt{Phase 3} (8.59 MHz), and \texttt{Phase 4} (\texttt{VERY\_HIGH} slew) eliminated spikes entirely (\texttt{0} spikes). Outside the MCU, the sustained 8 Mbaud \texttt{USART3} link experienced 1 CRC error (139 skipped bytes out of 26.0 MB), motivating the architectural shift to lossless Ethernet FreeRTOS-Plus-TCP streaming for continuous 100 Hz operation.
+	\item \textbf{Magnetometer Supply Back-Feed Diagnosis:} Initial magnetometer testing yielded \texttt{0x70}/\texttt{0x74} switch ACKs followed by \texttt{I2C2} bus hangs after 25--33 back-to-back transfers and zero responses on \texttt{0x30}. Root-cause investigation identified unpopulated LDO regulators \texttt{U29} (\texttt{+3V3\_MAG}), \texttt{U30}, and \texttt{U31} (\texttt{+3V3\_Swi}), which left the switches weakly back-fed through pull-ups while leaving the eight MMC5633NJL sensors unpowered. Following regulator soldering and a driver fix correcting the poll mask from temperature-done to magnetic-done (\texttt{Meas\_m\_done}), all 8/8 sensors passed built-in self-test with zero \texttt{I2C} errors across 603 continuous 20 Hz sweeps at 0.14--0.32 $\mu$T per-axis noise \citep{memsic_mmc5633njl}.
+\end{enumerate}
+
+%----------------------------------------------------------------------------------------
+\section{Multi-IMU Characterization, Vibration Analysis, and ESKF Evaluation}\label{sec:res_eskf}
+%----------------------------------------------------------------------------------------
+
+\subsection{Bench Vibration and Common-Mode Noise Characterization}
+
+Under the 100 Hz navigation sensor profile ($\pm 4\,g$, $\pm 500\;^{\circ}\mathrm{/s}$, 800 Hz internal ODR polled with 25 Hz low-noise filters, flags \texttt{0x14}), a 90 s static bench recording analyzed with \texttt{nav\_allan.py} revealed a fundamental physical asymmetry between the accelerometers and gyroscopes:
+\begin{itemize}
+	\item \textbf{Common-Mode Accelerometer Tone:} Inter-IMU accelerometer noise correlation measured $\rho_a = 0.64\text{--}0.80$, reducing the effective independent sensor count to $n_{\mathrm{eff}} = N / [1 + (N-1)\rho_a] \approx 1.3$ instead of the ideal 24. Accordingly, array averaging reduced accelerometer noise by only $1.2\text{--}2.6\times$ (versus $\sqrt{24} = 4.90\times$ theoretically), with per-chip standard deviations of $0.83\text{--}1.8\;\mathrm{mg}$. Spectral analysis and a cross-check against the 1600 Hz logger capture proved that 85--89\% of fused accelerometer variance originated from an actual narrowband $45.5\text{--}47.5\;\mathrm{Hz}$ mechanical bench vibration (consistent with an adjacent cooling fan), not aliasing.
+	\item \textbf{Nearly Independent Gyroscopes:} Conversely, gyroscope channels remained largely uncorrelated ($\rho_g = 0.01\text{--}0.05$, $n_{\mathrm{eff}} = 11\text{--}18$), achieving $0.035\text{--}0.041\;^{\circ}\mathrm{/s}$ per-chip rest noise and substantial variance reduction across the 24-sensor array.
+\end{itemize}
+
+This physical finding invalidated per-sample naive covariance scaling in the initial filter: feeding unscaled per-chip noise expectations into per-frame gravity updates made the filter $7\times$ overconfident, causing the unobservable horizontal tilt/bias states to drift up to $17\;\mathrm{mg}$ while completely stationary. Switching gravity and ZARU updates to once-per-window means scaled by measured within-window sample variance confined static $b_a$ estimation to $< 0.7\;\mathrm{mg}$, and adding a 4-sample boxcar prefilter (zero-nulls at 25 and 50 Hz, $-18$ to $-21$ dB attenuation at 46--47 Hz) raised stationary rest detection from $80.4\%$ to $96.3\%$. Verified against a real 90 s stationary hardware capture, the refined \texttt{NavESKF} kept maximum excursion within $|p| \le 0.22\;\mathrm{mm}$ ($1.1\;\mathrm{mm}$ total path). \figurename~\ref{fig:rest_eskf_diag} illustrates an independent 60 s real-hardware rest diagnostic replay (\texttt{logs/nav/20261125\_205634/rest\_diag.png}), showing GLRT and Mahalanobis stop detectors cleanly below threshold throughout vibration, accelerometer biases holding near zero after the 2 s initialization window, and update NIS/dof values consistently bounded below 1.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.90\textwidth]{fig_rest_eskf_diag.png}
+	\caption[Real 60 s hardware rest capture replayed through ArrayFusion and NavESKF.]{\textmd{Diagnostic replay of a real 60 s stationary 24-IMU hardware capture (\texttt{rest.bin}) processed through \texttt{ArrayFusion} and \texttt{NavESKF}. Panels top to bottom show sub-millimeter forward/RTS position stability ($\pm 0.2\;\mathrm{mm}$, green ZUPT bands), GLRT and absolute Mahalanobis detector ratios staying below unity, gyroscope rocking/yaw, accelerometer bias settling after initialization, position $1\sigma$ growth bound, and normalized innovation squared (NIS/dof $\le 1$) across all update channels.}}
+	\label{fig:rest_eskf_diag}
+\end{figure}
+
+\subsection{20-State ESKF Simulation Benchmarks and Raspberry Pi 3 Profiling}
+
+Because physical multi-pose calibration and optical motion-capture ground truth were not yet available on the bench, end-to-end closed-loop dynamic filter accuracy was benchmarked across three random seeds using the physics-faithful 24-IMU + 8-magnetometer array simulator (\texttt{tools/test\_nav.py -{-}seeds 3}). The simulator explicitly injects per-chip bias, non-orthogonality/scale, asynchronous ODR clocks, mounting/desk tilt, two faulty sensors, magnetization disturbances, and the measured $46\;\mathrm{Hz}$ bench vibration. Results are summarized in \tablename~\ref{tab:eskf_sim_bench} and plotted in \figurename~\ref{fig:eskf_benchmark}.
+
+\begin{table}[H]
+	\centering
+	\caption[ESKF 2D desk simulation benchmark summary (median across 3 seeds).]{\textmd{Median localization errors, Normalized Estimation Error Squared (NEES), and single-thread step latency across four 24-IMU desk scenarios comparing the legacy filter (\texttt{fw-nav}) against the proposed 20-state \texttt{NavESKF} (\texttt{test\_nav.py -{-}seeds 3}).}}
+	\label{tab:eskf_sim_bench}
+	\scriptsize
+	\setlength{\tabcolsep}{3.5pt}
+	\resizebox{\textwidth}{!}{%
+	\begin{tabular}{@{}llrrrrrrr@{}}
+		\toprule
+		\textbf{Scenario} & \textbf{Configuration} & \textbf{Stop Max} & \textbf{Stop RMS} & \textbf{Path Fwd} & \textbf{Path RTS} & \textbf{Final Err} & \textbf{NEES} & \textbf{Step Time} \\
+		& & (mm) & (mm) & (mm) & (mm) & (mm) & (--) & (ms/f, PC) \\
+		\midrule
+		Line (1 m $\times$3) & Legacy (\texttt{fw-nav}) & 1000.1 & 707.2 & 625.4 & 625.4 & 0.2 & 4080.66 & 2.62 \\
+		Line (1 m $\times$3) & \texttt{NavESKF} (Quick) & 1.0 & 0.7 & 4.1 & 4.1 & 0.2 & 0.06 & 0.58 \\
+		Line (1 m $\times$3) & \textbf{\texttt{NavESKF} (Calib)} & \textbf{0.6} & \textbf{0.4} & \textbf{4.1} & \textbf{4.1} & \textbf{0.3} & \textbf{0.02} & \textbf{0.66} \\
+		\midrule
+		Square (20 cm) & Legacy (\texttt{fw-nav}) & 271.9 & 192.0 & 184.8 & 184.8 & 5.2 & 128.52 & 2.22 \\
+		Square (20 cm) & \texttt{NavESKF} (Quick) & 0.8 & 0.6 & 1.5 & 1.2 & 0.4 & 0.04 & 0.59 \\
+		Square (20 cm) & \textbf{\texttt{NavESKF} (Calib)} & \textbf{1.2} & \textbf{0.7} & \textbf{1.2} & \textbf{1.2} & \textbf{0.5} & \textbf{0.10} & \textbf{0.66} \\
+		\midrule
+		Mixed (180$^{\circ}$ turns) & Legacy (\texttt{fw-nav}) & 400.1 & 253.7 & 243.0 & 243.0 & 7.9 & 212.46 & 2.35 \\
+		Mixed (180$^{\circ}$ turns) & \texttt{NavESKF} (Quick) & 2.9 & 1.3 & 3.6 & 2.0 & 0.8 & 0.08 & 0.59 \\
+		Mixed (180$^{\circ}$ turns) & \textbf{\texttt{NavESKF} (Calib)} & \textbf{2.4} & \textbf{0.9} & \textbf{1.9} & \textbf{1.8} & \textbf{0.3} & \textbf{0.08} & \textbf{0.67} \\
+		\midrule
+		Slow Glide (1.25 m / 8 s) & Legacy (\texttt{fw-nav}) & 1252.8 & 1252.8 & 784.3 & 784.3 & 1252.8 & 12902.34 & 2.63 \\
+		Slow Glide (1.25 m / 8 s) & \texttt{NavESKF} (Quick) & 9.0 & 9.0 & 32.6 & 8.9 & 8.9 & 1.44 & 0.61 \\
+		Slow Glide (1.25 m / 8 s) & \textbf{\texttt{NavESKF} (Calib)} & \textbf{7.9} & \textbf{7.9} & \textbf{28.3} & \textbf{7.4} & \textbf{7.8} & \textbf{1.13} & \textbf{0.68} \\
+		\bottomrule
+	\end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.96\textwidth]{fig_eskf_benchmark.png}
+	\caption[ESKF simulation drift suppression and execution latency across scenarios.]{\textmd{Comparison of legacy filter (\texttt{fw-nav}) against the proposed 20-state \texttt{NavESKF} across four simulated scenarios (\texttt{test\_nav.py -{-}seeds 3}): (a) median maximum stop position error on a logarithmic scale demonstrating $>99\%$ drift reduction on line, square, mixed, and slow-glide trajectories; (b) PC filter execution latency showing a $3.4\text{--}4.0\times$ speed-up alongside measured Raspberry Pi 3 real-time budget compliance ($7.32\;\mathrm{ms}$ filter mean vs. $10\;\mathrm{ms}$ period).}}
+	\label{fig:eskf_benchmark}
+\end{figure}
+
+In the legacy filter, relying on accelerometer norm ($\|a\| - g \approx a_h^2 / 2g$) failed to detect gentle accelerations on both the 1 m line ($1000.1\;\mathrm{mm}$ stop error) and the 1.25 m slow glide ($1252.8\;\mathrm{mm}$ error), causing false ZUPTs to freeze the estimate at the origin. Replacing norm thresholding with the combined moving-average GLRT and Mahalanobis specific-force invariance detector plus two-sided RTS segment smoothing cut median stop errors to $0.6\text{--}7.9\;\mathrm{mm}$ with consistent NEES ($0.02\text{--}1.13$). Additional unit verifications confirmed:
+\begin{itemize}
+	\item \textbf{Sensor Calibration and Gyro Scale Coupling:} Simulated multi-pose ellipsoid calibration recovered accelerometer biases within $\le 0.073\;\mathrm{mg}$, scale/misalignment matrix errors within $8.25\times 10^{-4}$, lever arms within $0.45\;\mathrm{mm}$, magnetometer hard-iron bias within $0.11\;\mu\mathrm{T}$, and magnetic alignment within $0.09^{\circ}$ (even recovering an unknown $180^{\circ}$ footprint flip). Explicitly estimating gyroscope $z$-scale $s_z$ reduced cumulative heading error after $1440^{\circ}$ rotation under a $1\%$ scale error from $+13.03^{\circ}$ to $+0.19^{\circ}$.
+	\item \textbf{Vehicle GNSS/INS Benchmark:} In simulated 135 s city rides (mounting at $120^{\circ}$ yaw, $37\;\mathrm{Hz}$ engine noise, 15 s GNSS outage), \texttt{NavESKF.configure(vehicle=True)} aligned yaw in $9.3\;\mathrm{s}$ (5 Hz + PPS) and $11.1\;\mathrm{s}$ (1 Hz without PPS), matching or slightly improving on raw GNSS RMS ($1.85\;\mathrm{m}$ vs. $1.90\;\mathrm{m}$; $1.82\;\mathrm{m}$ vs. $1.83\;\mathrm{m}$), bounding 15 s outage end error to $3.0\;\mathrm{m}$ and $6.6\;\mathrm{m}$, holding late yaw error $\le 1.08^{\circ}$, and registering 0 false stops.
+	\item \textbf{Raspberry Pi 3 Real-Time Execution:} The unoptimized pure-Python filter initially required $12.6\;\mathrm{ms}$ filter $+ 1.1\;\mathrm{ms}$ decode per frame ($>10\;\mathrm{ms}$ at 100 Hz). Switching to scalar-sequential Kalman updates, sparse first-order state transition propagation, 50 Hz desk constraints, lazy snapshot rounding, and background-thread RTS smoothing reduced live Pi 3 execution time to $0.40\;\mathrm{ms}$ decode $+ 7.32\;\mathrm{ms}$ mean filter step ($6.35\;\mathrm{ms}$ median, $\approx 8.2\;\mathrm{ms}$ total with dashboard work), sustaining real-time 100 Hz streaming cleanly on the companion computer.
+\end{itemize}
+
+%----------------------------------------------------------------------------------------
+\section{Remote UWB Discovery, Controlled UART4 Bridge, and Concurrent IMU Regression}\label{sec:res_uwb_bridge}
+%----------------------------------------------------------------------------------------
+
+Integrating the Ai-Thinker BU04 UWB modules remotely without physical bench access required diagnosing an initial identity mismatch in which fixed wall module \texttt{A1} appeared to measure a stationary tag (\texttt{24D5}) at $14.15\text{--}38.88\;\mathrm{Hz}$. A 300 s four-UART hardware stress test on the Raspberry Pi Pico W (\texttt{four-uart-stress-summary.json}) first verified error-free bridge stability: \texttt{A1} delivered 4,246 valid PDoA frames ($14.154\;\mathrm{Hz}$), both AT channels completed 30/30 queries, and UART2 echoes succeeded cleanly with zero framing errors, zero overruns, zero RX drops, and zero USB record gaps across $499,941$ RX bytes. Channel-9 RF isolation of \texttt{A2} then proved that \texttt{A2\_PHYSICAL} itself (\texttt{a64=05280090718024D5}, \texttt{a16=24D5})---mistakenly configured as a PDoA Tag (\texttt{Role:0})---was the sole source of the \texttt{24D5} stream, rather than mobile robot module \texttt{T1\_PHYSICAL}.
+
+To communicate with \texttt{T1\_PHYSICAL} mounted on the mobile robot (wired exclusively to STM32 \texttt{UART4} \texttt{PD0/PD1}), the deterministic TCP-to-UART4 bridge (\texttt{NAVKF\_UWB\_BRIDGE}) was deployed onto the STM32H723ZG. Read-only queries over TCP port \texttt{5005} revealed that \texttt{T1\_PHYSICAL} was saved in NVM as a PDoA Anchor (\texttt{Role:1, AncID:1, Net:1111, KList=[24D5]}), making it peer-incompatible with Anchor \texttt{A1}. Using an explicitly time-bounded maintenance configuration gate (\texttt{NAVKF\_UWB\_BRIDGE\_ALLOW\_CONFIG=ON}, auto-locking via \texttt{CFG\_AUTH} expiry or disconnect), \texttt{T1\_PHYSICAL} was cleanly switched and saved as a Ch 5 PDoA Tag, discovered by \texttt{A1} as \texttt{a64=0528009071802376} (\texttt{a16=2376}), paired to both fixed anchors (\texttt{A1} \texttt{AncID:1} and \texttt{A2} \texttt{AncID:0}), and the STM32 was permanently returned to the default read-only firmware (\texttt{ro\_only=1, cfg\_cap=0}, SHA-256 \texttt{8077fbad...}, rejecting \texttt{CFG\_AUTH} and write AT commands).
+
+To verify that neither \texttt{UART4} interrupts nor TCP port \texttt{5005} transactions disturb real-time 24-IMU acquisition or Ethernet telemetry on port \texttt{5003}, three controlled 305 s regression tests were recorded against \texttt{field\_recorder.py} and verified byte-for-byte against saved disk logs, as detailed in \tablename~\ref{tab:uwb_imu_regression} and \figurename~\ref{fig:uwb_imu_concurrent}.
+
+\begin{table}[H]
+	\centering
+	\caption[Concurrent 24-IMU and FreeRTOS memory regression across UWB bridge states.]{\textmd{Hardware regression comparison between baseline IMU telemetry (\texttt{ride\_0008}), UWB bridge idle (\texttt{Test A}), active AT port-5005 stress (\texttt{Test B}: 839 AT commands, 54.4 KB UART4 RX), and final read-only dual-anchor operation (\texttt{M14}, \texttt{ride\_0011}).}}
+	\label{tab:uwb_imu_regression}
+	\scriptsize
+	\setlength{\tabcolsep}{3.5pt}
+	\resizebox{\textwidth}{!}{%
+	\begin{tabular}{@{}lrrrr@{}}
+		\toprule
+		\textbf{Metric} & \textbf{Baseline} & \textbf{Test A (Idle)} & \textbf{Test B (Active Stress)} & \textbf{M14 (Final RO)} \\
+		& (\texttt{ride\_0008}) & (\texttt{305.009 s}) & (\texttt{305.006 s}) & (\texttt{305.576 s}) \\
+		\midrule
+		Valid IMU Frames (478 B) & 901,625 & 30,634 & 30,631 & 30,677 \\
+		Online / Valid IMUs & 24/24 (\texttt{0xffffff}) & 24/24 (\texttt{0xffffff}) & 24/24 (\texttt{0xffffff}) & 24/24 (\texttt{0xffffff}) \\
+		IMU CRC Errors / Seq Gaps & 0 / 0 & 0 / 0 & 0 / 0 & 0 / 0 \\
+		IMU Wall / HW Sample Rate & 100.4 Hz / 100.0 & 100.433 / 100.0 & 100.424 / 100.0 & 100.39 / 100.0 \\
+		IMU \texttt{acq\_dt\_us} (min / med / p99 / max) & 9866 / 10000 / 10010 / 10134 & 9640 / 10000 / 10014 / 10360 & 9385 / 10000 / 10147 / 10633 & 9732 / 10000 / 10016 / 10268 \\
+		Port 5005 AT Stress & Not present & 0 AT cmds & 839 AT (838 OK, 1 ERR, 0 TO) & Active UWB \texttt{A1+A2} \\
+		\texttt{UART4} RX / Err / Ovr / Drop & -- & 0 / 0 / 0 / 0 & 54,406 B / 0 / 0 / 0 & -- / 0 / 0 / 0 \\
+		Free Heap Current / Min (B) & -- & 30,440 / 27,320 & 30,440 / 24,200 & 30,440 / -- \\
+		\texttt{UWB\_Eth} Stack HWM (of 768 w) & -- & 515 & 421 & 441 \\
+		Free Netbufs After Test & -- & 11 & 11 & 11 \\
+		\bottomrule
+	\end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.90\textwidth]{fig_uwb_imu_concurrent_dt.png}
+	\caption[Concurrent STM32 24-IMU acquisition dt histogram during 305 s UWB PDoA run.]{\textmd{Hardware inter-frame timestamp histogram (\texttt{dt\_us} from STM32 \texttt{TIM2}) over 30,655 concurrent intervals recorded on TCP port \texttt{5103} during M5 UWB PDoA ranging: median $10,000\;\mu\mathrm{s}$, p99 $10,015\;\mu\mathrm{s}$, min/max $9,872/10,128\;\mu\mathrm{s}$, with zero CRC errors and zero sequence gaps across all 24 IMUs.}}
+	\label{fig:uwb_imu_concurrent}
+\end{figure}
+
+Even under sustained port \texttt{5005} stress (839 AT transactions totaling 54,406 UART4 RX bytes across 53 TCP accepts), 24/24 IMU acquisition held its exact $10,000\;\mu\mathrm{s}$ hardware median cadence with zero timeouts, zero UART4 overflows, and full return of dynamic heap memory ($30,440\;\mathrm{B}$) and network buffers ($11$ free). Note that the nominal 100.43 Hz wall-clock rate corresponding to exact $10,000\;\mu\mathrm{s}$ MCU ticks foreshadowed the STM32 HSI clock offset audited in Section~\ref{sec:res_clock}.
+
+%----------------------------------------------------------------------------------------
+\section{Single-Anchor and Simultaneous Dual-Anchor PDoA Evaluation}\label{sec:res_uwb_single_dual}
+%----------------------------------------------------------------------------------------
+
+Following successful pairing of mobile tag \texttt{T1} (\texttt{2376}) to both wall anchors, two controlled RF experiments were executed remotely:
+\begin{enumerate}
+	\item \textbf{Single-Anchor M5 (\texttt{A1} \texttt{AncID:1} $\rightarrow$ \texttt{2376}, 305.25 s):} Fixed anchor \texttt{A1} recorded 4,725 valid PDoA frames with zero invalid frames, zero Tag-$R$ sequence gaps, and zero Pico UART/USB drops at a mean update rate of $15.497\;\mathrm{Hz}$ while \texttt{A2} remained isolated on Channel 9. Because a lone anchor with \texttt{AncID:1} operates without an active \texttt{AncID:0} superframe coordinator, inter-frame intervals exhibited quantized hopping along integer multiples of the $12.5\;\mathrm{ms}$ sub-slot clock (\figurename~\ref{fig:uwb_m5_scatter}~(right), median $49.01\;\mathrm{ms}$, p95 $156.96\;\mathrm{ms}$, max $492.98\;\mathrm{ms}$). Vendor local coordinates shown in \figurename~\ref{fig:uwb_m5_scatter}~(left) clustered around $(-1.13, +3.20)\;\mathrm{m}$ with stationary precision $R_{50} = 0.2062\;\mathrm{m}$ and $R_{95} = 0.5675\;\mathrm{m}$ (strictly uncalibrated repeatability, not surveyed accuracy), while raw distance $D$ showed a multimodal distribution ($\mathrm{med}=3.50\;\mathrm{m}$, $\mathrm{std}=0.2793\;\mathrm{m}$, clusters near $2.95\;\mathrm{m}$, $3.55\;\mathrm{m}$, and $4.08\;\mathrm{m}$) and high raw phase dispersion ($\mathrm{med}=-55.0^{\circ}$, $\mathrm{std}=52.20^{\circ}$).
+	\item \textbf{Simultaneous Dual-Anchor M6 (\texttt{A1} \texttt{AncID:1} + \texttt{A2} \texttt{AncID:0} $\rightarrow$ \texttt{2376}):} SDK source inspection (\texttt{STM32F103-BU0x\_SDK}, \texttt{cmd\_fn.c}) verified that stock BU04 V1.0.0 firmware enforces \texttt{AncID <= 1} (\texttt{PDOA\_DEFAULT\_NUM\_SLOTS = 2}, \texttt{MAX\_KNOWN\_TAG\_LIST\_SIZE = 1}), supporting at most two simultaneous wall anchors \citep{aithinker_bu04_at}. When \texttt{A2} (\texttt{AncID:0}) ran solo for 15 s, it sustained $37.867\;\mathrm{Hz}$ ($567$ frames, $0$ gaps, $D\;\mathrm{med}=2.95\;\mathrm{m}$, $\mathrm{std}=0.0312\;\mathrm{m}$). Crucially, activating both \texttt{A1} (\texttt{AncID:1}) and \texttt{A2} (\texttt{AncID:0}) simultaneously over 30 s (\figurename~\ref{fig:uwb_m6_dual_anchor}) yielded \textbf{1,134 frames on \texttt{A1} ($37.807\;\mathrm{Hz}$)} and \textbf{1,133 frames on \texttt{A2} ($37.773\;\mathrm{Hz}$)} with zero invalid frames, zero $R$-sequence discontinuities, and median host skew of $0.048\;\mathrm{ms}$ ($48\;\mu\mathrm{s}$). Activating the \texttt{AncID:0} coordinator stabilized \texttt{A1}'s earlier superframe hopping, raising its output rate from $15.5\;\mathrm{Hz}$ to $37.8\;\mathrm{Hz}$. A subsequent 305.58 s continuous dual-anchor M14 regression yielded 11,005 valid \texttt{A1} frames ($\mathrm{std}=0.4966\;\mathrm{m}$) and 10,739 valid \texttt{A2} frames ($\mathrm{std}=0.0378\;\mathrm{m}$), both with zero sequence gaps.
+\end{enumerate}
+
+\begin{figure}[H]
+	\centering
+	\begin{minipage}[b]{0.48\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{fig_uwb_m5_scatter.png}
+	\end{minipage}
+	\hfill
+	\begin{minipage}[b]{0.48\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{fig_uwb_m5_dt_lattice.png}
+	\end{minipage}
+	\caption[Single-anchor M5 static uncalibrated scatter and 12.5 ms timing lattice.]{\textmd{Single-anchor \texttt{A1} (\texttt{AncID:1}) 305.25 s static ranging to mobile Tag \texttt{T1 (2376)} ($n=4,725$ valid frames): (left) vendor local $(X, Y)$ repeatability around median $(-1.130, 3.200)\;\mathrm{m}$ with $R_{50} = 0.206\;\mathrm{m}$ and $R_{95} = 0.568\;\mathrm{m}$; (right) Pico inter-frame $\Delta t$ scatter and histogram revealing discrete $12.5\;\mathrm{ms}$ sub-slot quantization due to operation without an active \texttt{AncID:0} superframe coordinator.}}
+	\label{fig:uwb_m5_scatter}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.92\textwidth]{fig_uwb_m6_dual_anchor.png}
+	\caption[Simultaneous dual-anchor PDoA ranging (A1 AncID:1 + A2 AncID:0 -> T1 2376).]{\textmd{Simultaneous 30 s dual-anchor PDoA capture (\texttt{M6}): \texttt{A1} ($n=1,134$, $37.81\;\mathrm{Hz}$, $D\;\mathrm{med}=2.98\;\mathrm{m}$, $\mathrm{std}=0.476\;\mathrm{m}$, $P\;\mathrm{med}=-56^{\circ}$) and \texttt{A2} ($n=1,133$, $37.77\;\mathrm{Hz}$, $D\;\mathrm{med}=2.95\;\mathrm{m}$, $\mathrm{std}=0.031\;\mathrm{m}$, $P\;\mathrm{med}=+51^{\circ}$) both range cleanly to \texttt{T1 (2376)} with zero 8-bit $R$ sequence discontinuities.}}
+	\label{fig:uwb_m6_dual_anchor}
+\end{figure}
+
+%----------------------------------------------------------------------------------------
+\section{Forensic Audit of Dual-Anchor Integrity and 15-Minute Stationary Study}\label{sec:res_audit15}
+%----------------------------------------------------------------------------------------
+
+\subsection{Independent Physical Streams and Reception Skew Mechanism}
+
+A forensic source and byte-level audit was performed to verify that dual-anchor telemetry originates from physically independent RF receivers rather than software duplication and to determine the exact origin of the $37\text{--}48.5\;\mu\mathrm{s}$ inter-anchor skew:
+\begin{itemize}
+	\item \textbf{Physical Hardware Separation:} In Pico firmware \texttt{uwb\_diag.c}, \texttt{A1} measurement RX binds exclusively to hardware PL011 \texttt{uart0} (\texttt{GP1 RX}, ISR \texttt{uart0\_rx}) while \texttt{A2} binds to \texttt{uart1} (\texttt{GP5 RX}, ISR \texttt{uart1\_rx}), each stamping \texttt{time\_us\_64()} independently and maintaining separate \texttt{link->seq} counters. Across all 1,040 tightly paired frames in \texttt{m6\_dual\_anchor.jsonl}, \textbf{0 / 1,040} shared identical ASCII payloads, and internal BU04 tick counters maintained a constant offset $T_{A1} - T_{A2} = -18,268\;\mathrm{ms}$ reflecting their respective power-on times.
+	\item \textbf{True Origin of 37--48.5 $\mu$s Skew:} \texttt{pico\_rx\_us} timestamps the \textit{start of UART2 serial transmission} of each 117--118 B JSON report ($\approx 10.07\text{--}10.16\;\mathrm{ms}$ on the $115200\;\mathrm{baud}$ wire). Thus, the $91.7\%$ pairing rate ($1,040/1,134$) within $\pm 221\;\mu\mathrm{s}$ (median $|\Delta t| = 48.5\;\mu\mathrm{s}$ in M6 and $37.0\;\mu\mathrm{s}$ in the 15-min audit) confirms that both fixed anchors flush their TDMA superframe reports synchronously at the end of a shared 25 ms exchange cycle rather than possessing sub-microsecond hardware RF synchronization.
+	\item \textbf{Meaning of Sequence Counter $R$:} Inspecting raw JSON lines across $38\;\mathrm{ms}$, $75\;\mathrm{ms}$, and $252\;\mathrm{ms}$ inter-packet gaps revealed consecutive increments $\Delta R = +1$. Therefore, $R$ increments \textit{only per emitted measurement report}, meaning \texttt{seq\_gaps\_R == 0} strictly proves zero UART/USB/host transport loss---it does \textbf{not} prove zero dropped RF exchanges or UWB slot collisions.
+\end{itemize}
+
+\subsection{15-Minute Simultaneous Stationary Audit Results}
+
+A continuous $900.324\;\mathrm{s}$ (15-minute) simultaneous dual-anchor + IMU experiment was executed under identical ambient operating conditions (\texttt{audit15\_uwb.jsonl} + \texttt{audit15\_imu.csv}), capturing $38,336$ valid UWB frames and $90,425$ concurrent 24-IMU frames ($0$ IMU CRC errors, $0$ IMU gaps, $0$ UWB parser errors). Per-anchor statistics and temporal autocorrelation values are consolidated in \tablename~\ref{tab:audit15_stats} and plotted across the full 900 s timeline in \figurename~\ref{fig:a15_plots}.
+
+\begin{table}[H]
+	\centering
+	\caption[15-minute (900.324 s) simultaneous stationary UWB audit statistics.]{\textmd{Full statistical comparison of \texttt{A1\_PHYSICAL} (\texttt{AncID:1}) and \texttt{A2\_PHYSICAL} (\texttt{AncID:0}) over a 900.324 s simultaneous stationary experiment (\texttt{38,336} UWB + \texttt{90,425} IMU frames, 0 sequence gaps on \texttt{R} or \texttt{USB}).}}
+	\label{tab:audit15_stats}
+	\scriptsize
+	\setlength{\tabcolsep}{4pt}
+	\resizebox{\textwidth}{!}{%
+	\begin{tabular}{@{}lrr@{}}
+		\toprule
+		\textbf{Statistic (900.324 s Window)} & \textbf{\texttt{A1\_PHYSICAL} (\texttt{AncID:1})} & \textbf{\texttt{A2\_PHYSICAL} (\texttt{AncID:0})} \\
+		\midrule
+		Valid / Invalid / $R$-Gaps / Dups & 7,969 / 0 / 0 / 0 & 30,367 / 0 / 0 / 0 \\
+		Observed Tag Short ID (\texttt{a16}) & \texttt{2376} (100\%) & \texttt{2376} (100\%) \\
+		Effective Update Rate (Hz) & 8.851 (med $\Delta t=87.0\;\mathrm{ms}$) & 33.729 (med $\Delta t=26.0\;\mathrm{ms}$) \\
+		Range $D$ Mean / Median (m) & 2.7375 / 2.8400 & 2.8310 / 2.8600 \\
+		Range $D$ Min / Max (m) & 1.44 / 3.40 & 1.80 / 3.10 \\
+		Range $D$ Std / MAD / $1.4826\cdot\mathrm{MAD}$ (m) & 0.2631 / 0.0500 / 0.0741 & 0.1451 / 0.0200 / 0.0297 \\
+		Range Outliers ($>3\cdot\mathrm{MAD}$ / $>30\;\mathrm{cm}$ / $>50\;\mathrm{cm}$) & 23.00\% / 18.47\% / 9.69\% & 9.96\% / 5.70\% / 3.34\% \\
+		Range Temporal Drift (m/min) & $+0.00083$ & $+0.00054$ \\
+		PDoA Phase $P$ Median / Mean ($^{\circ}$) & $-97.0$ / $-95.75$ & $+116.0$ / $+113.98$ \\
+		PDoA Phase $P$ Std / MAD ($^{\circ}$) & 12.83 / 6.0 & 10.80 / 6.0 \\
+		Local Coordinate Median $(X, Y)$ (m) & $(-1.65, +2.25)$ & $(+2.05, +1.97)$ \\
+		Local Repeatability $R_{50}$ / $R_{95}$ / RMS (m) & 0.0500 / 0.1105 / 0.0614 & 0.0424 / 0.1273 / 0.0660 \\
+		ACF Lag-1: Raw $D$ / Raw $P$ & 0.0036 / 0.0024 & 0.0107 / 0.0324 \\
+		ACF Lag-1: Local $X$ / Local $Y$ & 0.9545 / 0.9465 & 0.9559 / 0.9557 \\
+		ACF Lag-10: Local $X$ / Local $Y$ & 0.6239 / 0.5842 & 0.6510 / 0.6493 \\
+		\midrule
+		Cross-Anchor Correlation (4,022 pairs $\le 10\;\mathrm{ms}$) & \multicolumn{2}{c}{Abs skew med $= 37.0\;\mu\mathrm{s}$; Range $r = -0.263$; PDoA $r = +0.0499$} \\
+		\bottomrule
+	\end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.92\textwidth]{fig_a15_rate_vs_time.png}\\[0.25cm]
+	\includegraphics[width=0.92\textwidth]{fig_a15_distance_vs_time.png}\\[0.25cm]
+	\includegraphics[width=0.92\textwidth]{fig_a15_pdoa_vs_time.png}
+	\caption[15-minute simultaneous dual-anchor UWB update rate, range, and PDoA time series.]{\textmd{Time evolution of the 900.324 s simultaneous stationary experiment (\texttt{audit15}): (top) 5 s binned update rates showing persistent asymmetric throughput on \texttt{A1} ($8.85\;\mathrm{Hz}$) vs. \texttt{A2} ($33.73\;\mathrm{Hz}$); (middle) raw slant distance $D$ with heavy downward multipath/outlier excursions on \texttt{A1} ($23.0\% > 3\cdot\mathrm{MAD}$) and moderate dips on \texttt{A2} ($9.96\%$); (bottom) raw PDoA phase $P$ showing stationary core dispersion ($\mathrm{MAD} = 6.0^{\circ}$ on both units).}}
+	\label{fig:a15_plots}
+\end{figure}
+
+Three significant experimental insights emerge from \tablename~\ref{tab:audit15_stats} and \figurename~\ref{fig:a15_plots}:
+\begin{enumerate}
+	\item \textbf{Asymmetric \texttt{A1} vs. \texttt{A2} Variance Explained:} Both anchors ran identical V1.0.0 firmware configurations (\texttt{Filter:1, Q=0.018, R=0.642, anndelay=16336}), logged zero invalid frames, and showed near-zero correlation between range errors and inter-frame intervals ($r = -0.05$). Across the daytime 15-minute run vs. overnight M6, both antennas exhibited a symmetric angular shift in raw phase ($\pm 19^{\circ}$ relative change: \texttt{A1} $-56^{\circ} \rightarrow -97^{\circ}$, \texttt{A2} $+51^{\circ} \rightarrow +116^{\circ}$), confirming an intermediate disturbance or physical orientation geometry difference on \texttt{T1}/\texttt{A1} rather than a failing transceiver. Because \texttt{A1}'s update rate dropped to $8.85\;\mathrm{Hz}$ and both links exhibited discrete negative range outliers down to $1.44\text{--}1.80\;\mathrm{m}$ (multipath/early-path false detections), \textbf{fixed overnight inverse-variance weights ($3.14\;\mathrm{cm}$ vs. $27.93\;\mathrm{cm}$) must not be hard-coded}; instead, robust MAD-gated or Huber covariance inflation is essential.
+	\item \textbf{Internal BU04 Filtering Exposed via Autocorrelation:} Raw range $D$ and raw phase $P$ show practically zero lag-1 autocorrelation ($0.0024\text{--}0.0324$), whereas vendor local coordinates $X$ and $Y$ display strong positive temporal correlation across 1--20 lags ($0.955$ at lag 1, $0.584\text{--}0.651$ at lag 10, $0.255\text{--}0.363$ at lag 20). This proves that the BU04 internal Kalman filter (\texttt{Filter:1}) smooths $(X_{\mathrm{cm}}, Y_{\mathrm{cm}})$ (creating an uncompensated lag during rapid maneuvers) while emitting unfiltered raw $D$ and $P$ fields---validating our downstream choice of raw $D$/$P$ inputs for \texttt{uwb\_localization.py}.
+	\item \textbf{Sub-millimeter Drift Stability Across 15 Minutes:} Over 900.3 s, core median distance drift remained negligible ($+0.83\;\mathrm{mm/min}$ on \texttt{A1}; $+0.54\;\mathrm{mm/min}$ on \texttt{A2}), establishing excellent thermal stability of the UWB ranging baseline once outliers are rejected.
+\end{enumerate}
+
+%----------------------------------------------------------------------------------------
+\section{Multi-Clock Synchronization and Drift Root-Cause Investigation}\label{sec:res_clock}
+%----------------------------------------------------------------------------------------
+
+During early UWB+IMU dataset synchronization (\texttt{M12}, 30 s, 3,012 IMU + 2,144 UWB frames), regression of STM32 timestamps against the Raspberry Pi monotonic host clock detected an unusually large relative frequency offset of $+4337.05\;\mathrm{ppm}$ ($+0.434\%$), raising concern over possible firmware timer prescaler bugs or counter truncation. A full source-to-silicon and 900.3 s empirical audit resolved this conclusively:
+\begin{itemize}
+	\item \textbf{Hardware Root Cause Identified in Clock Tree:} Inspection of \texttt{Core/Src/main.c} (lines 157--169) and \texttt{Core/Src/tim.c} (line 44) proved that STM32H723 PLL1 and all peripheral clocks---including \texttt{TIM2} (\texttt{Prescaler = 274}, nominal $1\;\mathrm{MHz}$ / $1\;\mu\mathrm{s}$ tick) and FreeRTOS SysTick---are driven by the \textbf{uncalibrated internal 64 MHz HSI RC oscillator} (\texttt{RCC\_OSCILLATORTYPE\_HSI}, \texttt{RCC\_PLLSOURCE\_HSI}), not an external quartz crystal (HSE). An uncalibrated RC offset of $\approx +0.44\%$ lies strictly within STM32H7 factory HSI tolerance ($\pm 1\text{--}1.5\%$).
+	\item \textbf{64-Bit Counter Wrap Verification:} In \texttt{app/bsp/imu\_tdk\_port.c}, \texttt{inv\_imu\_get\_time\_us()} extends 32-bit \texttt{TIM2->CNT} to 64 bits via interrupt-masked overflow counting (\texttt{tim2\_overflows}). Auditing the 6.37-hour \texttt{ride\_0011} recording (2,286,620 frames across five full 32-bit wraps occurring every $\approx 71.3\;\mathrm{min}$) verified zero rollover discontinuities and an exact mean step $\Delta t = 10,000.000\;\mu\mathrm{s}$ in HSI microseconds.
+\end{itemize}
+
+Cross-clock regression statistics over the full 900.324 s experiment (\texttt{audit15}) are compared in \tablename~\ref{tab:clock_sync} and visualized in \figurename~\ref{fig:a15_clocksync}.
+
+\begin{table}[H]
+	\centering
+	\caption[Cross-device clock synchronization audit across 30 s (M12) and 900 s (Audit15).]{\textmd{Measured clock-mapping slopes, frequency drift (ppm), and network residual errors comparing STM32 (\texttt{TIM2} on HSI RC) and Raspberry Pi Pico W (\texttt{time\_us\_64} on 12 MHz XTAL) against Pi Linux \texttt{CLOCK\_MONOTONIC}.}}
+	\label{tab:clock_sync}
+	\scriptsize
+	\setlength{\tabcolsep}{4pt}
+	\resizebox{\textwidth}{!}{%
+	\begin{tabular}{@{}lrrrr@{}}
+		\toprule
+		\textbf{Clock Pair \& Window} & \textbf{Samples} & \textbf{Fitted Slope} & \textbf{Drift (ppm)} & \textbf{Residual RMSE (p05 / p95)} \\
+		\midrule
+		STM32 vs. Pi (M12, 30 s) & 3,012 & 1.00433705 & $+4337.05$ & 2.458 ms (--) \\
+		Pico vs. Pi (M12, 30 s) & 2,144 & 1.00000462 & $+4.62$ & 1.410 ms (--) \\
+		\midrule
+		STM32 vs. Pi (900.3 s global) & 90,425 & 1.00437305 & $+4373.05$ & 7.082 ms ($-11.09$ / $+9.03$) \\
+		STM32 vs. Pi (180 s sub-windows 1--5) & $\approx 18,085$ ea & -- & $+4252.4\text{ to }+4448.3$ & 2.121--7.961 ms \\
+		Pico vs. Pi (900.3 s global) & 38,336 & 0.99999171 & $-8.29$ & 1.264 ms ($-2.30$ / $+1.54$) \\
+		\bottomrule
+	\end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.92\textwidth]{fig_a15_clocksync_residuals.png}
+	\caption[900 s clock-synchronization residuals: STM32 HSI thermal wander vs Pico XTAL.]{\textmd{Linear clock-mapping residuals over 900.324 s: (top) STM32 \texttt{TIM2} vs. Pi Linux monotonic time ($+4373.05\;\mathrm{ppm}$ global drift, $\mathrm{RMSE}=7.082\;\mathrm{ms}$) displaying slow $\pm 11\;\mathrm{ms}$ thermal RC wander plus one transient $225.7\;\mathrm{ms}$ OS network stall near $t \approx 758\;\mathrm{s}$; (bottom) crystal-clocked Pico W vs. Pi ($-8.29\;\mathrm{ppm}$, $\mathrm{RMSE}=1.264\;\mathrm{ms}$) exhibiting essentially flat timing bounded by USB/OS jitter.}}
+	\label{fig:a15_clocksync}
+\end{figure}
+
+Comparing the two curves in \figurename~\ref{fig:a15_clocksync} clearly separates physical clock wander from Pi transport jitter: STM32 hardware interval jitter itself measured only $\mathrm{std}=4.04\;\mu\mathrm{s}$ (min $9,881\;\mu\mathrm{s}$, median $10,000\;\mu\mathrm{s}$, max $10,119\;\mu\mathrm{s}$), whereas Linux TCP/tee socket arrival jitter averaged $\mathrm{IQR}=0.34\;\mathrm{ms}$ with a worst-case $238.9\;\mathrm{ms}$ scheduler stall near $t=758\;\mathrm{s}$. Over 15 minutes, slow HSI temperature drift introduced a $\pm 11\;\mathrm{ms}$ S-shaped residual curve across a single global regression ($\mathrm{RMSE}=7.082\;\mathrm{ms}$, $\approx 1$ IMU period), whereas 180 s piecewise sub-windows reduced residuals to $2.12\text{--}3.52\;\mathrm{ms}$ (excluding the $t=758\;\mathrm{s}$ stall). Consequently, future supervised ML synchronization must apply piecewise-linear window fitting rather than a single session-wide slope.
+
+%----------------------------------------------------------------------------------------
+\section{Localization Solver Consistency and Dashboard Reliability Audit}\label{sec:res_loc_audit}
+%----------------------------------------------------------------------------------------
+
+To ensure mathematical parity between offline Python ground-truth generation (\texttt{tools/uwb\_localization.py}) and real-time browser visualization (\texttt{tools/assets/uwb/geometry.mjs}, \texttt{localization.mjs}), all solvers were evaluated on an identical synthetic 3D target $\mathbf{p}_{\mathrm{true}} = (1.500, 3.200, 0.400)\;\mathrm{m}$ observed by wall anchors at $\mathbf{a}_1 = (0, 0, 2.200)\;\mathrm{m}$ and $\mathbf{a}_2 = (4.000, 0, 2.200)\;\mathrm{m}$ ($\Delta z = -1.800\;\mathrm{m}$ elevation drop, forward orientation $0^{\circ}$, exact 3D PDoA cone geometry). Measured positioning errors are listed in \tablename~\ref{tab:uwb_solver_audit}.
+
+\begin{table}[H]
+	\centering
+	\caption[Synthetic 3D evaluation of Python and JavaScript UWB localization methods.]{\textmd{Exact 2D recovery comparison across implemented Python and JavaScript UWB solvers for synthetic 3D target $(1.5000, 3.2000, 0.4000)\;\mathrm{m}$ viewed from elevated wall anchors ($z=2.20\;\mathrm{m}$).}}
+	\label{tab:uwb_solver_audit}
+	\scriptsize
+	\setlength{\tabcolsep}{4pt}
+	\resizebox{\textwidth}{!}{%
+	\begin{tabular}{@{}llrrl@{}}
+		\toprule
+		\textbf{Implementation \& Method} & \textbf{Estimate $(\hat{x}, \hat{y})$ (m)} & \textbf{2D Error (m)} & \textbf{Elevation / Guard Behavior} \\
+		\midrule
+		Python Method A (Vendor \texttt{Xcm, Ycm}, \texttt{A1}/\texttt{A2}) & (1.5000, 3.6715) & 0.4715 & Uncompensated ($\Delta z$ inflates $Y$) \\
+		Python Method B (3D Cone + Range, \texttt{A1} or \texttt{A2}) & (1.5000, 3.2000) & \textbf{0.0000} & Exact 3D direction-cosine plane projection \\
+		Python Method C (Dual-Range Bilateration) & (1.5000, 3.2000) & \textbf{0.0000} & Exact; fixed \texttt{calibrated=True} guard added \\
+		Python Method D (3D Joint WLS + Cov) & (1.5000, 3.2000) & \textbf{0.0000} & Exact; rejects async skew $> 0.25\;\mathrm{s}$ \\
+		\midrule
+		JS Single-Anchor \texttt{solvePosition(A1)} & (1.3366, 3.2716) & 0.1784 & Planar azimuth approximation vs. 3D cone \\
+		JS Single-Anchor \texttt{solvePosition(A2)} & (1.7145, 3.3565) & 0.2655 & Planar azimuth approximation vs. 3D cone \\
+		JS Dual-Range \texttt{bilaterateRanges} & (1.5000, 3.2000) & \textbf{0.0000} & Exact circle-circle intersection + halfspace \\
+		JS Joint \texttt{solvePosition(A1+A2)} ($\sigma_d=0.1, \sigma_\theta=5^{\circ}$) & (1.5025, 3.2173) & 0.0175 & Weighted residual from planar angle approx. \\
+		JS Angle-Only \texttt{solvePosition} & (1.5000, 3.6715) & 0.4715 & Uncompensated intersection when $r$ ignored \\
+		\bottomrule
+	\end{tabular}}
+\end{table}
+
+\tablename~\ref{tab:uwb_solver_audit} confirms $0.0000\;\mathrm{m}$ exact analytical recovery in Python Methods B, C, and D as well as JavaScript \texttt{bilaterateRanges}, whereas ignoring the $1.8\;\mathrm{m}$ vertical offset (\texttt{Method A} or angle-only solve) introduces a $0.4715\;\mathrm{m}$ overshoot along $+Y$. Treating the raw antenna AoA directly as a horizontal azimuth introduces a $0.178\text{--}0.266\;\mathrm{m}$ single-anchor cone distortion that collapses to $17.5\;\mathrm{mm}$ under dual-anchor range-dominated JS joint WLS ($\sigma_d=0.1\;\mathrm{m}$, $\sigma_\theta=5^{\circ}$). Several critical software hardening fixes were also verified during the dashboard and supervision audit:
+\begin{itemize}
+	\item \textbf{Strict Uncalibrated Rejection:} Added an explicit calibration guard to Python \texttt{method\_c\_dual\_range\_bilateration}, wired method selection (\texttt{auto}/\texttt{method\_b}/\texttt{method\_c}) cleanly in \texttt{localization.mjs}, and cleared stale test calibration state so live telemetry remains marked \texttt{UNCALIBRATED} until surveyed coordinates exist.
+	\item \textbf{Persistent Supervision and FD-Leak Fix on Pi 3:} Enabled \texttt{loginctl enable-linger navkf} without root intervention and deployed user-level systemd services \texttt{navkf-uwb-receiver.service} (\texttt{:5106}) and \texttt{navkf-uwb-dashboard8090.service} (\texttt{:8090}) while leaving root \texttt{:8080} untouched. Fixed \texttt{RotatingJsonlWriter} in \texttt{tools/uwb\_receiver.py} to resume file indexing from $\max(\mathrm{existing})+1$ (eliminating unlinked \texttt{(deleted)} file descriptors that could exhaust disk silently on crashes) and suppressed \texttt{BrokenPipeError} tracebacks in \texttt{tools/eth\_imu\_dashboard.py}. Live \texttt{SIGKILL} fault-injection confirmed automatic recovery within $3\;\mathrm{s}$, sustaining active Pi 3 overhead at $\approx 10.4\%$ CPU ($25.9\;\mathrm{MB}$ RSS) for the UWB receiver and $\approx 6.2\%$ CPU ($42.5\;\mathrm{MB}$ RSS) for the \texttt{:8090} dashboard.
+\end{itemize}
+
+All post-audit offline regression checks pass on the final repository state: Python UWB suite (\texttt{19/19} tests \texttt{OK} in $4.57\;\mathrm{s}$), JavaScript geometry test (\texttt{1/1} pass), \texttt{test\_nav.py -{-}seeds 3} (\texttt{13/13} unit checks and all 4 ESKF simulation threshold gates \texttt{PASS}), and clean \texttt{tools/nav\_eskf.py} isolation (\texttt{git diff} empty).
+
+%----------------------------------------------------------------------------------------
+\section{Horizontal Antenna Installation Validation and Preliminary P01 Calibration}\label{sec:res_horizontal_p01}
+%----------------------------------------------------------------------------------------
+
+Following the vertical-antenna 900\,s audit, both wall anchors were physically remounted into a horizontal antenna configuration at $z_1 = z_2 = 2.22\;\mathrm{m}$ across a $2.00\;\mathrm{m}$ baseline ($\mathbf{a}_1 = (0.00, 0.00, 2.22)\;\mathrm{m}$ with hardware \texttt{AncID:1}; $\mathbf{a}_2 = (2.00, 0.00, 2.22)\;\mathrm{m}$ with hardware \texttt{AncID:0}), while preserving the prior $2.20\;\mathrm{m} / 2.16\;\mathrm{m}$ vertical geometry in an archived configuration record (\texttt{logs/uwb/calibration/archived\_vertical\_2p20m\_2p16m.json}) solely for historical datasets. At stationary robot position \texttt{P01} ($T_1$ \texttt{0528009071802376 / 2376}, provisional carried-over height $z_{\mathrm{tag}} = 0.08\;\mathrm{m}$, $\Delta z = -2.14\;\mathrm{m}$), independent manual tape slant ranges measured $d_{1,\mathrm{tape}} = 2.72\;\mathrm{m}$ and $d_{2,\mathrm{tape}} = 2.67\;\mathrm{m}$. Range-only height-compensated bilateration ($r_{h1} = 1.6789\;\mathrm{m}$, $r_{h2} = 1.5967\;\mathrm{m}$) yields the provisional tape-derived reference $(X, Y, Z)_{\mathrm{ref}} = (1.0674, 1.2960, 0.0800)\;\mathrm{m}$, corresponding to geometric azimuths $(+39.48^{\circ}, -35.74^{\circ})$, elevations $(-51.88^{\circ}, -53.27^{\circ})$, and uncalibrated ideal Ch.\,5 $\lambda/2$ horizontal-$X$ PDoA values of $(+70.64^{\circ}, -62.87^{\circ})$. Because Cartesian coordinates and metal-clearance spacing were not independently surveyed, all live \texttt{:8090/uwb} world coordinates remain explicitly flagged as \texttt{GEOMETRY\_PROVISIONAL}, \texttt{RANGE\_CALIBRATION\_PENDING}, \texttt{PHASE\_CALIBRATION\_PENDING}, and \texttt{INDEPENDENT\_VALIDATION\_PENDING} (\texttt{calibrated: false}).
+
+A $310\;\mathrm{s}$ synchronized capture (\texttt{HORIZONTAL\_INSTALLATION\_P01}) collected $15,188$ valid UWB reports ($7,634$ from \texttt{A1} over $309.95\;\mathrm{s}$, $7,554$ from \texttt{A2} over $309.91\;\mathrm{s}$, $0$ invalid frames, $0$ modulo-256 non-rollover $R$ gaps across $30/29$ uint8 wraps, $0$ host UART/USB drops) alongside $31,130$ concurrent 24-IMU v3 telemetry frames ($100.426\;\mathrm{Hz}$, $0$ sequence gaps, $24/24$ IMUs online/valid, STM32 HSI drift $+4235.69\;\mathrm{ppm}$ / $4.35\;\mathrm{ms}$ RMSE vs.\ Pico XTAL $-4.27\;\mathrm{ppm}$ / $1.27\;\mathrm{ms}$ RMSE). Side-by-side comparison against the prior $900\;\mathrm{s}$ vertical capture is reported in \tablename~\ref{tab:uwb_horiz_comparison} and plotted in \figurename~\ref{fig:uwb_horiz_range}--\ref{fig:uwb_horiz_vert_vs_horiz}.
+
+\begin{table}[H]
+	\centering
+	\caption[Vertical (900\,s) vs.\ horizontal P01 (310\,s) per-anchor metrics.]{\textmd{Per-anchor comparison between the archived vertical wall setup (900.3\,s, 2.20\,m baseline, 2.16\,m height) and the new horizontal P01 setup (310\,s, 2.00\,m baseline, 2.22\,m height).}}
+	\label{tab:uwb_horiz_comparison}
+	\scriptsize
+	\setlength{\tabcolsep}{4pt}
+	\resizebox{\textwidth}{!}{%
+	\begin{tabular}{@{}lrrrr@{}}
+		\toprule
+		\textbf{Metric} & \textbf{Vert. \texttt{A1} (900\,s)} & \textbf{Horiz. \texttt{A1} (310\,s)} & \textbf{Vert. \texttt{A2} (900\,s)} & \textbf{Horiz. \texttt{A2} (310\,s)} \\
+		\midrule
+		Valid / Invalid / Non-wrap Gaps & 7,969 / 0 / 0 & \textbf{7,634} / 0 / 0 & 30,367 / 0 / 0 & \textbf{7,554} / 0 / 0 \\
+		Effective Update Rate (Hz) & 8.851 & \textbf{24.630} & 33.729 & 24.375 \\
+		Median $\Delta t$ / Max Gap (ms) & 87.0 / 1,048.0 & 36.98 / 300.98 & 26.0 / 122.0 & 36.96 / 300.99 \\
+		Slant $D$ Mean / Median (m) & 2.7375 / 2.8400 & 2.8143 / \textbf{2.9300} & 2.8310 / 2.8600 & 2.8675 / \textbf{2.9500} \\
+		Slant $D$ Std / MAD (m) & 0.2631 / 0.0500 & 0.3199 / 0.1600 & 0.1451 / 0.0200 & 0.2338 / 0.0600 \\
+		Outliers ($>3\cdot\mathrm{MAD}$ / $>30\;\mathrm{cm}$) & 23.00\% / 18.47\% & 16.23\% / 26.24\% & 9.96\% / 5.70\% & 19.12\% / 14.81\% \\
+		PDoA Mean / Median ($^{\circ}$)\textsuperscript{*} & $-$95.75 / $-$97.0 & \textbf{+43.10} / \textbf{+43.0} & +113.98 / +116.0 & \textbf{+112.49} / \textbf{+113.0} \\
+		PDoA Dispersion Std / MAD ($^{\circ}$)\textsuperscript{*} & 12.83 / 6.0 & \textbf{8.14} / 6.0 & 10.80 / 6.0 & \textbf{20.88} / 9.0 \\
+		\bottomrule
+	\end{tabular}}
+	\\[2pt]\scriptsize\textsuperscript{*}Vertical audit used linear phase stats (unwrapped region); horizontal P01 uses circular mean/std ($R_{\mathrm{bar}} = 0.990$ on \texttt{A1}, $0.936$ on \texttt{A2}).
+\end{table}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.96\textwidth]{figures/fig_uwb_horiz_range.png}
+	\caption[Horizontal P01 raw slant distances vs.\ manual tape references.]{\textmd{Time series and histograms of raw \texttt{A1} ($24.63\;\mathrm{Hz}$) and \texttt{A2} ($24.38\;\mathrm{Hz}$) slant ranges during \texttt{HORIZONTAL\_INSTALLATION\_P01} compared against independent tape distances ($2.72\;\mathrm{m}$ and $2.67\;\mathrm{m}$). Both links show positive median range bias ($+0.210\;\mathrm{m}$ and $+0.280\;\mathrm{m}$) alongside asymmetric negative tail jitter.}}
+	\label{fig:uwb_horiz_range}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.96\textwidth]{figures/fig_uwb_horiz_pdoa.png}
+	\caption[Horizontal P01 circular PDoA dispersion vs.\ uncalibrated ideal predictions.]{\textmd{Circular PDoA stability across $310\;\mathrm{s}$. \texttt{A1} clusters tightly at $+43.10^{\circ}$ ($c_{\mathrm{std}} = 8.14^{\circ}$, $-27.53^{\circ}$ offset from theoretical $+70.64^{\circ}$), whereas \texttt{A2} stays near $+112.49^{\circ}$ ($c_{\mathrm{std}} = 20.88^{\circ}$, $+175.36^{\circ}$ from theoretical $-62.87^{\circ}$), demonstrating an uncalibrated polarity flip or $\approx 180^{\circ}$ RF offset.}}
+	\label{fig:uwb_horiz_pdoa}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.96\textwidth]{figures/fig_uwb_horiz_vert_vs_horiz.png}
+	\caption[Vertical (900\,s) vs.\ horizontal P01 (310\,s) link availability and range dispersion.]{\textmd{Rate recovery on \texttt{A1} ($8.85 \rightarrow 24.63\;\mathrm{Hz}$) alongside left-skewed slant-noise comparison across configurations; spacing, height, wall placement, and target position also changed between captures.}}
+	\label{fig:uwb_horiz_vert_vs_horiz}
+\end{figure}
+
+Three hardware findings emerge from \texttt{HORIZONTAL\_INSTALLATION\_P01}:
+\begin{enumerate}
+	\item \textbf{Symmetric Link Recovery Across Anchors:} \texttt{A1} improved $+178\%$ in measurement availability ($8.851 \rightarrow 24.630\;\mathrm{Hz}$, max gap reduced $1,048 \rightarrow 301\;\mathrm{ms}$) to match \texttt{A2} ($24.375\;\mathrm{Hz}$, abs median pair skew $25.14\;\mathrm{ms}$ across $7,554$ pairs within $250\;\mathrm{ms}$). Because spacing ($2.20 \rightarrow 2.00\;\mathrm{m}$), height ($2.16 \rightarrow 2.22\;\mathrm{m}$), wall placement, and Tag geometry changed simultaneously, this gain cannot be ascribed purely to antenna rotation without fixed-position ablation.
+	\item \textbf{Single-Point Provisional Range Biases:} Relative to manual tape distances, single-point median biases equal $\mathrm{bias}_{A1} = +0.2100\;\mathrm{m}$ ($2.93 - 2.72$) and $\mathrm{bias}_{A2} = +0.2800\;\mathrm{m}$ ($2.95 - 2.67$). These values are stored non-destructively in \texttt{uwb\_calibration.json} (\texttt{apply\_provisional\_range\_bias: false} by default) without altering hardware \texttt{anndelay} ($16336$) or fitting scale from a single point.
+	\item \textbf{Asymmetric \texttt{A2} Phase Offset/Polarity:} While \texttt{A1} PDoA aligned in sign with the $+X$ theory ($+43.10^{\circ}$ vs.\ $+70.64^{\circ}$, tight $c_{\mathrm{std}} = 8.14^{\circ}$), \texttt{A2} remained positive ($+112.49^{\circ}$, $+175.36^{\circ}$ away from $-62.87^{\circ}$), proving that single-point PDoA cannot disambiguate flipped board polarity (\texttt{angle\_sign = -1}) from an intrinsic $\approx 180^{\circ}$ RF offset.
+\end{enumerate}
+
+To evaluate positioning before physical multi-point calibration, \tablename~\ref{tab:uwb_horiz_methods} and \figurename~\ref{fig:uwb_horiz_xy} compare dual-anchor range bilateration (Method C), single-anchor range+PDoA (Method B), and Joint WLS (Method D) on $7,554$ chronologically paired epochs ($\Delta t_{\mathrm{skew}} \le 0.25\;\mathrm{s}$, strictly prohibiting indefinite stale-anchor reuse). Methods using \texttt{P01}-derived offsets are labeled \textbf{IN-SAMPLE}.
+
+\begin{table}[H]
+	\centering
+	\caption[P01 position estimation comparison vs.\ provisional tape-derived reference.]{\textmd{Performance vs.\ tape-derived provisional reference $(1.0674, 1.2960)\;\mathrm{m}$ across $7,554$ dual-anchor pairs ($\Delta t \le 0.25\;\mathrm{s}$). Single-epoch $\Delta z = -2.14\;\mathrm{m}$ height geometry amplifies slant scatter ($\mathrm{RMSE} = 0.439\;\mathrm{m}$ with in-sample bias removal), whereas uncalibrated PDoA degrades Joint WLS until multi-point calibration is completed.}}
+	\label{tab:uwb_horiz_methods}
+	\scriptsize
+	\setlength{\tabcolsep}{4pt}
+	\resizebox{\textwidth}{!}{%
+	\begin{tabular}{@{}llrrrrrr@{}}
+		\toprule
+		\textbf{Estimator Variant} & \textbf{Class} & \textbf{Fixes (\%)} & \textbf{Repeat $R_{50}/R_{95}$ (m)} & \textbf{Mean Bias (m)} & \textbf{RMSE (m)} & \textbf{$R_{95}$ Err (m)} \\
+		\midrule
+		Method C: Raw Dual Bilateration & Unfitted / Tape-Ref & 6,962 (92.16\%) & 0.366 / 1.371 & 0.252 & 0.6785 & 1.1504 \\
+		Method C: Robust Dual Bilat ($3.5\cdot\mathrm{MAD}$) & Unfitted / Tape-Ref & 5,401 (71.50\%) & 0.278 / 0.887 & 0.410 & 0.5833 & 0.8050 \\
+		Method C + Provisional Bias ($\mathrm{A1,A2}$) & \textbf{IN-SAMPLE} & 5,944 (78.69\%) & 0.306 / 1.045 & 0.134 & 0.4999 & 1.0555 \\
+		Method C Robust + Provisional Bias & \textbf{IN-SAMPLE} & 5,334 (70.61\%) & 0.273 / 0.951 & \textbf{0.096} & 0.4391 & 0.9507 \\
+		Method B (\texttt{A1} Raw D + Uncal PDoA) & Diag.\ (Uncal Phase) & 7,113 (93.18\%) & 0.257 / 1.143 & 0.585 & 0.7514 & 1.0379 \\
+		Method B (\texttt{A2} Raw D + Uncal PDoA) & Diag.\ (Uncal Phase) & 4,563 (60.41\%) & 0.276 / 0.929 & 2.611 & 2.6697 & 2.9768 \\
+		Method D: Joint WLS (Uncal Phase) & Unfitted / Tape-Ref & 7,272 (96.27\%) & 0.696 / 2.440 & 0.333 & 1.2826 & 1.8744 \\
+		Method D: Joint WLS + MAD + Offsets & \textbf{IN-SAMPLE} & 5,401 (71.50\%) & \textbf{0.162} / \textbf{0.396} & \textbf{0.024} & \textbf{0.2197} & \textbf{0.4015} \\
+		\bottomrule
+	\end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.80\textwidth]{figures/fig_uwb_horiz_xy.png}
+	\caption[P01 2D positioning clouds vs.\ provisional tape reference.]{\textmd{2D position scatter at \texttt{P01} comparing unfitted raw/robust Method C bilateration against \textbf{in-sample} provisional bias subtraction and the tape-derived reference $(1.067, 1.296)\;\mathrm{m}$. The steep $\Delta z = -2.14\;\mathrm{m}$ elevation ratio ($\mathrm{dh}/\mathrm{dr} \approx 1.65$) maps raw slant scatter onto curved circle-intersection arcs.}}
+	\label{fig:uwb_horiz_xy}
+\end{figure}
+
+%----------------------------------------------------------------------------------------
+\section{Physical Calibration Experiment \texttt{P02}, Cross-Location Validation, and TCP Stream Hardening}\label{sec:res_p02}
+%----------------------------------------------------------------------------------------
+
+Following the single-point horizontal installation checkout at \texttt{P01} ($1.0674, 1.2960, 0.0800\;\mathrm{m}$), the mobile robot ($T_1$ \texttt{0528009071802376 / 2376}) was relocated to the second manually surveyed floor fiducial \texttt{P02} $= (0.20, 2.80, 0.08)\;\mathrm{m}$ beneath fixed horizontal anchors $\mathbf{a}_1 = (0.00, 0.00, 2.22)\;\mathrm{m}$ (\texttt{AncID:1}) and $\mathbf{a}_2 = (2.00, 0.00, 2.22)\;\mathrm{m}$ (\texttt{AncID:0}). Direct tape slant measurements were not taken at \texttt{P02}; reference slant ranges ($d_{1,\mathrm{ref}} = 3.5298\;\mathrm{m}$, $d_{2,\mathrm{ref}} = 3.9572\;\mathrm{m}$), horizontal projections ($r_{h1} = 2.8071\;\mathrm{m}$, $r_{h2} = 3.3287\;\mathrm{m}$), azimuths ($+4.09^{\circ}, -32.74^{\circ}$ clockwise from $+Y$), elevations ($-37.32^{\circ}, -32.74^{\circ}$), horizontal antenna direction cosines ($\cos\beta_1 = +0.0567$, $\cos\beta_2 = -0.4549$), and uncalibrated theoretical Ch.\,5 $\lambda/2$ PDoA values ($+10.20^{\circ}, -81.88^{\circ}$) are derived mathematically from the surveyed Cartesian coordinates.
+
+\subsection{Half-Open TCP Stall Recovery and Systemd User-Service Hardening}
+
+During robot relocation prior to \texttt{P02}, the STM32 rebooted cleanly while \texttt{eth0} remained linked, terminating \texttt{ride\_0014} at $26,867$ valid frames (\texttt{seq 0..26866}, $t_{\mathrm{us}} = 20.10\text{--}288.76\;\mathrm{s}$, $0$ CRC/sequence errors) and leaving \texttt{tools/pi/field\_recorder.py} stalled on a half-open socket (\texttt{0.0 Hz}, \texttt{part\_002.bin = 0\,B}). After safely preserving \texttt{ride\_0014} and capturing \texttt{P02} on restored \texttt{ride\_0015} ($41,748$ CRC-valid frames, $0$ gaps), \texttt{field\_recorder.py} was hardened with a monotonic last-valid-frame read-idle watchdog (\texttt{-{-}idle-timeout 3.5\,s}), Linux TCP keepalives (\texttt{TCP\_KEEPIDLE=2}, \texttt{TCP\_KEEPINTVL=1}, \texttt{TCP\_KEEPCNT=3}, \texttt{TCP\_USER\_TIMEOUT=4000}), bounded retry backoff ($0.25\text{--}5.0\;\mathrm{s}$), parser reset, STM32 reboot session segmentation (\texttt{ride\_NNNN} rollover without counting MCU resets as packet loss), explicit gap accounting in \texttt{events.jsonl}, and graceful \texttt{SIGTERM} \texttt{os.fsync()} flushing. Automated mock-TCP tests passed all $4/4$ failure scenarios (half-open silent stall + reboot segmentation, abrupt drop + corrupt/fragmented frames, delayed bind backoff, and \texttt{SIGTERM} integrity), and the fix is active on Pi (\texttt{ride\_0016}). A boot-time ordering cycle in user systemd units caused by \texttt{After=default.target} in \texttt{navkf-uwb-receiver.service} was also resolved and verified clean via \texttt{systemd-analyze -{-}user verify} and \texttt{critical-chain}.
+
+\subsection{\texttt{P02} Measurement Quality and \texttt{P01} vs.\ \texttt{P02} Comparison}
+
+Across $310\;\mathrm{s}$ of simultaneous capture (\texttt{HORIZONTAL\_INSTALLATION\_P02}), the UWB bridge delivered $23,956$ valid reports ($11,970$ from \texttt{A1} at $38.614\;\mathrm{Hz}$ over $309.992\;\mathrm{s}$; $11,986$ from \texttt{A2} at $38.667\;\mathrm{Hz}$ over $309.976\;\mathrm{s}$; $0$ invalid frames, $0$ unexpected $R$ gaps across $47$ uint8 wraps) alongside $31,141$ concurrent 24-IMU v3 frames ($100.457\;\mathrm{Hz}$, $0$ CRC/gaps, $24/24$ IMUs online/valid, STM32 HSI drift $+4519.31\;\mathrm{ppm}$ / $3.22\;\mathrm{ms}$ RMSE vs.\ Pico XTAL $+12.64\;\mathrm{ppm}$ / $2.62\;\mathrm{ms}$ RMSE). Because BU04 $R$ increments per emitted report rather than RF slot, inferred superframe availability relative to the $\approx 25\;\mathrm{ms}$ nominal cycle is $96.53\%$ (\texttt{A1}, $170$ missed slots) and $96.67\%$ (\texttt{A2}, $117$ missed slots). As summarized in \tablename~\ref{tab:uwb_p01_p02} and \figurename~\ref{fig:p02_geom_rates}--\ref{fig:p02_pdoa}, stepping back to $y = 2.80\;\mathrm{m}$ lifted both anchors to $\approx 38.6\;\mathrm{Hz}$ ($+57\%$ over \texttt{P01}), reduced \texttt{A1} distance MAD fourfold ($0.160 \rightarrow 0.040\;\mathrm{m}$), and halved \texttt{A2} circular PDoA spread ($20.88^{\circ} \rightarrow 10.18^{\circ}$), while asymmetric multipath bursts raised \texttt{A2} long-range outliers ($30.57\% > 3\cdot\mathrm{MAD}$) and shallow baseline geometry increased planar range $\mathrm{HDOP}$ ($2.408 \rightarrow 2.887$).
+
+\begin{table}[H]
+	\centering
+	\caption[Per-anchor UWB statistics comparing horizontal P01 and P02.]{\textmd{Hardware comparison across \texttt{P01} (tape-derived $1.067, 1.296\;\mathrm{m}$) and \texttt{P02} (surveyed $0.20, 2.80\;\mathrm{m}$). Both links stabilized near $38.6\;\mathrm{Hz}$ at \texttt{P02}; \texttt{A2} PDoA converged near theoretical $-81.88^{\circ}$.}}
+	\label{tab:uwb_p01_p02}
+	\scriptsize
+	\setlength{\tabcolsep}{4pt}
+	\resizebox{\textwidth}{!}{%
+	\begin{tabular}{@{}lrrrr@{}}
+		\toprule
+		\textbf{Metric} & \textbf{\texttt{A1 @ P01}} & \textbf{\texttt{A1 @ P02}} & \textbf{\texttt{A2 @ P01}} & \textbf{\texttt{A2 @ P02}} \\
+		\midrule
+		Valid Frames / Rate (Hz) & 7,634 / 24.630 & \textbf{11,970 / 38.614} & 7,554 / 24.375 & \textbf{11,986 / 38.667} \\
+		Median $\Delta t$ / Max Gap (ms) & 36.98 / 300.98 & \textbf{25.03 / 310.97} & 36.96 / 300.99 & \textbf{25.03 / 361.00} \\
+		Derived/Tape Ref $d$ (m) & 2.7200 & 3.5298 & 2.6700 & 3.9572 \\
+		Measured Median $D$ / Bias (m) & 2.9300 / +0.2100 & \textbf{3.8800 / +0.3502} & 2.9500 / +0.2800 & \textbf{4.2400 / +0.2828} \\
+		Distance Std / MAD (m) & 0.3199 / 0.1600 & \textbf{0.1391 / 0.0400} & 0.2338 / 0.0600 & 0.3765 / 0.0800 \\
+		Outliers ($>3\cdot\mathrm{MAD}$ / $>30\;\mathrm{cm}$) & 16.23\% / 26.24\% & 15.28\% / \textbf{6.30\%} & 19.12\% / 14.81\% & 30.57\% / 28.78\% \\
+		Circular PDoA Mean / Std ($^{\circ}$) & +43.10 / 8.14 & \textbf{+55.25 / 9.09} & +112.49 / 20.88 & \textbf{$-$68.57 / 10.18} \\
+		Local $X,Y$ $R_{50}$ / $R_{95}$ (m) & 0.0608 / 0.1503 & 0.0412 / 0.0943 & 0.0781 / 0.4666 & 0.1726 / 0.3400 \\
+		\bottomrule
+	\end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.95\textwidth]{figures/fig_p02_geometry_and_rates.png}
+	\caption[P02 floor geometry and P01 vs.\ P02 update-rate recovery.]{\textmd{Manually surveyed floor layout showing anchors, \texttt{P01}, \texttt{P02}, and proposed \texttt{P03} (left), alongside update-rate recovery from $\approx 24.5\;\mathrm{Hz}$ to $\approx 38.6\;\mathrm{Hz}$ near the $40\;\mathrm{Hz}$ nominal superframe ceiling (right).}}
+	\label{fig:p02_geom_rates}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.95\textwidth]{figures/fig_p02_range_errors.png}
+	\caption[P02 raw distance time series and frozen-P01 error histograms.]{\textmd{Slant distance traces and error distributions at \texttt{P02}. Frozen \texttt{P01} bias correction yields $+2.8\;\mathrm{mm}$ median residual on \texttt{A2} ($4.2400$ vs.\ $4.2372\;\mathrm{m}$) and reduces \texttt{A1} range RMSE from $0.354\;\mathrm{m}$ to $0.181\;\mathrm{m}$ ($+0.140\;\mathrm{m}$ residual offset).}}
+	\label{fig:p02_range_errors}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.96\textwidth]{figures/fig_p02_pdoa_response.png}
+	\caption[P02 circular PDoA distributions and two-point phase identifiability.]{\textmd{Circular PDoA distributions at \texttt{P02} vs.\ ideal $\lambda/2$ expectations (left/center) and PDoA response vs.\ direction cosine $\cos\beta$ across \texttt{P01} and \texttt{P02} (right), illustrating how \texttt{A2} spans only $\Delta\cos\beta = 0.106$ until \texttt{P03} is captured.}}
+	\label{fig:p02_pdoa}
+\end{figure}
+
+\subsection{Cross-Location Validation of Frozen \texttt{P01} Model and Multi-Point Identifiability}
+
+Before fitting any parameter on \texttt{P02}, the frozen \texttt{P01} constants ($b_{A1} = +0.2100\;\mathrm{m}$, $b_{A2} = +0.2800\;\mathrm{m}$; phase offsets $-27.532^{\circ}$ and $+175.364^{\circ}$) were evaluated independently across $11,965$ synchronized \texttt{P02} pairs ($\Delta t_{\mathrm{skew}} \le 0.25\;\mathrm{s}$; \tablename~\ref{tab:uwb_p02_estimators} and \figurename~\ref{fig:p02_xy_rmse}):
+\begin{itemize}
+	\item \textbf{Constant Range Bias Generalizes Under MAD Gating:} Frozen \texttt{P01} range bias matches \texttt{A2}'s \texttt{P02} median to $+2.8\;\mathrm{mm}$ ($4.2400$ vs.\ $4.2372\;\mathrm{m}$), and \texttt{Method C} Robust Bilateration drops \texttt{P02} RMSE from $0.928\;\mathrm{m}$ (raw) and $0.471\;\mathrm{m}$ (robust raw) down to $\mathbf{0.316\;\mathrm{m}}$ ($R_{95} = 0.559\;\mathrm{m}$ at $63.94\%$ availability). Independent UWB-only temporal smoothing (\texttt{Method E}, 2D CV Kalman filter with $q=0.05$, completely decoupled from \texttt{NavESKF}) further improves cross-location \texttt{P02} precision to $\mathbf{0.254\;\mathrm{m}}$ RMSE ($R_{95} = 0.352\;\mathrm{m}$).
+	\item \textbf{Single-Point Phase Offsets Do Not Generalize:} Frozen \texttt{P01} phase correction drove Joint WLS to $\mathbf{2.160\;\mathrm{m}}$ RMSE because \texttt{A2} switched from $+112.49^{\circ}$ at \texttt{P01} to $-68.57^{\circ}$ at \texttt{P02}, whereas \texttt{A1} shifted slightly positively ($+43.10^{\circ} \rightarrow +55.25^{\circ}$ as $\cos\beta$ decreased).
+	\item \textbf{Two-Point Calibration Not Finalized:} With only \texttt{P01} and \texttt{P02}, affine range scaling exhibits zero degrees of freedom ($0.0\;\mathrm{m}$ algebraic residual) and \texttt{A2} phase calibration rejects fitting (\texttt{INSUFFICIENT\_GEOMETRY}, $\Delta\cos\beta = 0.106 < 0.15$). While $2$-point refitted Robust WLS lowers in-sample \texttt{P02} error to $0.151\;\mathrm{m}$ RMSE ($0.276\;\mathrm{m}$ $R_{95}$), multi-point calibration must wait for symmetric point \texttt{P03} $= (1.80, 2.80, 0.08)\;\mathrm{m}$ plus additional hold-out points.
+\end{itemize}
+
+\begin{table}[H]
+	\centering
+	\caption[Localization estimator performance at P02 across unfitted, frozen-P01, and 2-point refit modes.]{\textmd{Accuracy and availability against surveyed \texttt{P02} $(0.20, 2.80)\;\mathrm{m}$. Cross-location validation strictly freezes \texttt{P01} parameters; \texttt{2-Pt Refit} rows are purely descriptive in-sample fits pending \texttt{P03} and hold-out verification.}}
+	\label{tab:uwb_p02_estimators}
+	\scriptsize
+	\setlength{\tabcolsep}{4pt}
+	\resizebox{\textwidth}{!}{%
+	\begin{tabular}{@{}llrrrrr@{}}
+		\toprule
+		\textbf{Estimator Variant} & \textbf{Validation Class} & \textbf{Fixes (\%)} & \textbf{Rate (Hz)} & \textbf{MAE (m)} & \textbf{RMSE (m)} & \textbf{$R_{95}$ Err (m)} \\
+		\midrule
+		Method C: Raw Dual Bilateration & Unfitted & 11,963 (99.98\%) & 38.59 & 0.7513 & 0.9277 & 2.0110 \\
+		Method C: Robust Dual Bilat ($3.5\cdot\mathrm{MAD}$) & Unfitted & 7,651 (63.94\%) & 24.69 & 0.4647 & 0.4708 & 0.6091 \\
+		Method C + Frozen \texttt{P01} Bias ($+0.21, +0.28\;\mathrm{m}$) & Frozen \texttt{P01} X-Val & 11,951 (99.88\%) & 38.55 & 0.6605 & 0.9336 & 2.1365 \\
+		Method C Robust + Frozen \texttt{P01} Bias & Frozen \texttt{P01} X-Val & 7,651 (63.94\%) & 24.69 & 0.2840 & \textbf{0.3155} & \textbf{0.5591} \\
+		Method E: UWB-Only KF ($q=0.05$, Frozen \texttt{P01}) & Frozen \texttt{P01} X-Val & 7,651 (63.94\%) & 24.69 & \textbf{0.2492} & \textbf{0.2536} & \textbf{0.3518} \\
+		Method B (\texttt{A1} / \texttt{A2}, Frozen \texttt{P01}) & Frozen \texttt{P01} X-Val & 99.99\% / 94.62\% & 38.6 / 36.6 & 1.538 / 4.360 & 1.552 / 4.368 & 1.868 / 4.748 \\
+		Method D: Joint WLS / Robust (Frozen \texttt{P01}) & Frozen \texttt{P01} X-Val & 100\% / 63.94\% & 38.6 / 24.7 & 2.138 / 2.151 & 2.149 / 2.160 & 2.454 / 2.444 \\
+		\midrule
+		Method C Robust (\texttt{P01+P02} Const Bias Refit) & 2-Pt In-Sample Only & 7,480 (62.52\%) & 24.13 & 0.1811 & 0.2157 & 0.4236 \\
+		Method D Robust WLS (\texttt{P01+P02} Refit) & 2-Pt In-Sample Only & 7,480 (62.52\%) & 24.13 & 0.1296 & 0.1514 & 0.2761 \\
+		\bottomrule
+	\end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.49\textwidth]{figures/fig_p02_scatter.png}\hfill
+	\includegraphics[width=0.49\textwidth]{figures/fig_p02_rmse_avail.png}
+	\caption[P02 2D position clouds and estimator RMSE/availability comparison.]{\textmd{Left: 2D position clouds at surveyed \texttt{P02} ($0.20, 2.80\;\mathrm{m}$), contrasting frozen \texttt{P01} robust range bilateration and UWB-only Kalman smoothing (\texttt{Method E}) against Joint WLS diverged by \texttt{P01}'s uncalibrated $+175.4^{\circ}$ \texttt{A2} phase residual. Right: RMSE, $R_{95}$, and availability across all evaluated estimators.}}
+	\label{fig:p02_xy_rmse}
+\end{figure}
+
+%----------------------------------------------------------------------------------------
+\section{Physical Calibration Experiment \texttt{P03}, Multi-Point Calibration, and Cross-Location Validation}\label{sec:res_p03}
+%----------------------------------------------------------------------------------------
+
+Following \texttt{P02}, the mobile robot ($T_1$ \texttt{0528009071802376 / 2376}) was positioned at the third surveyed floor fiducial \texttt{P03} $= (1.80, 2.80, 0.08)\;\mathrm{m}$, the symmetric counterpart to \texttt{P02} $= (0.20, 2.80, 0.08)\;\mathrm{m}$ beneath the unchanged horizontal wall anchors $\mathbf{a}_1 = (0.00, 0.00, 2.22)\;\mathrm{m}$ (\texttt{AncID:1}) and $\mathbf{a}_2 = (2.00, 0.00, 2.22)\;\mathrm{m}$ (\texttt{AncID:0}). Without direct tape slant measurements, surveyed Cartesian geometry yields reference slant ranges $d_{1,\mathrm{ref}} = 3.9572\;\mathrm{m}$ ($r_{h1} = 3.3287\;\mathrm{m}$, $\mathrm{az}_1 = +32.74^{\circ}$, $\mathrm{el}_1 = -32.74^{\circ}$, $\cos\beta_1 = +0.4549$, ideal $\lambda/2$ PDoA $= +81.88^{\circ}$) and $d_{2,\mathrm{ref}} = 3.5298\;\mathrm{m}$ ($r_{h2} = 2.8071\;\mathrm{m}$, $\mathrm{az}_2 = -4.09^{\circ}$, $\mathrm{el}_2 = -37.32^{\circ}$, $\cos\beta_2 = -0.0567$, ideal PDoA $= -10.20^{\circ}$), expanding the horizontal direction-cosine lever arm to $\Delta\cos\beta = 0.398$ on both anchors.
+
+\subsection{\texttt{P03} Capture Integrity and Spatial RF Availability Contraction}
+
+During the $310\;\mathrm{s}$ capture (\texttt{HORIZONTAL\_INSTALLATION\_P03}), concurrent IMU acquisition remained completely healthy on hardened \texttt{ride\_0016} ($31,128$ v3 frames at $100.415\;\mathrm{Hz}$, $0$ CRC/sequence errors, $24/24$ IMUs valid, STM32 HSI drift $+4368.07\;\mathrm{ppm}$ / $10.55\;\mathrm{ms}$ RMSE vs.\ Pico XTAL $-3.96\;\mathrm{ppm}$ / $1.60\;\mathrm{ms}$ RMSE). On UWB, Pico UART and host USB transport suffered zero errors ($0$ invalid frames, $0$ \texttt{tag\_seq\_gaps}, $0$ \texttt{usb\_seq\_gaps}, $0$ report-counter $R$ gaps across $10$/$7$ wraps), yet emitted rates fell sharply from \texttt{P02}'s $\approx 38.6\;\mathrm{Hz}$ down to \textbf{$7.887\;\mathrm{Hz}$} on \texttt{A1} ($2,443$ frames, median $\Delta t = 89.99\;\mathrm{ms}$, max gap $882.97\;\mathrm{ms}$, $280$ gaps $>250\;\mathrm{ms}$) and \textbf{$5.869\;\mathrm{Hz}$} on \texttt{A2} ($1,819$ frames, median $\Delta t = 123.91\;\mathrm{ms}$, max $1,400.98\;\mathrm{ms}$, $391$ gaps $>250\;\mathrm{ms}$). Because BU04 firmware increments $R$ per emitted report rather than RF slot, true superframe availability relative to the $\approx 25\;\mathrm{ms}$ ($40\;\mathrm{Hz}$) cycle verified at \texttt{P02} contracted to \textbf{$19.72\%$} (\texttt{A1}) and \textbf{$14.67\%$} (\texttt{A2}), proving strong spatial dependence across room side (\texttt{x = 1.80 m} vs.\ \texttt{0.20 m}) despite zero UART losses.
+
+\subsection{Immutable Frozen-Model Validation at \texttt{P03}}
+
+Before any fitting on \texttt{P03}, previously frozen parameters from \texttt{P01} (Model A) and saved \texttt{P01+P02} fits (Model B) were evaluated strictly out-of-sample on \texttt{P03} (\figurename~\ref{fig:p03_frozen} and \tablename~\ref{tab:uwb_p03_eval}):
+\begin{itemize}
+	\item \textbf{Constant Bias Generalization vs.\ 2-Point Overfitting:} Frozen \texttt{P01} bias ($+0.280\;\mathrm{m}$) and 2-point constant bias ($+0.2814\;\mathrm{m}$) predicted \texttt{A2}'s raw median ($3.7900\;\mathrm{m}$) within \textbf{$-0.0198\;\mathrm{m}$} and \textbf{$-0.0212\;\mathrm{m}$}, respectively, while \texttt{A1} ($4.0800\;\mathrm{m}$, $+0.1228\;\mathrm{m}$ raw bias) showed $-0.0872\;\mathrm{m}$ (Model A) and $-0.1573\;\mathrm{m}$ (Model B const) residuals. Conversely, Model B's $0$-DoF affine extrapolation on \texttt{A1} ($\mathrm{scale} = 0.852438$) overfit \texttt{P01}$\rightarrow$\texttt{P02} and produced \textbf{$-0.2569\;\mathrm{m}$} median error ($0.5663\;\mathrm{m}$ frame RMSE, degrading robust bilateration RMSE to $0.7343\;\mathrm{m}$ vs.\ $0.6511\;\mathrm{m}$ unfitted raw).
+	\item \textbf{Failure of Single/Two-Point Phase Fits:} Model A phase offsets erred by $+62.64^{\circ}$ (\texttt{A1}) and $-172.68^{\circ}$ (\texttt{A2}), driving Joint WLS to $2.138\;\mathrm{m}$ RMSE. Model B's 2-point \texttt{phase\_fit} on \texttt{A1} ($s=-1$, $0.60\times$ spacing, $-73.43^{\circ}$) erred by $+92.68^{\circ}$ ($3.360\;\mathrm{m}$ Method B RMSE), while \texttt{A2} remained properly rejected (\texttt{INSUFFICIENT\_GEOMETRY}).
+\end{itemize}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.49\textwidth]{figures/fig_p03_01_geometry.png}\hfill
+	\includegraphics[width=0.49\textwidth]{figures/fig_p03_04_rates_all.png}
+	\caption[P03 geometry, future calibration grid, and update-rate comparison across all experiments.]{\textmd{Left: Surveyed floor geometry across \texttt{P01}/\texttt{P02}/\texttt{P03} alongside prioritized next calibration targets (\texttt{P04} center $Y=2.80\;\mathrm{m}$, \texttt{P05}/\texttt{P06}) and reserved hold-out points (\texttt{Dataset B}). Right: Effective update rates and max inter-frame gaps across vertical ($900\;\mathrm{s}$) and horizontal \texttt{P01}--\texttt{P03} experiments.}}
+	\label{fig:p03_geom_rates}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.95\textwidth]{figures/fig_p03_08_frozen_models.png}
+	\caption[Mandatory frozen-model out-of-sample evaluation at unseen P03.]{\textmd{Out-of-sample slant-range median residuals (left) and circular PDoA prediction errors (right) on \texttt{P03} using frozen \texttt{Model A (P01)} and \texttt{Model B (P01+P02)} coefficients before any \texttt{P03} fitting.}}
+	\label{fig:p03_frozen}
+\end{figure}
+
+\subsection{Three-Point Range Calibration, Multi-Point PDoA Forensics, and LOLO Validation}
+
+Across all three physical locations ($M=3$), range calibration strongly favors additive constant bias \texttt{R1} ($d_{\mathrm{corr}} = d_{\mathrm{raw}} - b$) over affine scaling \texttt{R2} ($a\,d_{\mathrm{raw}} + b$), which achieves zero practical improvement with large $1$-DoF uncertainty (\figurename~\ref{fig:p03_range_pdoa}):
+\begin{itemize}
+	\item \textbf{\texttt{A2} Range (\texttt{R1} vs.\ \texttt{R2}):} \texttt{R1} ($b = +0.2743 \pm 0.0071\;\mathrm{m}$, median $+0.2800\;\mathrm{m}$) yields $0.0101\;\mathrm{m}$ location RMSE vs.\ \texttt{R0} $0.2745\;\mathrm{m}$, whereas \texttt{R2} ($a = 1.0011 \pm 0.0188$, $b = -0.278 \pm 0.070\;\mathrm{m}$) saves $0.1\;\mathrm{mm}$ ($0.0100\;\mathrm{m}$).
+	\item \textbf{\texttt{A1} Range (\texttt{R1} vs.\ \texttt{R2}):} \texttt{R1} ($b = +0.2277 \pm 0.0662\;\mathrm{m}$, median $+0.2100\;\mathrm{m}$) reduces location RMSE from $0.2462\;\mathrm{m}$ to $0.0937\;\mathrm{m}$, while \texttt{R2} ($a = 1.0056 \pm 0.1866$, $b = -0.248 \pm 0.684\;\mathrm{m}$, RMSE $0.0936\;\mathrm{m}$) reflects site-dependent bias scatter ($+0.210, +0.350, +0.123\;\mathrm{m}$) rather than physical scale error. Note that autocorrelation at \texttt{A2 @ P02} ($\tau_{\mathrm{int}} = 18.79$, $N_{\mathrm{eff}} = 637.7$) and inter-location bias variance ($66.2\;\mathrm{mm}$ on \texttt{A1} vs.\ $1.3\text{--}9.5\;\mathrm{mm}$ within-location $N_{\mathrm{eff}}$ SE) confirm that $M=3$ locations dominate parameter uncertainty.
+\end{itemize}
+
+On circular phase $\phi_{\mathrm{pred}} = \mathrm{wrap}(s \cdot K \cdot \cos\beta + \phi_0)$ (\figurename~\ref{fig:p03_range_pdoa}), \texttt{P02} and \texttt{P03} ($Y = 2.80\;\mathrm{m}$, elevation $-32.7^{\circ}$ to $-37.3^{\circ}$) establish clean linear agreement on \textbf{both} anchors with identical positive polarity ($s=+1$) and effective sensitivity $K \approx 154^{\circ}$ (\texttt{A1}: $s=+1, K=155.0^{\circ}, \phi_0=+46.47^{\circ}, \mathrm{RMSE}=0.00^{\circ}$; \texttt{A2}: $s=+1, K=153.5^{\circ}, \phi_0=+1.17^{\circ}, \mathrm{RMSE}=0.00^{\circ}$; equivalent $d_{\mathrm{eff}} \approx 1.97\text{--}1.99\;\mathrm{cm} \approx 0.855\,\lambda/2$). By contrast, \texttt{P01} ($\mathrm{el} = -51.9^{\circ} / -53.3^{\circ}$) deviates by $-64.2^{\circ}$ on \texttt{A1} and \textbf{$+164.9^{\circ}$ ($\approx 180^{\circ}$)} on \texttt{A2} ($+112.49^{\circ}$ vs.\ $-52.4^{\circ}$ predicted). Because \texttt{P01} \texttt{A2} PDoA remained tightly unimodal ($98.7\% > 0^{\circ}$, $R_{\mathrm{bar}} = 0.936$), identical across clean range inliers ($+112.56^{\circ}$) and outliers ($+112.16^{\circ}$), propagated into BU04's internal \texttt{SDK\_az} ($+44.43^{\circ}$), and shifting \texttt{P01} alone by $180^{\circ}$ aligns all three \texttt{A2} points to $K=+164.5^{\circ}, \phi_0=-0.7^{\circ}$ ($\mathrm{RMSE} = 6.9^{\circ}$), the effect is a steep-elevation RF half-cycle branch flip / off-boresight multipath distortion rather than $360^{\circ}$ wrap or host parsing error. Consequently, three-point raw phase fits remain rejected ($28.1^{\circ}$ / $76.9^{\circ}$ RMSE) and global calibration remains \texttt{UNCALIBRATED}.
+
+Leave-One-Location-Out (LOLO) validation (\figurename~\ref{fig:p03_lolo_limits}) confirms that two-point \texttt{R1} range calibration transfers cleanly across unseen locations (\texttt{A2} held-out error $+0.0085, +0.0127, -0.0212\;\mathrm{m}$; \texttt{A1} $-0.0265, +0.1838, -0.1573\;\mathrm{m}$), yielding LOLO \texttt{Method C Robust} / \texttt{Method E KF} position RMSEs of $0.438 / 0.183\;\mathrm{m}$ (\texttt{Hold P01}), $0.378 / 0.328\;\mathrm{m}$ (\texttt{Hold P02}), and $0.598 / 0.441\;\mathrm{m}$ (\texttt{Hold P03}), whereas $0$-DoF \texttt{R2} affine explodes to $-1.220\;\mathrm{m}$ error when \texttt{P01} is held out. Two of the three LOLO phase folds are geometrically unidentifiable (\texttt{A1} $\Delta\cos\beta = 0.062 < 0.15$ on \texttt{Hold P02}; \texttt{A2} $\Delta\cos\beta = 0.106 < 0.15$ on \texttt{Hold P03}).
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.49\textwidth]{figures/fig_p03_05_range_curves.png}\hfill
+	\includegraphics[width=0.49\textwidth]{figures/fig_p03_06_pdoa_cosbeta.png}
+	\caption[Three-point range calibration curves and multi-point PDoA vs.\ cos(beta).]{\textmd{Left: Three-point \texttt{R1} constant-bias vs.\ \texttt{R2} affine range fits across \texttt{P01}/\texttt{P02}/\texttt{P03}. Right: PDoA vs.\ $\cos\beta$, showing shared $s=+1, K\approx 154^{\circ}$ linearity along $Y=2.80\;\mathrm{m}$ (\texttt{P02}/\texttt{P03}) and the $\approx 180^{\circ}$ branch jump at steep-elevation \texttt{P01} on \texttt{A2}.}}
+	\label{fig:p03_range_pdoa}
+\end{figure}
+
+\subsection{Positioning Benchmarks, Pairing-Skew Tolerance, and Next Targets}
+
+Evaluating 11 estimators and a pairing-skew sweep at \texttt{P03} (\tablename~\ref{tab:uwb_p03_eval}, \figurename~\ref{fig:p03_pos_skew}) shows \texttt{Method C Robust + 3-Pt R1} achieving $0.5528\;\mathrm{m}$ RMSE ($1.1646\;\mathrm{m}$ $R_{95}$), \texttt{Method E} decoupled UWB-only KF reaching $0.3730\;\mathrm{m}$ RMSE ($0.3447\;\mathrm{m}$ under frozen \texttt{P01} due to lower \texttt{P03} \texttt{A1} bias), and \texttt{Y=2.80} in-sample Joint WLS reaching $0.3122\;\mathrm{m}$ RMSE ($0.5729\;\mathrm{m}$ $R_{95}$). Crucially for future dynamic robots, greedy $250\;\mathrm{ms}$ pairing locks onto multi-superframe offset skews ($174.0\;\mathrm{ms}$ median at \texttt{P02}; $135.0\;\mathrm{ms}$ at \texttt{P03}); tightening max skew to $25\;\mathrm{ms}$ preserves $99.7\%$ of \texttt{P02} pairs ($0.15\;\mathrm{ms}$ median skew) while reducing sparse \texttt{P03} pair yield to $37.9\%$ ($2.22\;\mathrm{Hz}$). The next required fiducial is midline \textbf{\texttt{P04} $= (1.00, 2.80, 0.08)\;\mathrm{m}$}, followed by steep-elevation diagnostic points \texttt{P05} $= (0.35, 1.50, 0.08)\;\mathrm{m}$ and \texttt{P06} $= (1.65, 1.50, 0.08)\;\mathrm{m}$, while keeping \texttt{V01\_HOLD} $= (0.60, 2.20)\;\mathrm{m}$ and \texttt{V02\_HOLD} $= (1.40, 3.40)\;\mathrm{m}$ untouched for Dataset B.
+
+\begin{table}[H]
+	\centering
+	\caption[P03 localization benchmarks across unfitted, frozen, and 3-point modes.]{\textmd{Position accuracy and availability at surveyed \texttt{P03} $(1.80, 2.80)\;\mathrm{m}$ ($R_{95}$ defined as 95th percentile of $\|\hat{\mathbf{p}}_i - \mathbf{p}_{\mathrm{ref}}\|_2$ across valid fixes). Paired rate baseline $= 1,692$ pairs at $\Delta t \le 250\;\mathrm{ms}$ unless noted.}}
+	\label{tab:uwb_p03_eval}
+	\scriptsize
+	\setlength{\tabcolsep}{4pt}
+	\resizebox{\textwidth}{!}{%
+	\begin{tabular}{@{}llrrrrrr@{}}
+		\toprule
+		\textbf{Estimator Variant} & \textbf{Validation Class} & \textbf{Fixes (\%)} & \textbf{Rate (Hz)} & \textbf{MAE (m)} & \textbf{RMSE (m)} & \textbf{$R_{95}$ Err (m)} & \textbf{Rep $R_{50}/R_{95}$ (m)} \\
+		\midrule
+		Method C: Raw / Raw Robust ($250\;\mathrm{ms}$) & Unfitted & 100\% / 74.9\% & 5.46 / 4.09 & 0.819 / 0.506 & 1.069 / 0.651 & 2.240 / 1.223 & 0.264 / 0.858 (rob) \\
+		Method C: Frozen \texttt{P01} Rob / KF (E) & Frozen Model A & 74.9\% / 74.9\% & 4.09 / 4.09 & 0.408 / 0.300 & 0.535 / \textbf{0.345} & 1.123 / \textbf{0.655} & 0.148 / 0.391 (KF) \\
+		Method D: Frozen \texttt{P01} Rob WLS & Frozen Model A & 1,205 (71.2\%) & 3.89 & 1.981 & 2.138 & 3.438 & 0.320 / 2.911 \\
+		Method C: Frozen 2-Pt Const Rob & Frozen Model B & 1,268 (74.9\%) & 4.09 & 0.453 & 0.598 & 1.249 & 0.260 / 0.896 \\
+		Method C: Frozen 2-Pt 0-DoF Affine Rob & Frozen Model B & 1,335 (78.9\%) & 4.31 & 0.599 & 0.734 & 1.420 & 0.273 / 0.903 \\
+		Method D: Frozen 2-Pt \texttt{phase\_fit} / AvgDiag & Frozen Model B & 0\% / 74.9\% & 0 / 4.09 & -- / 0.517 & -- / 0.647 & -- / 0.972 & \texttt{A2 INSUFF\_GEOM} \\
+		\midrule
+		Method C: 3-Pt \texttt{R1} Rob ($250 / 50 / 25\;\mathrm{ms}$) & 3-Pt In-Sample R1 & 74.9\% / 73.2\% / 72.6\% & 4.09 / 2.49 / 1.61 & 0.423 / 0.436 / 0.449 & 0.553 / 0.571 / 0.605 & 1.165 / 1.172 / 1.171 & 0.251 / 0.867 (250ms) \\
+		Method E: UWB KF ($q=0.05$, 3-Pt \texttt{R1}) & 3-Pt In-Sample R1 & 1,267 (74.9\%) & 4.09 & 0.320 & 0.373 & 0.697 & 0.162 / 0.425 \\
+		Method B (\texttt{A1} / \texttt{A2}, \texttt{R1}+\texttt{Y2.80}) & In-Sample \texttt{Y=2.80} & 99.8\% / 100\% & 7.87 / 5.87 & 0.688 / 0.348 & 0.891 / 0.429 & 1.816 / 0.862 & 0.470 / 1.466 (A1) \\
+		Method D: Joint Rob WLS (\texttt{R1}+\texttt{Y2.80}) & In-Sample \texttt{Y=2.80} & 1,267 (74.9\%) & 4.09 & \textbf{0.241} & \textbf{0.312} & \textbf{0.573} & 0.181 / 0.562 \\
+		\bottomrule
+	\end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.49\textwidth]{figures/fig_p03_09_scatter.png}\hfill
+	\includegraphics[width=0.49\textwidth]{figures/fig_p03_10_rmse_skew.png}
+	\caption[P03 2D position clouds and estimator RMSE / pairing-skew sensitivity.]{\textmd{Left: 2D position scatter at surveyed \texttt{P03} $(1.80, 2.80)\;\mathrm{m}$. Right: RMSE and $R_{95}$ across frozen and 3-point estimators alongside chronological pairing yield under tightening skew limits ($250\text{--}10\;\mathrm{ms}$).}}
+	\label{fig:p03_pos_skew}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.49\textwidth]{figures/fig_p03_11_lolo.png}\hfill
+	\includegraphics[width=0.49\textwidth]{figures/fig_p03_12_limitations.png}
+	\caption[Leave-one-location-out validation and uncertainty budget / phase limitations.]{\textmd{Left: LOLO held-out median range error (\texttt{R1} vs.\ 0-DoF \texttt{R2}) and out-of-sample 2D position RMSE. Right: Frame precision ($N_{\mathrm{eff}}$) vs.\ $M=3$ location bias uncertainty and steep-elevation ($<-45^{\circ}$) PDoA departure.}}
+	\label{fig:p03_lolo_limits}
+\end{figure}
+
+%----------------------------------------------------------------------------------------
+\section{Physical Calibration Experiment \texttt{P04}, Frozen Validation, and Four-Point Analysis}\label{sec:res_p04}
+%----------------------------------------------------------------------------------------
+
+Following \texttt{P03}, the mobile robot ($T_1$ \texttt{0528009071802376 / 2376}) was translated manually by $-0.80\;\mathrm{m}$ along $-X$ from surveyed \texttt{P03} $= (1.80, 2.80, 0.08)\;\mathrm{m}$ to midline \texttt{P04} $= (1.00, 2.80, 0.08)\;\mathrm{m}$ beneath the unchanged horizontal wall anchors $\mathbf{a}_1 = (0.00, 0.00, 2.22)\;\mathrm{m}$ (\texttt{AncID:1}) and $\mathbf{a}_2 = (2.00, 0.00, 2.22)\;\mathrm{m}$ (\texttt{AncID:0}). Because coordinates at \texttt{P04} derive from a measured displacement from surveyed \texttt{P03} without direct tape slant measurements, \texttt{P04} is classified explicitly as \texttt{DISPLACEMENT\_DERIVED\_REF\_FROM\_P03}. On this symmetry midline ($X = 1.00\;\mathrm{m}$, $\Delta z = -2.14\;\mathrm{m}$), both anchors share equal horizontal range $r_h = 2.9732\;\mathrm{m}$, slant range $d_{\mathrm{ref}} = 3.6633\;\mathrm{m}$, elevation $\mathrm{el} = -35.74^{\circ}$, and symmetric azimuths $\mathrm{az}_1 = +19.65^{\circ}$, $\mathrm{az}_2 = -19.65^{\circ}$ ($\cos\beta_1 = +0.2730$, $\cos\beta_2 = -0.2730$, ideal $\lambda/2$ PDoA $= \pm 49.14^{\circ}$).
+
+\subsection{\texttt{P04} Capture Integrity and Symmetric-Geometry Asymmetric RF Availability}
+
+During the $310\;\mathrm{s}$ capture (\texttt{HORIZONTAL\_INSTALLATION\_P04}), concurrent IMU streaming remained healthy on hardened \texttt{ride\_0016} ($31,132$ v3 frames at $100.429\;\mathrm{Hz}$, $0$ CRC/sequence errors, $24/24$ IMUs valid, STM32 HSI drift $+4266.39\;\mathrm{ppm}$ / $6.14\;\mathrm{ms}$ RMSE vs.\ Pico XTAL $-4.22\;\mathrm{ppm}$ / $0.78\;\mathrm{ms}$ RMSE). On UWB, Pico UART and USB CDC suffered zero packet losses or $R$-counter gaps ($0$ invalid frames, $0$ \texttt{tag\_seq\_gaps}, $0$ \texttt{usb\_seq\_gaps}, $0$ \texttt{rx\_drops}). Nevertheless, even though \texttt{P04} is geometrically equidistant ($3.6633\;\mathrm{m}$) from both anchors, emitted rates diverged sharply (\figurename~\ref{fig:p04_geom_rates} and \figurename~\ref{fig:p04_ts_range}): \texttt{A2} delivered $12,305$ valid frames at \textbf{$39.695\;\mathrm{Hz}$} (\textbf{$99.24\%$} of the $40\;\mathrm{Hz}$ superframe, median $\Delta t = 25.00\;\mathrm{ms}$, max gap $49.98\;\mathrm{ms}$, range median $4.000\;\mathrm{m}$, $\sigma = 0.138\;\mathrm{m}$, $\mathrm{MAD} = 0.040\;\mathrm{m}$), whereas \texttt{A1} dropped to $430$ frames at \textbf{$1.388\;\mathrm{Hz}$} (\textbf{$3.47\%$} cycle yield, median $\Delta t = 489.03\;\mathrm{ms}$, max gap $4535.88\;\mathrm{ms}$, range median $3.855\;\mathrm{m}$, $\sigma = 0.295\;\mathrm{m}$, $\mathrm{MAD} = 0.075\;\mathrm{m}$, $33.26\%$ $> 3\times\mathrm{MAD}$ outliers). Cross-anchor residuals within $250\;\mathrm{ms}$ pairs remained uncorrelated ($r_d = -0.076$, $r_{\phi} = +0.031$), confirming asymmetric \texttt{A1} RF attenuation rather than Tag stoppage or serial drops.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.49\textwidth]{figures/fig_p04_01_geometry.png}\hfill
+	\includegraphics[width=0.49\textwidth]{figures/fig_p04_02_rates.png}
+	\caption[P04 displacement-derived geometry and multi-experiment update rates.]{\textmd{Left: Horizontal wall geometry across \texttt{P01}--\texttt{P04}, $-0.80\;\mathrm{m}$ displacement from \texttt{P03} to midline \texttt{P04}, steep-elevation next probes \texttt{P05}/\texttt{P06}, and reserved hold-out points \texttt{V01\_HOLD}/\texttt{V02\_HOLD}. Right: Effective anchor update rates across vertical ($900\;\mathrm{s}$) and horizontal \texttt{P01}--\texttt{P04} captures, highlighting asymmetric \texttt{A1} loss ($1.39\;\mathrm{Hz}$) vs.\ \texttt{A2} ($39.70\;\mathrm{Hz}$) at symmetric \texttt{P04}.}}
+	\label{fig:p04_geom_rates}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.49\textwidth]{figures/fig_p04_03_timeseries.png}\hfill
+	\includegraphics[width=0.49\textwidth]{figures/fig_p04_04_range_res.png}
+	\caption[P04 slant-range/PDoA time series and frozen vs.\ 4-point range residuals.]{\textmd{Left: Slant-range and PDoA time series at \texttt{P04} ($310\;\mathrm{s}$) showing dense $39.7\;\mathrm{Hz}$ \texttt{A2} streaming alongside sparse $1.39\;\mathrm{Hz}$ \texttt{A1} bursts. Right: Slant-range median biases and residuals comparing unfitted raw ranges against frozen 3-point \texttt{R1} and 4-point \texttt{R1}/\texttt{R2} fits.}}
+	\label{fig:p04_ts_range}
+\end{figure}
+
+\subsection{Mandatory Out-of-Sample Frozen Validation at Unseen \texttt{P04}}
+
+Strictly before fitting any parameter on \texttt{P04}, the frozen 3-point \texttt{R1} range biases ($+0.2277\;\mathrm{m}$ \texttt{A1}, $+0.2743\;\mathrm{m}$ \texttt{A2}) and frozen \texttt{P02/P03} $Y=2.80\;\mathrm{m}$ circular phase models (\texttt{A1}: $s=+1, K=155.0^{\circ}, \phi_0=+46.475^{\circ}$ exact / $+46.47^{\circ}$ rounded; \texttt{A2}: $s=+1, K=153.5^{\circ}, \phi_0=+1.221^{\circ}$ exact / $+1.17^{\circ}$ rounded) were tested unchanged on \texttt{P04}:
+\begin{itemize}
+	\item \textbf{Frozen Range Generalization:} Predicted raw medians ($3.8910\;\mathrm{m}$ \texttt{A1}, $3.9376\;\mathrm{m}$ \texttt{A2}) matched observed medians ($3.8550\;\mathrm{m}$, $4.0000\;\mathrm{m}$) within \textbf{$-0.0360\;\mathrm{m}$} and \textbf{$+0.0624\;\mathrm{m}$}, reducing \texttt{A2} frame MAE from $0.3406\;\mathrm{m}$ to \textbf{$0.0875\;\mathrm{m}$} (RMSE $0.3469 \rightarrow 0.1451\;\mathrm{m}$).
+	\item \textbf{Frozen \texttt{Y = 2.80 m} Phase Generalization:} Observed circular means ($+91.56^{\circ}$ on \texttt{A1}, $-43.62^{\circ}$ on \texttt{A2}) matched frozen predictions ($+88.78^{\circ}$ / $-40.73^{\circ}$ prompt; $+88.79^{\circ}$ / $-40.68^{\circ}$ exact, rounding diff $+0.005^{\circ}$ / $+0.051^{\circ}$) within \textbf{$+2.78^{\circ}$} (\texttt{A1}, $93.72\%$ within $\pm 15^{\circ}$, $100\%$ within $\pm 30^{\circ}$) and \textbf{$-2.89^{\circ}$} (\texttt{A2}, $68.23\%$ within $\pm 15^{\circ}$, $99.15\%$ within $\pm 30^{\circ}$), slashing \texttt{A1} RMSE from $43.11^{\circ}$ (ideal $\lambda/2$) to \textbf{$8.14^{\circ}$} (\figurename~\ref{fig:p04_phase}).
+	\item \textbf{Out-of-Sample Position Accuracy (\tablename~\ref{tab:uwb_p04_eval}, \figurename~\ref{fig:p04_pos}):} Frozen \texttt{Method D Robust Joint WLS} achieved \textbf{$0.1547\;\mathrm{m}$ RMSE} ($0.1355\;\mathrm{m}$ MAE, $0.2642\;\mathrm{m}$ $R_{95}$), \texttt{Method E} decoupled UWB KF over gated WLS reached \textbf{$0.1297\;\mathrm{m}$ RMSE} ($0.2284\;\mathrm{m}$ $R_{95}$), and single-anchor \texttt{Method B (A2)} sustained \textbf{$0.4020\;\mathrm{m}$ RMSE} across all \textbf{$12,305$ frames at $39.69\;\mathrm{Hz}$} despite \texttt{A1}'s $1.39\;\mathrm{Hz}$ dropout.
+\end{itemize}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.49\textwidth]{figures/fig_p04_05_frozen_phase.png}\hfill
+	\includegraphics[width=0.49\textwidth]{figures/fig_p04_06_phase_res.png}
+	\caption[Frozen Y=2.80 m phase generalization to P04 and circular residual distributions.]{\textmd{Left: Out-of-sample PDoA generalization on unseen midline \texttt{P04} alongside \texttt{P02}--\texttt{P04} fits and steep-elevation \texttt{P01} departures. Right: Circular phase residual densities relative to ideal $\lambda/2$ vs.\ frozen \texttt{Y=2.80} parameters ($+2.78^{\circ}$ / $-2.89^{\circ}$ mean error).}}
+	\label{fig:p04_phase}
+\end{figure}
+
+\subsection{Four-Point Range Fit, Three-Point \texttt{Y = 2.80 m} Phase Fit, Skew Sweep, and LOLO Validation}
+
+Combining \texttt{P01}--\texttt{P04} ($M=4$, equal location weighting) yields constant additive range offsets $b_1 = +0.2187 \pm 0.0477\;\mathrm{m}$ ($0.0826\;\mathrm{m}$ loc RMSE) and $b_2 = +0.2899 \pm 0.0164\;\mathrm{m}$ ($0.0284\;\mathrm{m}$ loc RMSE), with affine \texttt{R2} slopes indistinguishable from unity ($1.0129 \pm 0.1309$ and $0.9842 \pm 0.0398$). Across 4-fold LOLO (\figurename~\ref{fig:p04_skew_lolo}), \texttt{R1} held-out median errors remain bounded ($\le 0.175\;\mathrm{m}$ \texttt{A1}, $\le 0.062\;\mathrm{m}$ \texttt{A2}), whereas affine \texttt{R2} fails when \texttt{P01} is held out ($-0.642\;\mathrm{m}$ median, $0.979\;\mathrm{m}$ frame RMSE on \texttt{A1}).
+
+On the $Y = 2.80\;\mathrm{m}$ slice (\texttt{P02}--\texttt{P04}), 3-point circular fits achieve \textbf{$1.305^{\circ}$ RMSE} on \texttt{A1} ($s=+1, K=155.5 \pm 8.02^{\circ}, \phi_0=+47.268 \pm 2.47^{\circ}$) and \textbf{$1.386^{\circ}$ RMSE} on \texttt{A2} ($s=+1, K=154.0 \pm 8.52^{\circ}, \phi_0=+0.372 \pm 2.62^{\circ}$), outperforming fixed $K=180^{\circ}$ ($4.21^{\circ}$ / $4.49^{\circ}$) by $>3\times$. Three-fold LOLO within $Y=2.80\;\mathrm{m}$ predicts unseen anchor phases within $2.77^{\circ}$--$6.49^{\circ}$ and delivers out-of-sample \texttt{Method D Robust WLS} RMSEs of $0.262\;\mathrm{m}$ (\texttt{Hold P02}), $0.332\;\mathrm{m}$ (\texttt{Hold P03}), and $0.156\;\mathrm{m}$ (\texttt{Hold P04}). Meanwhile, greedy chronological pairing reveals the same FIFO staleness trap: $250\;\mathrm{ms}$ tolerance matches stale \texttt{A2} frames ($226.10\;\mathrm{ms}$ median skew), whereas $25\;\mathrm{ms}$ maintains $100\%$ pair yield with $0.096\;\mathrm{ms}$ median UART skew (reflecting USB/UART cadence rather than proven RF synchronicity). Crucially, \texttt{P01} ($\mathrm{el} = -51.9^{\circ} / -53.3^{\circ}$) remains unexplained by the $Y=2.80\;\mathrm{m}$ fit ($-65.19^{\circ}$ \texttt{A1}, $+165.91^{\circ}$ \texttt{A2}), so global calibration stays \texttt{UNCALIBRATED} and \texttt{V01\_HOLD}/\texttt{V02\_HOLD} remain untouched pending steep-elevation diagnostics starting at \textbf{\texttt{P05} $= (0.35, 1.50, 0.08)\;\mathrm{m}$}.
+
+\begin{table}[H]
+	\centering
+	\caption[P04 out-of-sample frozen vs.\ 4-point estimator benchmarks.]{\textmd{Localization accuracy and availability at displacement-derived \texttt{P04} $(1.00, 2.80)\;\mathrm{m}$ under $250\;\mathrm{ms}$ pairing unless noted ($R_{95}$ defined as 95th percentile of $\|\hat{\mathbf{p}}_i - \mathbf{p}_{\mathrm{ref}}\|_2$).}}
+	\label{tab:uwb_p04_eval}
+	\scriptsize
+	\setlength{\tabcolsep}{4pt}
+	\resizebox{\textwidth}{!}{%
+	\begin{tabular}{@{}llrrrrrr@{}}
+		\toprule
+		\textbf{Estimator Variant} & \textbf{Validation Class} & \textbf{Fixes (\%)} & \textbf{Rate (Hz)} & \textbf{MAE (m)} & \textbf{RMSE (m)} & \textbf{$R_{95}$ Err (m)} & \textbf{Rep $R_{50}/R_{95}$ (m)} \\
+		\midrule
+		Method C: Raw / Raw Robust & Unfitted & 100\% / 67.0\% & 1.39 / 0.93 & 0.685 / 0.461 & 0.800 / 0.474 & 1.494 / 0.671 & 0.127 / 0.497 (rob) \\
+		Method C: Frozen \texttt{P01} / \texttt{P01} Rob & Frozen \texttt{P01} & 99.8\% / 67.0\% & 1.38 / 0.93 & 0.472 / 0.195 & 0.671 / 0.239 & 1.482 / 0.456 & 0.122 / 0.467 (rob) \\
+		Method C: Frozen 3-Pt \texttt{R1} / Rob & Frozen 3-Pt \texttt{R1} & 99.8\% / 67.0\% & 1.38 / 0.93 & 0.493 / 0.219 & 0.688 / 0.263 & 1.452 / 0.498 & 0.122 / 0.467 (rob) \\
+		Method E: UWB KF (3-Pt \texttt{R1}) & Frozen 3-Pt \texttt{R1} & 288 (67.0\%) & 0.928 & 0.195 & 0.230 & 0.416 & 0.102 / 0.321 \\
+		Method B (\texttt{A1} / \texttt{A2}, \texttt{R1}+\texttt{Y2.80}) & Frozen Out-of-Sample & 100\% / \textbf{100\%} & 1.39 / \textbf{39.69} & 0.357 / 0.341 & 0.463 / \textbf{0.402} & 0.962 / 0.701 & 0.282 / 0.736 (A2) \\
+		Method D: Joint WLS (Ungated) & Frozen 3-Pt+\texttt{Y2.80} & 430 (100\%) & 1.385 & 0.238 & 0.305 & 0.657 & 0.164 / 0.628 \\
+		Method D: Joint Rob WLS & Frozen 3-Pt+\texttt{Y2.80} & 288 (67.0\%) & 0.928 & \textbf{0.136} & \textbf{0.155} & \textbf{0.264} & 0.114 / 0.257 \\
+		Method E: KF over Frozen WLS & Frozen 3-Pt+\texttt{Y2.80} & 288 (67.0\%) & 0.928 & \textbf{0.111} & \textbf{0.130} & \textbf{0.228} & 0.082 / 0.212 \\
+		\midrule
+		Method D: Joint Rob WLS (4-Pt) & In-Sample 4-Pt+\texttt{Y2.80} & 288 (67.0\%) & 0.928 & 0.131 & 0.150 & 0.258 & 0.114 / 0.256 \\
+		\bottomrule
+	\end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.45\textwidth]{figures/fig_p04_07_scatter.png}\hfill
+	\includegraphics[width=0.53\textwidth]{figures/fig_p04_08_rmse_avail.png}
+	\caption[P04 2D scatter and RMSE vs.\ fix availability across estimators.]{\textmd{Left: Out-of-sample 2D position clouds at midline \texttt{P04} $(1.00, 2.80)\;\mathrm{m}$, showing single-anchor \texttt{Method B A2} ($39.7\;\mathrm{Hz}$) and frozen \texttt{Joint Robust WLS} tightening around the reference. Right: Accuracy ($RMSE$, $R_{95}$) vs.\ fix availability across unfitted, frozen out-of-sample, and 4-point in-sample estimators.}}
+	\label{fig:p04_pos}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.49\textwidth]{figures/fig_p04_09_skew.png}\hfill
+	\includegraphics[width=0.49\textwidth]{figures/fig_p04_10_lolo.png}
+	\caption[Pairing-skew sensitivity across P01--P04 and LOLO cross-validation.]{\textmd{Left: Chronological pairing yield ($10$--$250\;\mathrm{ms}$) across \texttt{P01}--\texttt{P04} and the \texttt{P04} FIFO staleness trap ($226.1\;\mathrm{ms}$ vs.\ $0.096\;\mathrm{ms}$ median UART skew). Right: 4-fold LOLO median range error (\texttt{R1} vs.\ affine \texttt{R2} failure at \texttt{Hold P01}) and 3-fold $Y=2.80\;\mathrm{m}$ LOLO phase and Joint WLS RMSEs.}}
+	\label{fig:p04_skew_lolo}
+\end{figure}
+
+%----------------------------------------------------------------------------------------
+\section{UWB Reliability Forensics, Adaptive Localization, and Wireless Gateway Hardening}\label{sec:res_uwb_adaptive}
+%----------------------------------------------------------------------------------------
+
+Following the \texttt{P04} campaign, physical UWB calibration was paused in the \texttt{UNCALIBRATED} state while forensic analysis of \texttt{Audit\_Vert\_900s} and \texttt{P01}--\texttt{P04} raw captures explained the severe location-dependent availability asymmetry (\texttt{A1} dropping to $1.388\;\mathrm{Hz}$ at symmetric \texttt{P04} while \texttt{A2} sustained $39.695\;\mathrm{Hz}$):
+\begin{enumerate}
+	\item \textbf{Zero Serial/USB Transport Drops:} Across all raw recordings, Pico \texttt{UART0}/\texttt{UART1}/PIO and USB CDC suffered zero framing, overrun, drop, or Tag $R$-counter gaps, with $O=0$ and $V=\texttt{0xc000}$ uniformly. Across $4.5\;\mathrm{s}$ RF outages on \texttt{A1} at \texttt{P04}, the difference $(\Delta T_{\mathrm{dev}} - \Delta t_{\mathrm{pico}})$ stayed within $[-1.036, +1.103]\;\mathrm{ms}$, proving the \texttt{A1} radio MCU remained powered and clock-locked while air-interface exchanges failed locally.
+	\item \textbf{Bimodal $25\;\mathrm{ms}$ TDMA Half-Superframe Interference:} Inspecting \texttt{A1}--\texttt{A2} reception offsets revealed two discrete TDMA timing states (\figurename~\ref{fig:v05_uwb_adaptive}): co-timed $0\;\mathrm{ms}$ pairs ($|\mathrm{skew}| \le 2.5\;\mathrm{ms}$) and half-superframe $\pm 12.95\;\mathrm{ms}$ pairs. Across \texttt{P01}, \texttt{P02}, and \texttt{P04}, co-timed $0\;\mathrm{ms}$ pairs exhibit $3\text{--}10\times$ larger slant-range standard deviation than $\pm 12.95\;\mathrm{ms}$ pairs (\texttt{P01 A1}: $0.324\;\mathrm{m}$ vs.\ $0.052\;\mathrm{m}$; \texttt{P02 A1/A2}: $0.182/0.430\;\mathrm{m}$ vs.\ $0.055/0.059\;\mathrm{m}$; \texttt{P04 A1/A2}: $0.345/0.291\;\mathrm{m}$ vs.\ $0.034/0.127\;\mathrm{m}$). Tightening pairing tolerance below $10\;\mathrm{ms}$ therefore rejected clean half-slot frames, whereas a $30\;\mathrm{ms}$ window preserves both slots while rejecting $174\text{--}226\;\mathrm{ms}$ stale frames.
+\end{enumerate}
+
+To exploit both TDMA slots while preventing unvalidated phase extrapolation, an independent adaptive UWB-only localizer (\texttt{tools/uwb\_adaptive.py}) was implemented and verified offline with zero INS coupling. The pipeline enforces \texttt{ValidatedPhaseRegion} boundaries ($Y \in [2.20, 3.50]\;\mathrm{m}$, $\mathrm{el} \ge -42.0^{\circ}$, $|\cos\beta| \le 0.60$), arbitrates across \texttt{DUAL\_JOINT\_WLS}, region-guarded \texttt{SINGLE\_ANCHOR\_PHASE}, \texttt{DUAL\_RANGE\_BILAT} (refusing phase at steep-elevation \texttt{P01}), and an independent constant-velocity Kalman filter (\texttt{PREDICTION\_ONLY}, \texttt{STALE}, \texttt{INVALID}, \texttt{UNCALIBRATED}). As reported in \tablename~\ref{tab:uwb_adaptive_eval} and \figurename~\ref{fig:v05_uwb_adaptive}, offline adaptive RMSE improves from $1.3413 \rightarrow \mathbf{0.1722\;\mathrm{m}}$ at \texttt{P01}, $0.5032 \rightarrow \mathbf{0.1301\;\mathrm{m}}$ ($71.655\;\mathrm{Hz}$) at \texttt{P02}, $0.5615 \rightarrow \mathbf{0.1942\;\mathrm{m}}$ ($12.397\;\mathrm{Hz}$) at \texttt{P03}, and $0.4028 \rightarrow \mathbf{0.1030\;\mathrm{m}}$ ($R_{95} = 0.1825\;\mathrm{m}$, $39.911\;\mathrm{Hz}$ valid rate via $11,718$ \texttt{SINGLE\_ANCHOR\_PHASE A2} fallbacks) at \texttt{P04}.
+
+Concurrently, the offline Pico~W Wi-Fi TCP gateway (\texttt{uwb\_wifi\_gateway.c} v1.0.1, protocol v2; compiled offline as \texttt{navkf\_pico\_uwb\_wifi.elf}, $387,440\;\mathrm{B}$ text, not flashed over USB) and host receiver (\texttt{uwb\_receiver.py}) were hardened with \texttt{CRC-16/CCITT-FALSE} envelopes, monotonic \texttt{net\_seq}, \texttt{pico\_tx\_us}, \texttt{PING [token]} RTT echo, \texttt{TCP\_NODELAY}/\texttt{SO\_KEEPALIVE}, $5\;\mathrm{s}$ stall teardown, $2\text{--}15\;\mathrm{s}$ reconnect backoff, and non-blocking USB-stall decoupling, passing mock-server EOF, half-open stall, corruption, and sequence-gap unit tests (\texttt{test\_uwb\_wifi\_gateway.py}).
+
+\begin{table}[H]
+	\centering
+	\caption[Offline adaptive UWB localizer vs.\ naive WLS across P01--P04.]{\textmd{Offline evaluation of region-guarded adaptive UWB arbitration across \texttt{P01}--\texttt{P04} without INS coupling ($310\;\mathrm{s}$ each; \texttt{P01} blocks unvalidated phase automatically).}}
+	\label{tab:uwb_adaptive_eval}
+	\scriptsize
+	\resizebox{\textwidth}{!}{%
+	\begin{tabular}{@{}llrrrrr@{}}
+		\toprule
+		\textbf{Location} & \textbf{Phase Region Guard} & \textbf{Naive WLS RMSE} & \textbf{Adaptive + KF RMSE} & \textbf{Valid $R_{95}$} & \textbf{Valid Rate} & \textbf{Primary Fallback Modes} \\
+		\midrule
+		\texttt{P01} $(1.067, 1.296)$ & Blocked ($\mathrm{el} < -42^{\circ}$) & $1.3413\;\mathrm{m}$ & $\mathbf{0.1722\;\mathrm{m}}$ & $0.2924\;\mathrm{m}$ & $24.888\;\mathrm{Hz}$ & \texttt{DUAL\_RANGE\_BILAT} ($7,712$) + \texttt{PRED} ($7,471$) \\
+		\texttt{P02} $(0.200, 2.800)$ & Validated ($Y=2.80\;\mathrm{m}$) & $0.5032\;\mathrm{m}$ & $\mathbf{0.1301\;\mathrm{m}}$ & $0.1685\;\mathrm{m}$ & $71.655\;\mathrm{Hz}$ & \texttt{DUAL\_JOINT\_WLS} ($19,340$) + \texttt{SAP} ($2,084$) \\
+		\texttt{P03} $(1.800, 2.800)$ & Validated ($Y=2.80\;\mathrm{m}$) & $0.5615\;\mathrm{m}$ & $\mathbf{0.1942\;\mathrm{m}}$ & $0.3426\;\mathrm{m}$ & $12.397\;\mathrm{Hz}$ & \texttt{SINGLE\_ANCHOR\_PHASE} ($3,116$) + \texttt{WLS} ($679$) \\
+		\texttt{P04} $(1.000, 2.800)$ & Validated ($Y=2.80\;\mathrm{m}$) & $0.4028\;\mathrm{m}$ & $\mathbf{0.1030\;\mathrm{m}}$ & $0.1825\;\mathrm{m}$ & $39.911\;\mathrm{Hz}$ & \texttt{SINGLE\_ANCHOR\_PHASE A2} ($11,718$) + \texttt{WLS} ($650$) \\
+		\bottomrule
+	\end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\textwidth]{figures/fig_v05_uwb_reliability_adaptive.png}
+	\caption[UWB reliability forensics, bimodal TDMA slots, and adaptive localizer RMSE.]{\textmd{Top left: Location-dependent update rates with zero serial/USB transport drops. Top right: Bimodal range standard deviation showing $3\text{--}10\times$ lower scatter on $\pm 12.95\;\mathrm{ms}$ half-slots than co-timed $0\;\mathrm{ms}$ slots. Bottom: Adaptive event mode composition and RMSE reduction vs.\ unchecked naive WLS across \texttt{P01}--\texttt{P04}.}}
+	\label{fig:v05_uwb_adaptive}
+\end{figure}
+
+%----------------------------------------------------------------------------------------
+\section{Complete 24-IMU Stationary Characterization and Multi-IMU Sensor Fusion}\label{sec:res_imu24_fusion}
+%----------------------------------------------------------------------------------------
+
+\subsection{Multi-Hour Dataset Integrity, Stationarity Audit, and Full-Scale Quantization}
+
+Four hardware IMU captures totaling $5,005,571$ binary frames passed 100\% \texttt{CRC-16}, sequence continuity, and $24/24$-sensor validity (\texttt{0xffffff}): primary $6.352\;\mathrm{h}$ stationary \texttt{ride\_0011} ($2,286,620$ v3 frames, $\pm 16\,g / \pm 1000^{\circ}/\mathrm{s}$, \texttt{800 Hz -> 100 Hz} poll, $0$ non-stationary $1\;\mathrm{s}$ blocks, isothermal window $0.17\text{--}6.00\;\mathrm{h}$ within $29.52\text{--}29.96^{\circ}\mathrm{C}$ array mean despite a steady $27.16\text{--}31.69^{\circ}\mathrm{C}$ inter-chip PCB gradient, TIM2 $\Delta t_{\mathrm{us}}$ $[p_1, p_{50}, p_{99}] = [9985, 10000, 10015]\;\mu\mathrm{s}$), $5.031\;\mathrm{h}$ \texttt{ride\_0013} ($1,811,303$ frames, containing $55$ motion blocks for $t \ge 7769\;\mathrm{s}$ and an initial $2.157\;\mathrm{h}$ stationary cold-start warm-up from $19.31 \rightarrow 32.14^{\circ}\mathrm{C}$), $2.505\;\mathrm{h}$ \texttt{ride\_0008} ($901,625$ frames, $18$ brief motion blocks at $4783\text{--}7196\;\mathrm{s}$, clean pre-bump $1.327\;\mathrm{h}$), and $60.22\;\mathrm{s}$ \texttt{rest.bin} ($6,023$ v2 frames at $\pm 4\,g / \pm 500^{\circ}/\mathrm{s}$, \figurename~\ref{fig:v05_imu_ts_adev}). Comparing stationary sample standard deviations on \texttt{ride\_0011} ($\pm 16\,g / \pm 1000^{\circ}/\mathrm{s}$) vs.\ \texttt{rest.bin} ($\pm 4\,g / \pm 500^{\circ}/\mathrm{s}$) yielded near-unity ratios ($1.026\times$ accel: $0.009495$ vs.\ $0.009258\;\mathrm{m/s}^2$; $0.967\times$ gyro: $0.04649$ vs.\ $0.04807^{\circ}/\mathrm{s}$), proving static 100\,Hz rest variance is dominated by MEMS thermal/DLPF noise rather than theoretical 1-LSB quantization floors ($0.001382$ vs.\ $0.000346\;\mathrm{m/s}^2$).
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\textwidth]{figures/fig_v05_imu_01_ts_temp.png}
+	\caption[Multi-hour temperature evolution and stationary bias stability on ride\_0011 and ride\_0013.]{\textmd{Top: Die-temperature evolution comparing isothermal \texttt{ride\_0011} ($0.17\text{--}6.00\;\mathrm{h}$) with cold-start \texttt{ride\_0013} ($+12.83^{\circ}\mathrm{C}$ span). Middle/Bottom: 1\,s gyroscope $Z$ and accelerometer $Z$ drift envelopes ($5\text{th}\text{--}95\text{th}$ percentile across 24 IMUs) on \texttt{ride\_0011}.}}
+	\label{fig:v05_imu_ts_adev}
+\end{figure}
+
+\subsection{Overlapping Allan Deviation, PSD Resonance, Correlation Structure, and Thermal Drift}
+
+Vectorized overlapping Allan deviation across all $144$ sensor channels over $\tau \in [0.01, 4573]\;\mathrm{s}$ on \texttt{ride\_0011} and Welch PSD (\figurename~\ref{fig:v05_imu_adev_psd}) quantify the complete 24-chip stochastic noise profile:
+\begin{itemize}
+	\item \textbf{Gyroscope ARW \& BI:} Fitting $-1/2$ slope across $\tau \in [0.06, 0.80]\;\mathrm{s}$ (beyond $25\;\mathrm{Hz}$ DLPF autocorrelation) gives $[\min, \mathrm{med}, \max]$ $\mathrm{ARW} = [0.2506, \mathbf{0.2821}, 0.5036]\;^{\circ}/\sqrt{\mathrm{h}}$ and Bias Instability $B_g = [4.289, \mathbf{7.330}, 14.844]\;^{\circ}/\mathrm{h}$ (differential chip-minus-mean $\mathrm{Gz}$ hits $4.447\;^{\circ}/\mathrm{h}$). A bimodal chip split appears: \texttt{U47, U49, U51, U58, U65, U66} exhibit $0.446\text{--}0.504\;^{\circ}/\sqrt{\mathrm{h}}$ vs.\ $0.251\text{--}0.290\;^{\circ}/\sqrt{\mathrm{h}}$ on the remaining 18 IMUs.
+	\item \textbf{Accelerometer VRW, BI, \& Hardware Outliers:} Equivalent $\mathrm{VRW} = [87.62, \mathbf{99.37}, 158.92]\;\mu g/\sqrt{\mathrm{Hz}}$ and $B_a = [0.0425, \mathbf{0.0556}, 0.2270]\;\mathrm{m}g$. Hardware telemetry independently confirms the two gross static-offset accelerometers (\texttt{R5C1/U61}: $\|\mathbf{a}\|=14.8405\;\mathrm{m/s}^2$, $\sigma_{a,z}=0.0600\;\mathrm{m/s}^2$; \texttt{R2C4/U52}: $\|\mathbf{a}\|=12.1674\;\mathrm{m/s}^2$) plus a Random Telegraph Signal (RTS) Lorentzian hump on \texttt{R1C3/U47} ($B_a = 0.2270\;\mathrm{m}g$, $\sim 0.9\;\mathrm{m}g$ at $\tau \approx 30\;\mathrm{s}$).
+	\item \textbf{PSD \& Structural Vibration Tone:} Flat noise plateaus over $2\text{--}12\;\mathrm{Hz}$ reach $88.63\;\mu g/\sqrt{\mathrm{Hz}}$ and $5.888\;\mathrm{m}^{\circ}/\mathrm{s}/\sqrt{\mathrm{Hz}}$, accompanied by a vertical structural/fan resonance peak at \textbf{$47.864\;\mathrm{Hz}$} ($220.23\;\mu g/\sqrt{\mathrm{Hz}}$ on $A_z$).
+	\item \textbf{High-Frequency Independence vs.\ Low-Frequency Thermal/Tilt Coupling (\figurename~\ref{fig:v05_imu_corr_temp}):} Over $2.10\;\mathrm{M}$ isothermal samples, high-pass ($>0.5\;\mathrm{Hz}$) off-diagonal correlations are negligible on lateral/gyro axes ($a_x +0.00074$, $a_y +0.00022$, $g_x -0.00167$, $g_y +0.00185$, $g_z +0.00045$; PCA$_1 = 4.20\text{--}5.73\%$ vs.\ isotropic $4.17\%$), while $a_z$ shows uniform mechanical vertical coupling ($\bar{\rho}_{\mathrm{off}} = +0.01139$; identical $+0.01139$ on same-bus vs.\ cross-bus pairs, ruling out SPI crosstalk). Conversely, $10\;\mathrm{s}$ slow averages exhibit $\bar{\rho}_{\mathrm{off}} = +0.9911$ ($a_x$, PCA$_1 = 99.16\%$) and $+0.9794$ ($a_y$) from sub-$0.05^{\circ}$ desk thermal tilt, plus a signed checkerboard on $g_z$ ($\bar{\rho}_{\mathrm{off}} = -0.019$, $\max +0.976$, PCA$_1 = 62.3\%$) driven by opposing per-chip thermal slopes responding to room temperature.
+	\item \textbf{Cold-Start Thermal Slopes \& Alignment Caveat (\figurename~\ref{fig:v05_imu_corr_temp}, \figurename~\ref{fig:v05_imu_rank}):} Regression on \texttt{ride\_0013} ($19.31 \rightarrow 32.14^{\circ}\mathrm{C}$) yields median $|dk_g/dT| = [57.63, 50.78, 43.86]\;(^{\circ}/\mathrm{h})/^{\circ}\mathrm{C}$ (cross-checked on \texttt{ride\_0008}: $[35.57, 49.09, 40.82]\;(^{\circ}/\mathrm{h})/^{\circ}\mathrm{C}$) and $|dk_a/dT| = [0.858, 0.038, 0.516]\;\mathrm{m}g/^{\circ}\mathrm{C}$. Crucially, while \texttt{U54}, \texttt{U50}, and \texttt{U60} rank top-3 in stationary noise, \texttt{U50} exhibits $1.052^{\circ}$ gravity misalignment (array median $0.451^{\circ}$, max $1.931^{\circ}$), confirming stationary rank does not guarantee dynamic calibration fidelity.
+\end{itemize}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.49\textwidth]{figures/fig_v05_imu_02_per_sensor_adev_bi_arw.png}\hfill
+	\includegraphics[width=0.49\textwidth]{figures/fig_v05_imu_03_psd_vibration.png}
+	\caption[All 24-IMU OADEV curves, ARW/BI bars, and Welch PSD floors.]{\textmd{Left: 24-IMU Overlapping Allan Deviation curves ($\tau = 0.01\text{--}4573\;\mathrm{s}$) and per-chip $B_a$ / $\mathrm{ARW}$ distributions showing the bimodal ARW split and \texttt{U47} RTS hump. Right: Welch ASD comparing \texttt{ride\_0011} ($\pm 16\,g / \pm 1000^{\circ}/\mathrm{s}$) vs.\ \texttt{rest.bin} ($\pm 4\,g / \pm 500^{\circ}/\mathrm{s}$), datasheet floors, and the $47.864\;\mathrm{Hz}$ vertical resonance.}}
+	\label{fig:v05_imu_adev_psd}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.49\textwidth]{figures/fig_v05_imu_04_corr_matrix_24x24.png}\hfill
+	\includegraphics[width=0.49\textwidth]{figures/fig_v05_imu_05_temp_dependence.png}
+	\caption[24x24 correlation structure and cold-start thermal drift sensitivity.]{\textmd{Left: Isothermal $24\times 24$ correlation structure ($>0.5\;\mathrm{Hz}$ broadband near-independence vs.\ $10\;\mathrm{s}$ signed thermal checkerboard on $G_z$, PCA$_1 = 62.3\%$). Right: \texttt{ride\_0013} cold warm-up gyro drift curves ($19.3\text{--}32.1^{\circ}\mathrm{C}$) and per-chip linear thermal slopes ($\partial G_z/\partial T$ mixed-sign, $\partial A_z/\partial T$ uniformly negative).}}
+	\label{fig:v05_imu_corr_temp}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.92\textwidth]{figures/fig_v05_imu_06_best_worst_ranking.png}
+	\caption[Spatial 4x6 PCB grid map of ARW, BI, and VRW across the 24-IMU array.]{\textmd{Spatial $4\times 6$ array map of stationary Gyro $\mathrm{ARW}$, Gyro $B_g$, and Accel $\mathrm{VRW}$ across buses \texttt{B1}--\texttt{B6} and rows \texttt{C1}--\texttt{C4}. Stationary noise ranking reflects rest repeatability only and does not predict dynamic scale/misalignment accuracy.}}
+	\label{fig:v05_imu_rank}
+\end{figure}
+
+\subsection{Out-of-Sample Multi-IMU Fusion Scaling ($N=1\text{--}24$) and \texttt{NavESKF} Subset Benchmarks}
+
+Splitting isothermal \texttt{ride\_0011} ($0.17\text{--}6.00\;\mathrm{h}$) strictly 50/50 chronologically ($2.92\;\mathrm{h}$ variance/covariance training, $2.92\;\mathrm{h}$ out-of-sample evaluation) across $N \in \{1, 2, 4, 6, 8, 12, 16, 24\}$ ($24$ chips at $N=1$; $16$ geometric+random subsets for $N=2\text{--}16$) quantifies empirical noise scaling against $\sigma_N = \sigma_1\sqrt{(1-\rho_{\mathrm{eff}})/N + \rho_{\mathrm{eff}}}$ (\tablename~\ref{tab:imu_fusion_scaling} and \figurename~\ref{fig:v05_imu_fusion}).
+On $G_z$, unweighted arithmetic averaging scales near the ideal $\sqrt{24} = 4.899\times$ limit ($4.58\times$ on $100\;\mathrm{Hz}$ $\sigma$, $4.25\times$ on $\mathrm{ARW}$), while regularized out-of-sample covariance-aware BLUE (\texttt{cov\_blue}) reaches $4.79\times$ ($0.00902^{\circ}/\mathrm{s}$) and $4.60\times$ ($0.0639\;^{\circ}/\sqrt{\mathrm{h}}$). On $A_z$, unweighted averaging is disrupted whenever subsets include \texttt{U47}/\texttt{U61} ($2.63\times$ $\sigma$, $1.18\times$ $B_a$), whereas \texttt{cov\_blue} downweights noisy/RTS chips to achieve $3.92\times$ $\sigma$ reduction ($0.1689\;\mathrm{m}g$) and $2.15\times$ $B_a$ reduction ($0.0320\;\mathrm{m}g$). Under an injected $+1.0^{\circ}/\mathrm{s}$ single-chip fault (20\% duty cycle at $N=24$), \texttt{huber\_m} suppresses fused RMSE to $0.00292^{\circ}/\mathrm{s}$ ($6.4\times$ below arithmetic mean $0.01863^{\circ}/\mathrm{s}$) while requiring only $20.53\;\mu\mathrm{s}$ per frame in pure Python ($0.21\%$ of the $10\;\mathrm{ms}$ period). Temporal Kalman smoothing (\texttt{kalman\_slow\_rw}) lowers static $\sigma$ further ($0.00131^{\circ}/\mathrm{s}$, $0.1097\;\mathrm{m}g$) via reduced effective noise bandwidth ($\mathrm{ENBW} \ll 50\;\mathrm{Hz}$), so it is separated strictly from wideband spatial combiners.
+
+Evaluating unmodified production \texttt{NavESKF} via subset bitmasking (\texttt{tools/nav\_experiment\_harness.py}, \figurename~\ref{fig:v05_nav_subsets}) confirms translating static gains into dynamic trajectories depends critically on calibration completeness: with multi-pose calibration (\texttt{nav\_calib.py}), dynamic forward path RMSE drops $3.55\times$ on \texttt{square} ($3.83 \rightarrow \mathbf{1.08\;\mathrm{mm}}$) and $3.50\times$ on \texttt{mixed} ($6.58 \rightarrow \mathbf{1.88\;\mathrm{mm}}$, $0.14\;\mathrm{mm}$ final error) from $N=1$ to $N=24$. Without multi-pose calibration (\texttt{quick\_cal}), selecting bad-offset \texttt{IMU 4} yields $19.14\;\mathrm{m}$ (\texttt{mixed}) and $7.16\;\mathrm{m}$ (\texttt{square}) divergence at $N=1$ and $11.35\;\mathrm{m}$ at $N=4$ before array voting isolates outliers at $N \ge 16$ ($4.43\;\mathrm{mm}$ at $N=24$); on low-ZUPT \texttt{glide}, RMSE saturates at $3.25\text{--}3.77\;\mathrm{cm}$ from shared calibration residuals rather than white noise. On real $120\;\mathrm{s}$ \texttt{ride\_0011} hardware replay, ZUPT holds drift $\le 2.05\;\mathrm{mm}$ ($0.00\;\mathrm{m}$ for $N \ge 4$), whereas unaided open-loop strapdown drift falls $5.2\times$ from $331.44\;\mathrm{m}$ ($N=1$ \texttt{U54}) to $63.87\;\mathrm{m}$ ($N=24$, $22$ healthy) at $0.35\text{--}0.92\;\mathrm{ms/frame}$.
+
+\begin{table}[H]
+	\centering
+	\caption[Out-of-sample multi-IMU fusion noise scaling vs.\ correlated theoretical model.]{\textmd{Held-out $2.92\;\mathrm{h}$ scaling medians across subset sizes $N=1\text{--}24$ on isothermal \texttt{ride\_0011} (Arithmetic Mean / Covariance BLUE).}}
+	\label{tab:imu_fusion_scaling}
+	\scriptsize
+	\resizebox{\textwidth}{!}{%
+	\begin{tabular}{@{}lrrrrrrr@{}}
+		\toprule
+		\textbf{Metric} & \textbf{$N=1$} & \textbf{$N=4$ (Mean / BLUE)} & \textbf{$N=8$ (Mean / BLUE)} & \textbf{$N=16$ (Mean / BLUE)} & \textbf{$N=24$ (Mean / BLUE)} & \textbf{Gain $1\rightarrow 24$} & \textbf{Fit $\rho_{\mathrm{eff}}$} \\
+		\midrule
+		$G_z$ $100\;\mathrm{Hz}$ $\sigma$ ($^{\circ}/\mathrm{s}$) & $0.04324$ & $0.02234 / 0.02141$ & $0.01627 / 0.01545$ & $0.01143 / 0.01089$ & $0.00944 / \mathbf{0.00902}$ & $4.58\times$ ($4.79\times$) & $0.020$ \\
+		$G_z$ $\mathrm{ARW}$ ($^{\circ}/\sqrt{\mathrm{h}}$) & $0.2940$ & $0.1689 / 0.1593$ & $0.1263 / 0.1125$ & $0.0851 / 0.0782$ & $0.0692 / \mathbf{0.0639}$ & $4.25\times$ ($4.60\times$) & $0.050$ \\
+		$G_z$ $B_g$ ($^{\circ}/\mathrm{h}$) & $5.50$ & $3.87 / 3.85$ & $2.97 / 2.75$ & $2.37 / 2.08$ & $2.04 / \mathbf{1.86}$ & $2.70\times$ ($2.96\times$) & $0.165$ \\
+		$A_z$ $100\;\mathrm{Hz}$ $\sigma$ ($\mathrm{m}g$) & $0.6617$ & $0.4346 / 0.3707$ & $0.3530 / 0.2800$ & $0.3426 / 0.2020$ & $0.2518 / \mathbf{0.1689}$ & $2.63\times$ ($3.92\times$) & $0.154$ \\
+		$A_z$ $\mathrm{VRW}$ ($\mu g/\sqrt{\mathrm{Hz}}$) & $115.3$ & $62.1 / 66.2$ & $48.7 / 47.1$ & $38.9 / 33.2$ & $30.8 / \mathbf{27.3}$ & $3.75\times$ ($4.22\times$) & $0.048$ \\
+		$A_z$ $B_a$ ($\mathrm{m}g$) & $0.0687$ & $0.0614 / 0.0554$ & $0.0682 / 0.0475$ & $0.0747 / 0.0350$ & $0.0584 / \mathbf{0.0320}$ & $1.18\times$ ($2.15\times$) & $0.883$ \\
+		\bottomrule
+	\end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.49\textwidth]{figures/fig_v05_imu_07_scaling_vs_sqrtN.png}\hfill
+	\includegraphics[width=0.49\textwidth]{figures/fig_v05_imu_08_fusion_methods_comparison.png}
+	\caption[Multi-IMU noise scaling vs.\ 1/sqrt(N) and estimator trade-offs.]{\textmd{Left: Empirical fusion scaling vs.\ ideal $\sigma_1/\sqrt{N}$ and correlated asymptotes across $N=1\text{--}24$ (\texttt{cov\_blue} eliminates subset spikes from \texttt{U47}/\texttt{U61}). Right: $N=24$ aggregator comparison, $+1.0^{\circ}/\mathrm{s}$ single-chip fault injection RMSE, and pure-Python host CPU cost ($\le 20.5\;\mu\mathrm{s}$).}}
+	\label{fig:v05_imu_fusion}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\textwidth]{figures/fig_v05_nav_09_eskf_subset_comparison.png}
+	\caption[Unmodified NavESKF dynamic simulation and 120 s hardware subset benchmark.]{\textmd{Left: Unmodified \texttt{NavESKF} forward RMSE on \texttt{square}, \texttt{mixed}, and \texttt{glide\_low\_zupt} across $N=1\text{--}24$. Center: Calibration and full-scale comparison on \texttt{mixed} (log scale showing bias-only divergence at $N=4\text{--}8$ when bad IMUs enter the subset). Right: Real $120\;\mathrm{s}$ \texttt{ride\_0011} unaided open-loop drift reduction ($331.44 \rightarrow 63.87\;\mathrm{m}$).}}
+	\label{fig:v05_nav_subsets}
+\end{figure}
+
+%----------------------------------------------------------------------------------------
+\section{Verified Capabilities, Physical Limitations, and Pending Calibration Scope}\label{sec:res_limits}
+%----------------------------------------------------------------------------------------
+
+To maintain strict boundary separation between demonstrated hardware findings and work awaiting manual intervention on the test floor, \tablename~\ref{tab:verification_matrix} summarizes the validation status across every subsystem.
+
+\begin{table}[H]
+	\centering
+	\caption[Boundary summary of hardware-verified results vs. pending physical tasks.]{\textmd{Clear engineering boundary distinguishing hardware-measured facts from simulation-only and physically unverified items awaiting manual calibration.}}
+	\label{tab:verification_matrix}
+	\scriptsize
+	\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}p{5.2cm}@{}}
+		\toprule
+		\textbf{Subsystem} & \textbf{Verified on Physical Hardware} & \textbf{Simulation-Only / Physically Pending} \\
+		\midrule
+		24-IMU + 8-Mag + STM32 TCP & 1600 Hz DMA ($130\;\mu\mathrm{s}$); 8/8 MMC5633 at 20 Hz; lossless 100.46 Hz v3 TCP (\texttt{ride\_0008/0011/0013/0016}, 5.0M frames @ 0 CRC/gap); full 24-IMU OADEV/PSD/thermal characterization & Full physical 16-pose ellipsoid + spin calibration (\texttt{poses.bin}, \texttt{spin.bin}); dynamic trajectories with ground truth \\
+		20-State \texttt{NavESKF} & 90\,s + 120\,s real rest ZUPT drift $\le 2.05\;\mathrm{mm}$; open-loop $120\;\mathrm{s}$ drift cut $5.2\times$ ($331.4 \rightarrow 63.9\;\mathrm{m}$); Pi 3 $7.32\;\mathrm{ms}$ mean runtime; offline $N=1\text{--}24$ subset harness & Real-world dynamic desk/vehicle accuracy against independent UWB/optical ground truth \\
+		Multi-IMU Fusion Scaling & Out-of-sample $N=1\text{--}24$ scaling on $2.10\;\mathrm{M}$ isothermal frames: $4.79\times$ gyro $\sigma$ / $3.92\times$ accel $\sigma$ (\texttt{cov\_blue}); $6.4\times$ fault rejection (\texttt{huber\_m}, $20.5\;\mu\mathrm{s}$) & Dynamic multi-pose BLUE weighting under rapid rotational motion and shared thermal gradients \\
+		GNSS GP-02 Vehicle Mode & Serial TX config (5 Hz, 115200 baud) & Outdoor satellite lock, hardware \texttt{TIM2\_CH1} PPS capture, field road ride \\
+		Dual-Anchor UWB PDoA & Pico 4-UART + STM32 \texttt{UART4}; \texttt{P01}--\texttt{P04} ($39.7\;\mathrm{Hz}$ \texttt{A2} / $1.39\;\mathrm{Hz}$ \texttt{A1} @ \texttt{P04}); bimodal $0/\pm 12.95\;\mathrm{ms}$ TDMA audit; offline region-guarded adaptive RMSE $0.103\text{--}0.194\;\mathrm{m}$; hardened Wi-Fi gateway offline build/mock tests & Calibration paused (\texttt{UNCALIBRATED}); steep-elevation \texttt{P05}/\texttt{P06}, untouched \texttt{V01\_HOLD}/\texttt{V02\_HOLD}, Pico BOOTSEL flash \\
+		Clock Synchronization & STM32 HSI ($+4236\text{--}4519\;\mathrm{ppm}$) vs.\ Pico XTAL ($-8.3\text{--}+12.6\;\mathrm{ppm}$) verified across 900\,s + \texttt{P01}--\texttt{P04} & Piecewise alignment validation on dynamic motion for ML labeling \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+To close the remaining physical gap cleanly once on-site access resumes, a three-dataset validation protocol has been formalized in \texttt{docs/UWB\_CALIBRATION\_GUIDE.md}:
+\begin{enumerate}
+	\item Measure anchor dual-patch midpoints to $\pm 2\;\mathrm{mm}$ via plumb bob, horizontal baseline $B$, wall orientation $\mathrm{yaw}_{1,2}$, actual tag height $h_{\mathrm{tag}}$ (verifying $0.08\;\mathrm{m}$), and robot lever arm.
+	\item Capture \textbf{Dataset A} continuing from completed \texttt{P01}--\texttt{P04} ($M=4$, \texttt{Y=2.80 m} validated out-of-sample) to steep-elevation diagnostics \texttt{P05} $= (0.35, 1.50, 0.08)\;\mathrm{m}$ and \texttt{P06} $= (1.65, 1.50, 0.08)\;\mathrm{m}$ exclusively to localize the $<-45^{\circ}$ \texttt{P01} phase branch jump.
+	\item Evaluate generalization strictly on a disjoint \textbf{Dataset B} (4 held-out stationary points, computing RMSE, MAE, $\mathrm{CEP}_{50}$, and $\mathrm{CEP}_{95}$ across Methods A--D) and \textbf{Dataset C} (moving straight-line and $2\;\mathrm{m}\times 2\;\mathrm{m}$ dynamic trajectories), keeping UWB strictly decoupled from \texttt{NavESKF} as an independent reference benchmark.
+\end{enumerate}
+
+%========================================================================================
+% CHAPTER 5 — SKELETON
+%========================================================================================
+\chapter{SONUÇ VE ÖNERİLER}\label{chap:conclusion}
+
+\textit{[Chapter Skeleton --- Final conclusions and quantitative ground-truth comparisons to be completed after physical calibration trials.]}
+
+\section{Conclusions}\label{sec:conc_summary}
+\begin{itemize}
+	\item The hardware acquisition architecture scales deterministically across 24 IMUs, 8 magnetometers, GP-02 GNSS, and mobile UWB AT pass-through with zero IMU CRC or sequence errors at 100 Hz.
+	\item Accounting for physical $45.5\text{--}47.5\;\mathrm{Hz}$ common-mode bench vibration and unmodeled mounting tilt reduces simulated desk drift by over two orders of magnitude ($1000.1 \rightarrow 0.6\;\mathrm{mm}$ on 1 m translational tests) while remaining within real-time Raspberry Pi 3 computational limits ($7.32\;\mathrm{ms}$ mean).
+	\item Remote identity isolation, controlled STM32 \texttt{UART4} runtime bridging, hardened half-open TCP recovery (\texttt{field\_recorder.py} on \texttt{ride\_0016}), and horizontal \texttt{P01}--\texttt{P04} experiments validate additive constant-bias range calibration (\texttt{R1}: $+0.219\;\mathrm{m}$ \texttt{A1}, $+0.290\;\mathrm{m}$ \texttt{A2}) across 4-fold Leave-One-Location-Out folds, reject unstable affine scaling (\texttt{R2}), and confirm out-of-sample \texttt{Y=2.80 m} PDoA generalization on unseen \texttt{P04} within $+2.78^{\circ}$ / $-2.89^{\circ}$ ($0.155\;\mathrm{m}$ Robust WLS RMSE, $0.130\;\mathrm{m}$ UWB KF RMSE, $0.402\;\mathrm{m}$ single-anchor \texttt{A2} at $39.7\;\mathrm{Hz}$) while leaving steep-elevation \texttt{P01} ($-53.3^{\circ}$) unresolved pending \texttt{P05}.
+	\item Forensic analysis of the raw UWB captures proved zero serial/USB drops, identified bimodal $0\;\mathrm{ms}$ vs.\ $\pm 12.95\;\mathrm{ms}$ TDMA slot interference ($3\text{--}10\times$ lower scatter on $\pm 12.95\;\mathrm{ms}$), and validated an offline region-guarded adaptive UWB localizer achieving $0.103\text{--}0.194\;\mathrm{m}$ RMSE across \texttt{P01}--\texttt{P04} while blocking phase extrapolation outside the calibrated $Y=2.80\;\mathrm{m}$ slice.
+	\item Complete 24-IMU stationary characterization over $6.352\;\mathrm{h}$ (\texttt{ride\_0011}, $2.287\;\mathrm{M}$ frames) and cold warm-up (\texttt{ride\_0013}, $+12.83^{\circ}\mathrm{C}$) quantified array medians ($\mathrm{ARW}=0.282\;^{\circ}/\sqrt{\mathrm{h}}$, $B_g=7.33\;^{\circ}/\mathrm{h}$, $\mathrm{VRW}=99.4\;\mu g/\sqrt{\mathrm{Hz}}$, $B_a=0.0556\;\mathrm{m}g$), isolated hardware outlier chips (\texttt{U61}, \texttt{U52}, RTS \texttt{U47}) plus the $47.864\;\mathrm{Hz}$ mechanical tone, and demonstrated that out-of-sample covariance-aware BLUE (\texttt{cov\_blue}) achieves $4.79\times$ gyro $\sigma$ reduction and $3.92\times$ accel $\sigma$ reduction at $N=24$ while \texttt{huber\_m} cuts single-chip fault error by $6.4\times$ within $20.5\;\mu\mathrm{s}$/frame. Wait-free subset evaluation inside unmodified \texttt{NavESKF} showed $3.5\times$ simulated path RMSE gains under multi-pose calibration and a $5.2\times$ open-loop rest drift reduction on real hardware.
+\end{itemize}
+
+\section{Recommendations for Future Work}\label{sec:conc_future}
+\begin{itemize}
+	\item Keep UWB marked \texttt{UNCALIBRATED} until manual robot relocation confirms surveyed coordinates at \texttt{P05} $= (0.35, 1.50, 0.08)\;\mathrm{m}$ and \texttt{P06} $= (1.65, 1.50, 0.08)\;\mathrm{m}$, then validate finalized fits against untouched \texttt{Dataset B} hold-outs (\texttt{V01\_HOLD}, \texttt{V02\_HOLD}) and dynamic \texttt{Dataset C} before enabling global UWB reference positioning.
+	\item Do \textbf{not} train position/odometry machine-learning models solely on stationary rides (\texttt{ride\_0011}/\texttt{ride\_0013}); reserve stationary datasets for noise modeling, thermal drift regression, and ZUPT thresholding, and train dynamic ML models only on genuinely moving \texttt{Dataset C} with synchronized independent UWB truth.
+	\item Quantify multipath outlier causes behind residual asymmetric negative range tails ($\approx 16\text{--}19\% > 3\cdot\mathrm{MAD}$) and validate MAD/Huber outlier gating in \texttt{method\_d\_joint\_wls} across out-of-sample positions.
+	\item Implement piecewise-linear synchronization or transition STM32 clocking to an external crystal (HSE) / hardware PPS edge to achieve sub-millisecond multi-modal timestamp alignment.
+	\item Evaluate custom DW3000 TDMA scheduling beyond the stock \texttt{AncID <= 1} two-anchor limit if 3+ anchor coverage is required for larger indoor rooms, and flash/bench-test the hardened Pico W Wi-Fi TCP gateway (\texttt{:5201}, \texttt{v1.0.1}) only during a physical window with BOOTSEL/SWD recovery access.
+\end{itemize}
+
+\bibliographystyle{apaturk}
+\bibliography{references}
+
+\end{document}

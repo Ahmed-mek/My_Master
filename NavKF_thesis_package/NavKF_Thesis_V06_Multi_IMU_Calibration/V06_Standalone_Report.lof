@@ -1,0 +1,19 @@
+\contentsline {figure}{\numberline {1}{\ignorespaces NavKF complete embedded, transport, and decoupled localization architecture.}}{3}{}%
+\contentsline {figure}{\numberline {2}{\ignorespaces GyroUpCard V9.0 24-IMU PCB coordinate convention, electrical matrix, and anomalous IC locations.}}{3}{}%
+\contentsline {figure}{\numberline {3}{\ignorespaces Guided six-position physical placement fixtures and stationarity gate.}}{4}{}%
+\contentsline {figure}{\numberline {4}{\ignorespaces Multi-IMU forward measurement model, inverse calibration, and centroid lever-arm transport pipeline.}}{4}{}%
+\contentsline {figure}{\numberline {5}{\ignorespaces Physical root-cause classification of problematic IMUs U61, U52, U47, U45, and U65.}}{4}{}%
+\contentsline {figure}{\numberline {6}{\ignorespaces Sphere coverage geometry governing ellipsoid identifiability and Jacobian conditioning.}}{5}{}%
+\contentsline {figure}{\numberline {7}{\ignorespaces Empirical gyroscope bias validity horizon under isothermal settled and thermal warm-up conditions.}}{5}{}%
+\contentsline {figure}{\numberline {8}{\ignorespaces Strict session-disjoint thermal validation architecture isolating true chip drift from floor tilts.}}{6}{}%
+\contentsline {figure}{\numberline {9}{\ignorespaces V06 Fault-Aware Adaptive Covariance BLUE estimator and 4-tier RTS burst gating.}}{6}{}%
+\contentsline {figure}{\numberline {10}{\ignorespaces Physical open-loop strapdown error attribution and calibration-window dependence.}}{6}{}%
+\contentsline {figure}{\numberline {11}{\ignorespaces Independent UWB anchor-tag physical geometry and validated calibration boundaries.}}{7}{}%
+\contentsline {figure}{\numberline {12}{\ignorespaces Adaptive UWB arbitration state machine enforcing phase boundaries and INS independence.}}{7}{}%
+\contentsline {figure}{\numberline {13}{\ignorespaces Hardened Pico W Wi-Fi TCP gateway and USB CDC fallback architecture.}}{8}{}%
+\contentsline {figure}{\numberline {14}{\ignorespaces Rendered 3D top and bottom hardware views of the NavKF V9.0 sensor carrier board.}}{10}{}%
+\contentsline {figure}{\numberline {15}{\ignorespaces Multi-IMU outlier forensics across poses.bin orientations and 6.35 h stationary time series.}}{12}{}%
+\contentsline {figure}{\numberline {16}{\ignorespaces Accelerometer calibration model comparison and synthetic pose-count conditioning.}}{13}{}%
+\contentsline {figure}{\numberline {17}{\ignorespaces Cross-dataset thermal generalization, floor creep removal, and gyro validity horizon.}}{14}{}%
+\contentsline {figure}{\numberline {18}{\ignorespaces Multi-IMU fusion before vs.\ after calibration, thermal compensation, and Adaptive BLUE fault rejection.}}{15}{}%
+\contentsline {figure}{\numberline {19}{\ignorespaces NavKF V06 open-loop drift attribution, multi-window benchmarks, and dynamic simulation.}}{17}{}%

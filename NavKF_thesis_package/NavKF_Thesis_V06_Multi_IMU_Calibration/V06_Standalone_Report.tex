@@ -1,0 +1,28 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\geometry{a4paper, inner=2.4cm, outer=2.7cm, top=2.8cm, bottom=2.5cm, bindingoffset=1cm}
+\usepackage{graphicx,float,amsmath,amssymb,booktabs,array,url,natbib}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc,decorations.pathreplacing,patterns,backgrounds}
+\newcommand{\tablename}{Table}
+\begin{document}
+\title{\textbf{NavKF V06: Multi-IMU Calibration, Systematic Error Compensation, Navigation Attribution, and Pico W Wi-Fi Readiness Audit}}
+\author{NavKF Research Project}
+\date{December 2026}
+\maketitle
+\tableofcontents
+\listoffigures
+\clearpage
+\section{Engineering Architecture \& Methods Diagrams}
+\input{V06_TIKZ_DIAGRAMS.tex}
+\clearpage
+\setcounter{section}{0}
+\input{IMU_CALIBRATION_AND_NAV_V06.tex}
+\begin{thebibliography}{9}
+\bibitem[TDK InvenSense(2023)]{tdk_icm42670p} TDK InvenSense, \textit{ICM-42670-P 6-Axis MotionTracking Device Datasheet (DS-000451)}, 2023.
+\end{thebibliography}
+\end{document}
